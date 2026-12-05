@@ -203,6 +203,8 @@
     ['MEDIDO 2026-09-12','MEASURED 2026-09-12']
   ];
   var PHRASES = { en: {}, es: {} };
+  var PAGE_CODE = Object.create(null);
+  var PAGE_EN = Object.create(null);
   PHRASE_PAIRS.forEach(function(pair){
     PHRASES.en[pair[0]] = pair[1];
     PHRASES.es[pair[1]] = pair[0];
@@ -233,14 +235,52 @@
     var node;
     while((node = walker.nextNode())){
       var parent = node.parentElement;
-      if(!parent || ['SCRIPT','STYLE','NOSCRIPT','CODE','PRE'].indexOf(parent.tagName) !== -1) continue;
+      if(!parent || ['SCRIPT','STYLE','NOSCRIPT'].indexOf(parent.tagName) !== -1) continue;
       var raw = node.nodeValue;
       var text = raw.trim();
-      if(!text || !map[text]) continue;
+      if(!text) continue;
       var leading = raw.match(/^\s*/)[0];
       var trailing = raw.match(/\s*$/)[0];
+      if(lang === 'es' && node.__fjsonEsText !== undefined){
+        node.nodeValue = leading + node.__fjsonEsText + trailing;
+        delete node.__fjsonEsText;
+        continue;
+      }
+      if(!map[text]) continue;
+      if(['CODE','PRE'].indexOf(parent.tagName) !== -1 && !PAGE_CODE[text]) continue;
+      if(PAGE_EN[text] !== undefined) node.__fjsonEsText = text;
       node.nodeValue = leading + map[text] + trailing;
     }
+  }
+
+  // Per-page dictionaries: registered at runtime, never written into the page.
+  var pageKey = segments.length ? segments[segments.length - 1] + '/index.html' : 'index.html';
+  var PAGE_DICTIONARIES = {
+    'flash-next-execution-20261124/index.html': 'shared/l10n/flash-next-execution-20261124.en.js'
+  };
+
+  window.fjsonRegisterPhrases = function(pairs){
+    if(!pairs || !pairs.length) return;
+    pairs.forEach(function(pair){
+      if(!pair || pair.length < 2) return;
+      var es = pair[0], en = pair[1];
+      if(typeof es !== 'string' || typeof en !== 'string' || !es || !en || es === en) return;
+      PHRASES.en[es] = en;
+      PAGE_EN[es] = en;
+      // Page dictionaries may also translate whole pre/code blocks (comment lines only).
+      if(es.indexOf('\n') !== -1 || es.indexOf('#') !== -1){ PAGE_CODE[es] = true; PAGE_CODE[en] = true; }
+    });
+    translatePhrases(currentLang);
+  };
+
+  function loadPageDictionary(){
+    var file = PAGE_DICTIONARIES[pageKey];
+    if(!file || document.querySelector('script[data-fjson-l10n="' + pageKey + '"]')) return;
+    var script = document.createElement('script');
+    script.src = prefix + file;
+    script.defer = true;
+    script.setAttribute('data-fjson-l10n', pageKey);
+    (document.head || document.documentElement).appendChild(script);
   }
 
   function decorateTables(lang) {
@@ -354,12 +394,13 @@
     var added = mutations.some(function(m){ return m.addedNodes && m.addedNodes.length; });
     if(!added) return;
     clearTimeout(tableTimer);
-    tableTimer = setTimeout(function(){ decorateTables(currentLang); }, 80);
+    tableTimer = setTimeout(function(){ translatePhrases(currentLang); decorateTables(currentLang); }, 80);
   });
 
   if(existingLangBar && isMainPage) existingLangBar.remove();
 
   applyNavLang(currentLang);
+  loadPageDictionary();
   applyNavTheme(currentTheme);
   syncNavHeight();
   tableObserver.observe(document.body, { childList: true, subtree: true });
