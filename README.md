@@ -12,6 +12,24 @@ This repository publishes interactive benchmark evidence from a **Corsair AI Wor
 
 ## Current evidence · September 12, 2026
 
+### Qwen4-35B-A3B + Inkling-2-Mini DSpark · December 5, 2026
+
+| Lens | Published observation |
+|---|---:|
+| Qwen4 battery · 13 cases | **13/13** |
+| Qwen4 real load gate | 104 s · 26.31 GiB VRAM |
+| Qwen4 needle · 121,249 tokens | 5/5 |
+| Qwen4 decode · weighted | 63.48 tok/s |
+| Qwen4 Fast prefill · 121,249 tokens | 390.55 → 422.63 tok/s (+8.21%) |
+| Qwen4 Pro needle · 198,721 tokens | 5/5 · 358.21 tok/s prefill |
+| Inkling-2-Mini DSpark decode | 29.5 → 37.3 tok/s (+26.5%) |
+| Inkling battery · both arms | 13/13 |
+
+**Scope:** Qwen4 and Inkling are independent on-demand lanes with exclusive custody — the router stops while either lane resides. `architect-35b-q6` remains the resident default. The two runtimes differ, so cross-lane speed is indicative only. The supervised **STAR FORGE** artifact (32,433 B, ~150,000 GPU particles) passed authoritative QA in both rounds and independent functional QA; its fps was measured with a software rasterizer and is not a GPU measure, and human QA is still pending.
+
+- [Read the Qwen4 + Inkling wave](qwen4-inkling-wave-20261205/index.html)
+- [Inspect the structured wave data](qwen4-inkling-wave-20261205/data.json)
+
 ### Qwen3.8 Flash-Next + MoE Expert Cache
 
 | Lens | Published observation |
@@ -41,6 +59,7 @@ This repository publishes interactive benchmark evidence from a **Corsair AI Wor
 
 | Report | Date | Scope |
 |---|---|---|
+| [Qwen4-35B-A3B + Inkling-2-Mini DSpark](qwen4-inkling-wave-20261205/index.html) | 2026-12-05 | Two on-demand lanes: Qwen4 battery 13/13 and 121,249-token needle; Inkling DSpark +26.5% decode; supervised 3D artifact |
 | [Flash-Next Expert Cache](flash-next-expert-cache-20260912/index.html) | 2026-09-12 | Current decode, prefill, context ladder and public boundaries |
 | [How Flash-Next and 27B are run here](flash-next-execution-20261124/index.html) | 2026-11-24/25 | Executive summary SPA written by Flash-Next itself (EC64 recipe, sustained residency, guards, own authoring metrics, launch commands) |
 | [Flash-Next EC64 sustained residency](data/flash-next-ec64-sustained-20261124.json) | 2026-11-24 | Structured data: one 10,185 s continuous 64K residency with the default model resident; host headroom review |

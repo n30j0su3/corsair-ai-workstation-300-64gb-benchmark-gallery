@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreakingJSON · Qwen4-35B-A3B + Inkling-2-Mini DSpark · Corsair AI Workstation 300</title>
+<meta name="description" content="Evidencia medida: Qwen4-35B-A3B UD-Q4_K_XL y Inkling-2-Mini con decodificación especulativa DSpark en la Corsair AI Workstation 300 de 64 GB.">
+<style>
+:root{--bg:#080b0d;--panel:#101519;--raise:#151c21;--ink:#f4f7f7;--muted:#91a0a7;--line:#263238;--a:#59e4d1;--b:#ffad66;--good:#b8ef72;--warn:#ffd166}
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}
+a{color:var(--a)}
+.wrap{width:min(1180px,calc(100% - 40px));margin:auto}
+.top{padding:22px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;align-items:center;font:700 10px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.top a{text-decoration:none;color:var(--a)}
+.hero{padding:78px 0 58px;border-bottom:3px solid var(--b);display:grid;grid-template-columns:1.5fr .8fr;gap:48px;align-items:end}
+.eyebrow{font:700 10px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--a)}
+h1{font-size:clamp(44px,7.2vw,96px);line-height:.92;letter-spacing:-.06em;margin:16px 0 20px}
+h1 em{font-style:normal;color:var(--b)}
+.lede{font-size:18px;color:#a7bdc6;max-width:700px;margin:0}
+.verdict{border-left:3px solid var(--warn);padding-left:20px}
+.verdict b{display:block;font-size:26px;line-height:1.1;margin:8px 0 10px}
+.verdict p{margin:0;color:#c3d0d5;font-size:14px}
+.snapshot{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:36px 0 0}
+.snapshot div{background:var(--panel);padding:20px}
+.snapshot b{display:block;font-size:30px;line-height:1;letter-spacing:-.03em}
+.snapshot span{display:block;margin-top:7px;font:700 10px/1.3 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.section{padding:62px 0;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(30px,4.6vw,52px);line-height:.98;letter-spacing:-.045em;margin:10px 0 8px}
+.section > p.intro{color:var(--muted);max-width:760px;margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+.grid.three{grid-template-columns:repeat(3,1fr)}
+.card{background:var(--panel);padding:26px}
+.card h3{font-size:24px;line-height:1.05;margin:6px 0 4px}
+.card .sub{color:var(--muted);font:700 10px/1.4 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}
+.status{font:700 10px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--good);border-left:2px solid currentColor;padding-left:8px}
+.status.cand{color:var(--warn)}
+.status.info{color:var(--a)}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:22px}
+.metric b{display:block;font-size:34px;line-height:1;letter-spacing:-.04em}
+.metric span{display:block;margin-top:5px;font:700 10px/1.35 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin-top:22px;font-size:14px}
+caption{text-align:left;color:var(--muted);font:700 10px/1.4 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;padding-bottom:10px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 10px/1.3 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:var(--raise)}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{border-left:3px solid var(--a);background:var(--panel);padding:16px 18px;margin-top:22px;color:#c3d0d5;font-size:14px}
+.note.warn{border-color:var(--warn)}
+.note b{color:var(--ink)}
+.bars{display:grid;gap:10px;margin-top:22px}
+.bar-row{display:grid;grid-template-columns:52px 1fr 74px;gap:12px;align-items:center}
+.bar-row span:first-child{font:700 10px ui-monospace,monospace;letter-spacing:.1em;color:var(--muted)}
+.bar{height:10px;background:#1d282d}
+.bar i{display:block;height:100%;background:var(--a)}
+.bar-row b{font-size:14px;font-variant-numeric:tabular-nums;text-align:right}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:24px}
+.step{border-top:2px solid var(--line);padding-top:16px}
+.step.good{border-color:var(--good)}
+.step.warn{border-color:var(--warn)}
+.step strong{display:block;font-size:19px;margin-bottom:4px}
+.step p{margin:0;color:var(--muted);font-size:14px}
+.list{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:24px}
+.list > div{background:var(--panel);padding:24px}
+.list h3{margin:0 0 10px;font-size:18px}
+.list ul{margin:0;padding-left:18px;color:#c3d0d5;font-size:14px}
+.list li{margin-bottom:8px}
+.foot{padding:34px 0;color:var(--muted);font:700 10px/1.4 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;display:flex;justify-content:space-between;gap:16px}
+@media(max-width:900px){.hero{grid-template-columns:1fr;gap:28px}.snapshot{grid-template-columns:repeat(2,1fr)}.grid,.grid.three{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.list{grid-template-columns:1fr}}
+@media(max-width:620px){.wrap{width:calc(100% - 28px)}.metrics{grid-template-columns:1fr}.bar-row{grid-template-columns:44px 1fr 64px}table{font-size:13px}th,td{padding:9px 8px}.table-scroll{overflow-x:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a href="../">← Gallery index</a>
+  <span>FreakingJSON · MiniV · public evidence</span>
+</header>
+<main id="app">
+  <noscript><p>Esta página renderiza su evidencia desde <code>data.json</code>; activa JavaScript para verla.</p></noscript>
+  <p>Cargando evidencia medida…</p>
+</main>
+<footer class="foot">
+  <span>No cloud inference · no synthetic ranking · missing gates remain pending.</span>
+  <span>2026-12-05</span>
+</footer>
+</div>
+<script>
+(function(){
+  // Security boundary: data.json is same-origin, version-controlled evidence; every interpolated string passes through esc() and numeric widths are clamped.
+  var esc = function(v){ return String(v == null ? '—' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  var n = function(v, d){ var x = Number(v); return isFinite(x) ? x.toLocaleString('en-US', {minimumFractionDigits: d || 0, maximumFractionDigits: d || 0}) : '—'; };
+  var pct = function(v){ var x = Number(v); return (x > 0 ? '+' : '') + x.toFixed(2).replace(/\.?0+$/, '') + '%'; };
+
+  fetch('data.json').then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function(d){
+    var q = d.qwen4, k = d.inkling, s = d.star_forge, c = d.code_tasks, sw = q.sweep, fam = q.family;
+    var maxSweep = Math.max.apply(null, k.depth_sweep.map(function(p){ return p.tps; }));
+
+    document.getElementById('app').innerHTML =
+    '<section class="hero">' +
+      '<div>' +
+        '<p class="eyebrow">Qwen4-35B-A3B · Inkling-2-Mini DSpark · wave ' + esc(d.published_at) + '</p>' +
+        '<h1>Dos lanes nuevas.<br><em>Un default intacto.</em></h1>' +
+        '<p class="lede">Dos modelos medidos con la misma batería de 13 casos en la Corsair AI Workstation 300: un MoE de 35B activos con visión y una lane de chat con decodificación especulativa DSpark. Architect sigue siendo el default residente del router.</p>' +
+      '</div>' +
+      '<aside class="verdict">' +
+        '<p class="eyebrow">Custodia</p>' +
+        '<b>On-demand, no residentes.</b>' +
+        '<p>Qwen4 e Inkling se ejecutan bajo demanda y con custodia exclusiva: el router se detiene mientras cualquiera de las dos lanes reside. No hay promoción de default en esta ola.</p>' +
+      '</aside>' +
+    '</section>' +
+    '<section class="snapshot" aria-label="Resumen de la ola">' +
+      '<div><b>' + esc(q.battery.passed + '/' + q.battery.total) + '</b><span>batería Qwen4</span></div>' +
+      '<div><b>' + esc(n(q.needle.tokens)) + '</b><span>tokens de aguja · ' + esc(q.needle.passed + '/' + q.needle.total) + '</span></div>' +
+      '<div><b>' + esc(n(q.weighted_decode_tps, 2)) + '</b><span>decode ponderado tok/s</span></div>' +
+      '<div><b>' + esc(n(q.vram_gib, 2)) + '</b><span>GiB de VRAM en carga</span></div>' +
+    '</section>' +
+
+    '<section class="section">' +
+      '<p class="eyebrow">01 / Qwen4-35B-A3B</p>' +
+      '<h2>Carga real, batería completa, aguja larga.</h2>' +
+      '<p class="intro">GGUF UD-Q4_K_XL en dos shards con mmproj de visión, arquitectura <code>qwen4exp</code>, runtime llama.cpp mainline b12973 con binario oficial Vulkan. La puerta de carga real quedó lista en ' + esc(n(q.load_gate_ready_seconds)) + ' s con ' + esc(n(q.vram_gib, 2)) + ' GiB de VRAM.</p>' +
+      '<div class="grid three">' +
+        '<article class="card"><div class="status">PASS ' + esc(q.battery.passed + '/' + q.battery.total) + '</div><h3>Batería de 13 casos</h3><p class="sub">reasoning budget ' + esc(n(q.recipe.reasoning_budget)) + ' · draft-mtp n-max ' + esc(q.recipe.spec_draft_n_max) + '</p><div class="metrics"><div class="metric"><b>' + esc(n(q.battery_seconds, 1)) + ' s</b><span>tiempo total</span></div><div class="metric"><b>' + esc(n(q.generated_tokens)) + '</b><span>tokens generados</span></div><div class="metric"><b>' + esc(n(q.weighted_decode_tps, 2)) + '</b><span>decode ponderado tok/s</span></div><div class="metric"><b>' + esc(n(q.needle.tokens)) + '</b><span>aguja ' + esc(q.needle.passed + '/' + q.needle.total) + '</span></div></div></article>' +
+        '<article class="card"><div class="status info">VISIÓN ' + esc(q.vision) + '</div><h3>Receta publicada</h3><p class="sub">ctx ' + esc(n(q.recipe.context_tokens)) + ' · b' + esc(n(q.recipe.batch)) + '/ub' + esc(n(q.recipe.ubatch)) + '</p><table><tbody>' +
+          '<tr><th>Flash-attn</th><td>' + esc(q.recipe.flash_attn) + '</td></tr>' +
+          '<tr><th>Spec</th><td>' + esc(q.recipe.spec_type) + ' n-max ' + esc(q.recipe.spec_draft_n_max) + '</td></tr>' +
+          '<tr><th>Reasoning</th><td>budget ' + esc(n(q.recipe.reasoning_budget)) + '</td></tr>' +
+          '<tr><th>Tabla Engram</th><td>' + esc(q.recipe.engram_table) + '</td></tr>' +
+          '<tr><th>Runtime</th><td>' + esc(q.runtime) + '</td></tr>' +
+        '</tbody></table></article>' +
+        '<article class="card"><div class="status cand">RECETA RECHAZADA</div><h3>Sin razonamiento</h3><p class="sub">medida, no seleccionada</p><p>La variante sin razonamiento obtuvo ' + esc(q.rejected_recipe.passed + '/' + q.rejected_recipe.total) + ': falló <code>' + esc(q.rejected_recipe.failed_case) + '</code> con ' + esc(n(q.rejected_recipe.observed_words)) + ' palabras frente a un máximo de ' + esc(n(q.rejected_recipe.max_words)) + '.</p><div class="note warn"><b>No es la receta publicada.</b> Se conserva como resultado medido y se descarta para la lane.</div></article>' +
+      '</div>' +
+
+      '<div class="table-scroll"><table><caption>Misma batería, mismo host, runtimes distintos</caption><thead><tr><th>Lane</th><th>Resultado</th><th>Tiempo</th><th>Tokens generados</th><th>Decode ponderado</th></tr></thead><tbody>' +
+        '<tr><td>Qwen4-35B-A3B</td><td class="num">' + esc(q.battery.passed + '/' + q.battery.total) + '</td><td class="num">' + esc(n(q.battery_seconds, 1)) + ' s</td><td class="num">' + esc(n(q.generated_tokens)) + '</td><td class="num">' + esc(n(q.weighted_decode_tps, 2)) + ' tok/s</td></tr>' +
+        '<tr><td>' + esc(q.comparison.model) + ' <span class="sub">· ' + esc(q.comparison.route) + '</span></td><td class="num">' + esc(q.comparison.passed + '/' + q.comparison.total) + ' <span class="sub">falla ' + esc(q.comparison.failed_case) + '</span></td><td class="num">' + esc(n(q.comparison.seconds)) + ' s</td><td class="num">' + esc(n(q.comparison.generated_tokens)) + '</td><td class="num">' + esc(n(q.comparison.weighted_decode_tps, 2)) + ' tok/s</td></tr>' +
+      '</tbody></table></div>' +
+      '<div class="note"><b>Comparación honesta:</b> ' + esc(q.comparison.note) + '</div>' +
+    '</section>' +
+
+    '<section class="section">' +
+      '<p class="eyebrow">02 / Barrido</p>' +
+      '<h2>Cuatro brazos, todos en 13/13.</h2>' +
+      '<p class="intro">El barrido no encontró un brazo que mejorara la calidad: ' + esc(sw.arms_passed + '/' + sw.arms) + ' brazos pasaron la batería completa. Lo que cambió fue el coste.</p>' +
+      '<div class="table-scroll"><table><caption>Hallazgos del barrido</caption><thead><tr><th>Brazo</th><th>Resultado</th><th>Observación</th></tr></thead><tbody>' +
+        '<tr><td>Reasoning budget ' + esc(sw.budgets_tested.join(' / ')) + '</td><td class="num">13/13</td><td>' + esc(sw.budgets_note) + '</td></tr>' +
+        '<tr><td>MTP n-max 3</td><td class="num">13/13</td><td>Peor: aceptación ' + esc(n(sw.mtp_n3.acceptance, 2)) + ', ' + esc(n(sw.mtp_n3.decode_delta_pct)) + '% de decode.</td></tr>' +
+        '<tr><td>Batch 4096</td><td class="num">13/13</td><td>' + esc(sw.batch_4096.note) + ' doc_qa_report ' + esc(n(sw.batch_4096.doc_qa_report_delta_pct)) + '%, +' + esc(n(sw.batch_4096.vram_delta_gib, 1)) + ' GiB de VRAM.</td></tr>' +
+      '</tbody></table></div>' +
+    '</section>' +
+
+    '<section class="section">' +
+      '<p class="eyebrow">03 / Misma familia</p>' +
+      '<h2>Tres formas de los mismos pesos.</h2>' +
+      '<p class="intro">La variante Fast sube el batch y reduce el tiempo total; la variante Pro abre 256K y paga en VRAM y velocidad. Ambas conservan la batería y la aguja.</p>' +
+      '<div class="grid">' +
+        '<article class="card"><div class="status info">FAST · b' + esc(n(fam.fast.batch)) + '/ub' + esc(n(fam.fast.ubatch)) + '</div><h3>Prefill y tiempo total</h3><p class="sub">medido a ' + esc(n(fam.fast.measured_at_tokens)) + ' tokens</p><div class="metrics">' +
+          '<div class="metric"><b>' + esc(n(fam.fast.prefill_tps_before, 2)) + ' → ' + esc(n(fam.fast.prefill_tps_after, 2)) + '</b><span>prefill tok/s (' + esc(pct(fam.fast.prefill_delta_pct)) + ')</span></div>' +
+          '<div class="metric"><b>' + esc(n(fam.fast.total_seconds_before, 2)) + ' → ' + esc(n(fam.fast.total_seconds_after, 2)) + '</b><span>segundos totales (' + esc(pct(fam.fast.total_delta_pct)) + ')</span></div>' +
+          '<div class="metric"><b>' + esc(n(fam.fast.vram_gib_before, 2)) + ' → ' + esc(n(fam.fast.vram_gib_after, 2)) + '</b><span>GiB de VRAM</span></div>' +
+        '</div></article>' +
+        '<article class="card"><div class="status info">PRO · ctx ' + esc(n(fam.pro.context_tokens)) + '</div><h3>Ventana de 256K</h3><p class="sub">b' + esc(n(fam.pro.batch)) + '/ub' + esc(n(fam.pro.ubatch)) + '</p><div class="metrics">' +
+          '<div class="metric"><b>' + esc(n(fam.pro.needle_tokens)) + '</b><span>aguja ' + esc(fam.pro.needle_passed + '/' + fam.pro.needle_total) + '</span></div>' +
+          '<div class="metric"><b>' + esc(n(fam.pro.prefill_tps, 2)) + '</b><span>prefill tok/s</span></div>' +
+          '<div class="metric"><b>' + esc(n(fam.pro.decode_tps, 2)) + '</b><span>decode tok/s</span></div>' +
+          '<div class="metric"><b>' + esc(n(fam.pro.seconds, 2)) + ' s · ' + esc(n(fam.pro.vram_gib, 2)) + ' GiB</b><span>tiempo total · VRAM</span></div>' +
+        '</div></article>' +
+      '</div>' +
+    '</section>' +
+
+    '<section class="section">' +
+      '<p class="eyebrow">04 / Código</p>' +
+      '<h2>Spec-wins: tareas pequeñas, checks ocultos.</h2>' +
+      '<p class="intro">' + esc(c.note) + '</p>' +
+      '<div class="table-scroll"><table><caption>Resultados por lane y tarea</caption><thead><tr><th>Lane</th><th>Tarea</th><th>Ocultos</th><th>Públicos</th><th>Rondas</th><th>Nota</th></tr></thead><tbody>' +
+        '<tr><td>Base</td><td>t1</td><td class="num">7/7</td><td class="num">10/10</td><td class="num">1</td><td>' + esc(n(c.runs[0].seconds)) + ' s</td></tr>' +
+        '<tr><td>Base</td><td>t2</td><td class="num" colspan="2">' + esc(c.runs[1].transition) + '</td><td class="num">2</td><td>—</td></tr>' +
+        '<tr><td>Fast</td><td>t1</td><td class="num">7/7</td><td class="num">8/8</td><td class="num">1</td><td>—</td></tr>' +
+        '<tr><td>Fast</td><td>t2</td><td class="num" colspan="2">' + esc(c.runs[3].raw) + ' en crudo</td><td class="num">—</td><td>Grader contaminado</td></tr>' +
+      '</tbody></table></div>' +
+      '<div class="note warn"><b>Grader contaminado, no un fallo del modelo:</b> ' + esc(c.runs[3].cause) + '. ' + esc(c.runs[3].recheck) + '</div>' +
+      '<div class="note"><b>Controles:</b> ' + esc(c.controls.join(' / ')) + '. <b>No es pass@1 autónomo:</b> las rondas fueron supervisadas.</div>' +
+    '</section>' +
+
+    '<section class="section">' +
+      '<p class="eyebrow">05 / STAR FORGE</p>' +
+      '<h2>Un artefacto 3D de un solo archivo.</h2>' +
+      '<p class="intro">Escena WebGL2 de ' + esc(n(s.particles)) + ' partículas en GPU, escrita por la variante ' + esc(s.variant) + ' con un runner supervisado. El artefacto publicado pesa ' + esc(n(s.artifact_bytes)) + ' bytes; la QA autoritativa dio PASS en ambas rondas y el MANIFEST es válido.</p>' +
+      '<div class="grid three">' +
+        '<article class="card"><div class="status">QA AUTORITATIVA ' + esc(s.authoritative_qa) + '</div><h3>Dos rondas</h3><p class="sub">ronda 2 de relevo: ' + esc(n(s.rounds.round2_relay_seconds)) + ' s</p><div class="metrics">' +
+          '<div class="metric"><b>' + esc(n(s.rounds.round1.turns)) + '</b><span>turnos en ronda 1</span></div>' +
+          '<div class="metric"><b>' + esc(n(s.rounds.round1.tool_calls)) + '</b><span>tool calls</span></div>' +
+          '<div class="metric"><b>' + esc(n(s.rounds.round1.errors)) + '</b><span>error</span></div>' +
+          '<div class="metric"><b>' + esc(n(s.rounds.round1.loop_guards)) + '</b><span>guardias de bucle</span></div>' +
+          '<div class="metric"><b>' + esc(n(s.rounds.round1.self_qas)) + '</b><span>QAs propias</span></div>' +
+          '<div class="metric"><b>' + esc(n(s.artifact_bytes)) + ' B</b><span>tamaño del artefacto</span></div>' +
+        '</div></article>' +
+        '<article class="card"><div class="status info">COSTE DE AUTORÍA</div><h3>Tokens y velocidad</h3><p class="sub">ronda 1</p><div class="metrics">' +
+          '<div class="metric"><b>' + esc(n(s.rounds.round1.prompt_tokens)) + '</b><span>tokens de prompt</span></div>' +
+          '<div class="metric"><b>' + esc(n(s.rounds.round1.prompt_tps, 2)) + '</b><span>prompt tok/s ponderado</span></div>' +
+          '<div class="metric"><b>' + esc(n(s.rounds.round1.generated_tokens)) + '</b><span>tokens generados</span></div>' +
+          '<div class="metric"><b>' + esc(n(s.rounds.round1.generated_tps, 2)) + '</b><span>decode tok/s ponderado</span></div>' +
+        '</div></article>' +
+        '<article class="card"><div class="status cand">HUMAN QA ' + esc(s.human_qa) + '</div><h3>QA funcional independiente</h3><p class="sub">entradas reales, no simuladas</p><div class="metrics">' +
+          '<div class="metric"><b>' + esc(s.functional_qa.gl_draws_per_frame.split(' (')[0]) + '</b><span>draws GL por frame</span></div>' +
+          '<div class="metric"><b>' + esc(s.functional_qa.console_errors) + '</b><span>errores de consola</span></div>' +
+          '<div class="metric"><b>' + esc(s.functional_qa.mobile) + '</b><span>móvil sin solape</span></div>' +
+          '<div class="metric"><b>' + esc(s.functional_qa.supernova_real_key) + '</b><span>supernova con tecla real</span></div>' +
+        '</div></article>' +
+      '</div>' +
+      '<div class="table-scroll"><table><caption>Estrellas HUD encendidas en GPU (__stats = flags)</caption><thead><tr><th>Estrellas</th><th>Tiempo</th></tr></thead><tbody>' +
+        s.functional_qa.hud_stats_flags_stars_lit.map(function(p){ return '<tr><td class="num">' + esc(p.stars) + '</td><td class="num">' + esc(p.seconds) + ' s</td></tr>'; }).join('') +
+      '</tbody></table></div>' +
+      '<div class="note warn"><b>Sin fps de GPU:</b> ' + esc(s.fps_caveat) + ' Controles verificados: ' + esc(s.functional_qa.controls) + '. La QA humana sigue pendiente.</div>' +
+    '</section>' +
+
+    '<section class="section">' +
+      '<p class="eyebrow">06 / Inkling-2-Mini</p>' +
+      '<h2>DSpark: +' + esc(n(k.decode_delta_pct)) + '% de decode.</h2>' +
+      '<p class="intro">Chat ' + esc(k.quant) + ' con decodificación especulativa ' + esc(k.spec) + ': drafter ' + esc(k.drafter_quant) + ' y draft-dspark n-max ' + esc(k.spec_draft_n_max) + '. La batería de 13 casos pasó en ambos brazos.</p>' +
+      '<div class="grid three">' +
+        '<article class="card"><div class="status">BATERÍA ' + esc(k.battery.passed + '/' + k.battery.total) + '</div><h3>Dos brazos</h3><p class="sub">sin y con DSpark</p><div class="metrics">' +
+          '<div class="metric"><b>' + esc(n(k.decode_tps_before, 1)) + ' → ' + esc(n(k.decode_tps_after, 1)) + '</b><span>decode ponderado tok/s</span></div>' +
+          '<div class="metric"><b>' + esc(pct(k.decode_delta_pct)) + '</b><span>decode</span></div>' +
+          '<div class="metric"><b>' + esc(pct(k.gen_code_delta_pct)) + '</b><span>gen-code</span></div>' +
+          '<div class="metric"><b>' + esc(n(k.acceptance, 2)) + '</b><span>aceptación del drafter</span></div>' +
+        '</div></article>' +
+        '<article class="card"><div class="status info">AGUJA</div><h3>Contexto largo</h3><p class="sub">' + esc(n(k.needle.tokens)) + ' tokens</p><div class="metrics">' +
+          '<div class="metric"><b>' + esc(k.needle.passed + '/' + k.needle.total) + '</b><span>recuperación correcta</span></div>' +
+          '<div class="metric"><b>' + esc(n(k.needle.prefill_tps)) + '</b><span>prefill tok/s</span></div>' +
+          '<div class="metric"><b>' + esc(n(k.needle.decode_tps_at_end, 1)) + '</b><span>decode tok/s al final</span></div>' +
+        '</div></article>' +
+        '<article class="card"><div class="status info">CICLO DE VIDA</div><h3>Unidad real</h3><p class="sub">canario ' + esc(k.lifecycle_canary.passed + '/' + k.lifecycle_canary.total) + '</p><div class="metrics">' +
+          '<div class="metric"><b>' + esc(n(k.lifecycle_canary.alias_ready_seconds)) + ' s</b><span>alias listo</span></div>' +
+          '<div class="metric"><b>' + esc(n(k.smoke.cold_start_seconds)) + ' s</b><span>arranque en frío</span></div>' +
+          '<div class="metric"><b>' + esc(k.smoke.passed + '/' + k.smoke.total) + '</b><span>smoke extremo a extremo</span></div>' +
+          '<div class="metric"><b>~' + esc(n(k.smoke.minutes_per_session)) + ' min</b><span>por sesión</span></div>' +
+        '</div></article>' +
+      '</div>' +
+      '<div class="bars" aria-label="Barrido de profundidad DSpark">' +
+        '<p class="eyebrow">Barrido de profundidad · tok/s · ' + esc(k.depth_sweep_note) + '</p>' +
+        k.depth_sweep.map(function(p){ return '<div class="bar-row"><span>n=' + esc(p.n) + '</span><span class="bar"><i style="width:' + esc(Math.round(p.tps / maxSweep * 100)) + '%"></i></span><b>' + esc(n(p.tps, 1)) + '</b></div>'; }).join('') +
+      '</div>' +
+      '<div class="note"><b>Canario de ciclo de vida:</b> ' + esc(k.lifecycle_canary.battery) + ' tras el alias en ' + esc(n(k.lifecycle_canary.alias_ready_seconds)) + ' s.</div>' +
+    '</section>' +
+
+    '<section class="section">' +
+      '<p class="eyebrow">07 / Límites</p>' +
+      '<h2>Lo que esta ola no afirma.</h2>' +
+      '<div class="list">' +
+        '<div><h3>Alcance</h3><ul>' + d.scope.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+        '<div><h3>No reclamado</h3><ul>' + d.not_claimed.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+      '</div>' +
+      '<div class="flow">' +
+        '<div class="step good"><strong>Medido</strong><p>Batería, aguja, visión, barrido, variantes y artefacto ejecutable.</p></div>' +
+        '<div class="step warn"><strong>Indicativo</strong><p>La velocidad entre lanes no es comparable: los runtimes son distintos.</p></div>' +
+        '<div class="step"><strong>Pendiente</strong><p>QA humana del artefacto 3D y cualquier promoción de default.</p></div>' +
+      '</div>' +
+      '<p style="margin-top:28px"><a href="../">Volver al índice actual de la galería →</a></p>' +
+    '</section>';
+
+    document.title = 'FreakingJSON · ' + d.title + ' · wave ' + d.published_at;
+  }).catch(function(e){
+    document.getElementById('app').innerHTML = '<p>Cargando evidencia medida… Error: ' + esc(e.message) + '. Abre esta página desde la galería publicada.</p>';
+  });
+})();
+</script>
+<script src="../shared/nav.js" defer></script>
+</body>
+</html>
