@@ -10,7 +10,7 @@
 
 This repository publishes interactive benchmark evidence from a **Corsair AI Workstation 300** with 64GB unified memory. It keeps quality, decode, prefill and context as separate lenses, dates every operational claim and distinguishes current state from historical snapshots.
 
-## Current evidence · September 12, 2026
+## Current evidence · December 5, 2026
 
 ### Qwen4-35B-A3B + Inkling-2-Mini DSpark · December 5, 2026
 
@@ -20,10 +20,14 @@ This repository publishes interactive benchmark evidence from a **Corsair AI Wor
 | Qwen4 real load gate | 104 s · 26.31 GiB VRAM |
 | Qwen4 needle · 121,249 tokens | 5/5 |
 | Qwen4 decode · weighted | 63.48 tok/s |
+| Qwen4 prefill · 121,249 tokens | 390.55 tok/s |
+| Qwen4 MTP acceptance | 0.58–0.82 |
 | Qwen4 Fast prefill · 121,249 tokens | 390.55 → 422.63 tok/s (+8.21%) |
 | Qwen4 Pro needle · 198,721 tokens | 5/5 · 358.21 tok/s prefill |
 | Inkling-2-Mini DSpark decode | 29.5 → 37.3 tok/s (+26.5%) |
 | Inkling battery · both arms | 13/13 |
+| Inkling needle · 122,427 tokens | 5/5 · 73 tok/s prefill |
+| Inkling lifecycle canary | 16/16 |
 
 **Scope:** Qwen4 and Inkling are independent on-demand lanes with exclusive custody — the router stops while either lane resides. `architect-35b-q6` remains the resident default. The two runtimes differ, so cross-lane speed is indicative only. The supervised **STAR FORGE** artifact (32,433 B, ~150,000 GPU particles) passed authoritative QA in both rounds and independent functional QA; its fps was measured with a software rasterizer and is not a GPU measure, and human QA is still pending.
 

@@ -215,13 +215,21 @@ def test_model_recipes_file_present_and_valid():
     assert "recipes" in r and len(r["recipes"]) >= 21
 
 
-def test_recipes_cover_every_gallery_model():
+def test_recipes_cover_every_bench_v22_gallery_model():
+    """Recipes are required for every model with Bench v2.2 evidence. Campaign
+    lanes measured with a different battery must not carry an unmeasured
+    launch command."""
     data = json.loads(DATA.read_text(encoding="utf-8"))
     recipes = json.loads(RECIPES.read_text(encoding="utf-8"))["recipes"]
-    gallery_ids = {m["id"] for m in data["models"]}
-    recipe_ids = set(recipes.keys())
-    missing = gallery_ids - recipe_ids
+    bench_ids = {m["id"] for m in data["models"] if "bench-v2.2" in m.get("evidence", [])}
+    missing = bench_ids - set(recipes.keys())
     assert not missing, f"missing recipes for: {sorted(missing)}"
+    campaign_ids = {
+        "qwen4-35b-a3b-ud-q4-k-xl",
+        "inkling-2-mini-ud-q4-k-xl-dspark",
+        "qwen4-35b-a3b-fast",
+    }
+    assert not (campaign_ids & set(recipes.keys())), "campaign lanes have no measured recipe to publish"
 
 
 def test_recipes_include_executable_command_and_upstream_equivalent():
