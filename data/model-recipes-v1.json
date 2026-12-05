@@ -1,31 +1,71 @@
 {
   "schema": "fjson-gallery-recipes/v1",
-  "updated": "2026-11-25",
-  "purpose": "Executable llama.cpp recipes used to reproduce every public gallery number. Each recipe names the source lane (miniv-router INI / miniv-lanes / start-server-v2.sh harness / flash-next campaign). Recipes are starting points measured on the Corsair AI Workstation 300 (AMD Ryzen AI MAX 385, Radeon 8050S, 64GB LPDDR5X UMA), not universal quality scores.",
-  "backend_note": "All command recipes are written for the llama-cpp-turboquant Vulkan fork (build b9677-4595fff0b). The TurboQuant KV-cache types (turbo4/turbo3) and --fit/--lazy-mode/--load-mode flags are fork-specific. Each recipe also lists an upstream_equivalent that replaces turbo4/turbo3 with --cache-type-k q8_0 --cache-type-v q8_0 and drops the fork-only flags so the same measurements can be reproduced on vanilla llama.cpp. Adjust -ngl 99 (full GPU offload) and -t 7 to your hardware.",
-  "harness_note": "Bench v2.2 models were served through benchmarks/start-server-v2.sh, which sets per-family sampling (qwen: temp 1.0, presence-penalty 0.2; gemma: temp 1.0, top-k 64), DRY repetition penalty, YaRN rope scaling beyond 32K context, and n-gram speculative decoding for non-MTP models. The 'command' recipe above shows the equivalent llama-server invocation; both produce identical metrics when seed is fixed.",
+  "updated": "2026-12-05",
+  "purpose": "Source-backed launch recipes and preserved benchmark commands for the public gallery. Current operational configurations were read on 2026-12-05, not re-measured in this documentation update. Changed commands retain historical_command; unchanged commands retain their recorded benchmark provenance. Historical recipes are not current deployment recommendations. Portability references are not measured equivalents.",
+  "backend_note": "Each recipe carries a runtime string: current recipes name the build they were read against; historical recipes state they were not revalidated. Do not assume one shared binary. TurboQuant KV types (turbo4/turbo3) require their supporting fork; availability of --fit/--lazy-mode/--load-mode depends on the named runtime/build; the Qwen4 lanes use llama.cpp b12973, Inkling uses Unsloth unsloth-9b3ec11 and Flash-Next uses the thecodacus expert-cache fork. Where upstream_equivalent is present it is a portability reference only: it replaces the fork-specific KV/draft flags and was NOT executed in this audit. It is not claimed to reproduce the same measurements or equivalent metrics. The three exact-match current commands keep their recorded benchmark figures; the four commands with live additions require a fresh measurement before any metric is relabelled.",
+  "harness_note": "Bench v2.2 models were served through benchmarks/start-server-v2.sh, which sets per-family sampling (qwen: temp 1.0, presence-penalty 0.2; gemma: temp 1.0, top-k 64), DRY repetition penalty, YaRN rope scaling beyond 32K context, and n-gram speculative decoding for non-MTP models. The command field is the recipe-equivalent llama-server invocation; published figures belong to the measured command and history, and no runtime-equivalence or metric-equality claim is made. Current operational recipes were read from live sources on 2026-12-05; they were not re-measured here and carry requires_remeasure: true.",
   "aliases": {
     "architect-35b-q6": "qwopus36-35b-a3b-q6-mtp",
-    "qwen38-flash-next-fast": "qwen38-flash-next-ec64"
+    "qwen38-flash-next-fast": "qwen38-flash-next-ec64",
+    "qwen4-35b-a3b": "qwen4-35b-a3b-ud-q4-k-xl",
+    "inkling-chat": "inkling-2-mini-ud-q4-k-xl-dspark"
   },
   "recipes": {
     "thinkingcap-27b-q4": {
       "title": "ThinkingCap Qwen3.6 27B Q4_K_M — español estricto",
       "model_file": "ThinkingCap-Qwen3.6-27B-Q4_K_M.gguf",
       "mmproj": "mmproj-ThinkingCap-Qwen3.6-27B-f16.gguf",
-      "source": "miniv-router lane thinkingcap-27b-q4 (live readback 2026-09-17)",
+      "source": "miniv-router lane thinkingcap-27b-q4 (historical readback 2026-09-17; now RETIRED)",
       "command": "llama-server -m ThinkingCap-Qwen3.6-27B-Q4_K_M.gguf --mmproj mmproj-ThinkingCap-Qwen3.6-27B-f16.gguf -ngl 99 -c 32768 -b 2048 -ub 1024 --no-mmap -t 7 --cache-type-k turbo4 --cache-type-v turbo3 --cache-reuse 256 --flash-attn on --jinja --reasoning on --reasoning-budget 4096 --reasoning-budget-message 'Now stop thinking and produce the final deliverable. Be concrete and complete.' --temp 0.7 --top-p 0.95 --top-k 20 --spec-type draft-mtp --spec-draft-n-max 4 --spec-draft-n-min 1",
       "upstream_equivalent": "llama-server -m ThinkingCap-Qwen3.6-27B-Q4_K_M.gguf --mmproj mmproj-ThinkingCap-Qwen3.6-27B-f16.gguf -ngl 99 -c 32768 -b 2048 -ub 1024 -t 7 --cache-type-k q8_0 --cache-type-v q8_0 --flash-attn on --jinja --reasoning on --reasoning-budget 4096 --temp 0.7 --top-p 0.95 --top-k 20 --spec-type draft-mtp --spec-draft-n-max 4 --spec-draft-n-min 1",
-      "notes": "Lane especializada en adherencia a instrucciones en español. Q4_K_M conservado tras la depuración 27B; no sustituye al default protegido."
+      "notes": "Lane especializada en adherencia a instrucciones en español. Q4_K_M conservado tras la depuración 27B; no sustituye al default protegido.",
+      "status": "historical_catalog_retired",
+      "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read",
+      "i18n": {
+        "es": {
+          "title": "ThinkingCap Qwen3.6 27B Q4_K_M — español estricto",
+          "notes": "Lane especializada en adherencia a instrucciones en español. Q4_K_M se conservó tras la depuración de 27B; no sustituye al default protegido. Estado de catálogo: RETIRED, no registrada en el router (404). El comando y las métricas del benchmark se conservan como evidencia histórica, sin revalidar.",
+          "source": "Lane del router · thinkingcap-27b-q4 (lectura histórica 2026-09-17; ahora RETIRED)",
+          "runtime": "Receta histórica; runtime original no revalidado en la lectura del 2026-12-05"
+        },
+        "en": {
+          "title": "ThinkingCap Qwen3.6 27B Q4_K_M — strict Spanish",
+          "notes": "Specialist lane for instruction adherence in Spanish. Q4_K_M was retained after the 27B depuration; it does not replace the protected default. Catalog status: RETIRED, not registered in the router (404). The command and benchmark metrics are preserved as historical evidence, not revalidated.",
+          "source": "miniv-router lane thinkingcap-27b-q4 (historical readback 2026-09-17; now RETIRED)",
+          "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read"
+        }
+      }
     },
     "qwopus36-35b-a3b-q6-mtp": {
       "title": "Qwopus3.6 35B-A3B MTP Q6_K — local champion",
       "model_file": "Qwopus3.6-35B-A3B-v1-MTP-Q6_K.gguf",
       "mmproj": "mmproj-Qwopus3.6-35B-A3B-v1-MTP-F32.gguf",
-      "source": "miniv-router lane architect-35b-q6 (protected default)",
-      "command": "llama-server -m Qwopus3.6-35B-A3B-v1-MTP-Q6_K.gguf -ngl 99 -c 131072 -b 2048 -ub 1024 --no-mmap -t 7 --cache-type-k turbo4 --cache-type-v turbo3 --jinja --cache-reuse 256 --temp 0.7 --top-p 0.95 --top-k 20 --min-p 0 --presence-penalty 0 --repeat-penalty 1.0 --flash-attn 1 --reasoning on --reasoning-budget 4096 --reasoning-budget-message 'Now stop thinking and produce the final deliverable. Be concrete and complete.' --spec-type draft-mtp --spec-draft-n-max 2 --spec-draft-n-min 1",
+      "source": "MiniV · lane architect-35b-q6 · lectura 2026-12-05",
+      "command": "llama-server -m Qwopus3.6-35B-A3B-v1-MTP-Q6_K.gguf -ngl 99 -c 131072 -b 2048 -ub 1024 --no-mmap -t 7 --cache-type-k turbo4 --cache-type-v turbo3 --jinja --cache-reuse 256 --temp 0.7 --top-p 0.95 --top-k 20 --min-p 0 --presence-penalty 0 --repeat-penalty 1.0 --flash-attn 1 --reasoning on --reasoning-budget 4096 --reasoning-budget-message 'Now stop thinking and produce the final deliverable. Be concrete and complete.' --spec-type draft-mtp --spec-draft-n-max 2 --spec-draft-n-min 1 --mmproj mmproj-Qwopus3.6-35B-A3B-v1-MTP-F32.gguf --chat-template-file qwen-fixed-v22/chat_template.jinja",
       "upstream_equivalent": "llama-server -m Qwopus3.6-35B-A3B-v1-MTP-Q6_K.gguf -ngl 99 -c 131072 -b 2048 -ub 1024 -t 7 --cache-type-k q8_0 --cache-type-v q8_0 --jinja --flash-attn 1 --spec-type draft-mtp --spec-draft-n-max 2 --spec-draft-n-min 1",
-      "notes": "Protected production default. Measured 71.2 tok/s decode, 320.3 tok/s prefill, 90% MTP acceptance."
+      "notes": "Protected production default. Measured 71.2 tok/s decode, 320.3 tok/s prefill, 90% MTP acceptance.",
+      "source_sha256": "153e23547c648ddba68233c05e83b03d61bd9b16c5a65970e0a9784105d0e3ef",
+      "status": "CURRENT_LIVE_CERTIFIED",
+      "runtime": "llama-cpp-turboquant fork commit 112da02 · Vulkan · Jev decisions enabled",
+      "historical_command": "llama-server -m Qwopus3.6-35B-A3B-v1-MTP-Q6_K.gguf -ngl 99 -c 131072 -b 2048 -ub 1024 --no-mmap -t 7 --cache-type-k turbo4 --cache-type-v turbo3 --jinja --cache-reuse 256 --temp 0.7 --top-p 0.95 --top-k 20 --min-p 0 --presence-penalty 0 --repeat-penalty 1.0 --flash-attn 1 --reasoning on --reasoning-budget 4096 --reasoning-budget-message 'Now stop thinking and produce the final deliverable. Be concrete and complete.' --spec-type draft-mtp --spec-draft-n-max 2 --spec-draft-n-min 1",
+      "requires_remeasure": true,
+      "requirements": "Download Qwopus3.6-35B-A3B-v1-MTP-Q6_K.gguf and mmproj-Qwopus3.6-35B-A3B-v1-MTP-F32.gguf. Use llama-server from the llama-cpp-turboquant fork (commit 112da02, Jev decisions) with the Vulkan backend. The live command also requires the chat template file qwen-fixed-v22/chat_template.jinja: it is NOT included in this repository and no public URL was verified, so supply it from your own runtime checkout. Adding --mmproj may disable --cache-reuse on multimodal models, so the published benchmark metrics remain attached to historical_command and are not re-measured here. The command starts only llama-server; it does not manage the router service or custody. Run the command manually only when the GPU and memory are free; on MiniV use the official lane selector/custody and do not launch it alongside the resident router.",
+      "i18n": {
+        "es": {
+          "title": "Qwopus3.6 35B-A3B MTP Q6_K — campeón local",
+          "notes": "Default protegido de producción; la configuración del router no cambia. Receta operativa leída de fuentes live el 2026-12-05; el comando añade --mmproj y --chat-template-file qwen-fixed-v22/chat_template.jinja de la lane. No se re-midió en esta auditoría: 71.2 tok/s decode, 320.3 tok/s prefill y 90% de aceptación MTP continúan del benchmark histórico adjunto a historical_command. requires_remeasure: true.",
+          "source": "MiniV · lane architect-35b-q6 · lectura 2026-12-05",
+          "requirements": "Descarga Qwopus3.6-35B-A3B-v1-MTP-Q6_K.gguf y mmproj-Qwopus3.6-35B-A3B-v1-MTP-F32.gguf. Usa llama-server del fork llama-cpp-turboquant (commit 112da02, decisiones Jev) con backend Vulkan. El comando live también requiere el archivo de plantilla de chat qwen-fixed-v22/chat_template.jinja: NO está incluido en este repositorio y no se verificó una URL pública, así que obtenlo de tu propio checkout del runtime. Añadir --mmproj puede desactivar --cache-reuse en modelos multimodales, por lo que las métricas publicadas siguen adjuntas a historical_command y no se re-midieron aquí. El comando arranca sólo llama-server; no gestiona el servicio del router ni la custodia. Ejecuta el comando manualmente sólo con GPU y memoria libres; en MiniV usa el selector/custodia oficial de la lane y no lo lances junto al router residente.",
+          "runtime": "llama-cpp-turboquant fork commit 112da02 · Vulkan · decisiones Jev activas"
+        },
+        "en": {
+          "title": "Qwopus3.6 35B-A3B MTP Q6_K — local champion",
+          "notes": "Protected production default; the router configuration is unchanged. Operational recipe read from live sources on 2026-12-05; the command adds the live --mmproj and --chat-template-file qwen-fixed-v22/chat_template.jinja. Not re-measured in this audit: 71.2 tok/s decode, 320.3 tok/s prefill and 90% MTP acceptance remain from the historical benchmark attached to historical_command. requires_remeasure: true.",
+          "source": "MiniV · lane architect-35b-q6 · read 2026-12-05",
+          "requirements": "Download Qwopus3.6-35B-A3B-v1-MTP-Q6_K.gguf and mmproj-Qwopus3.6-35B-A3B-v1-MTP-F32.gguf. Use llama-server from the llama-cpp-turboquant fork (commit 112da02, Jev decisions) with the Vulkan backend. The live command also requires the chat template file qwen-fixed-v22/chat_template.jinja: it is NOT included in this repository and no public URL was verified, so supply it from your own runtime checkout. Adding --mmproj may disable --cache-reuse on multimodal models, so the published benchmark metrics remain attached to historical_command and are not re-measured here. The command starts only llama-server; it does not manage the router service or custody. Run the command manually only when the GPU and memory are free; on MiniV use the official lane selector/custody and do not launch it alongside the resident router.",
+          "runtime": "llama-cpp-turboquant fork commit 112da02 · Vulkan · Jev decisions enabled"
+        }
+      }
     },
     "qwen36-35b-a3b-q6": {
       "title": "Qwen3.6 35B-A3B UD-Q6_K_XL",
@@ -34,7 +74,23 @@
       "source": "miniv-router lane qwen36-35b-q6",
       "command": "llama-server -m Qwen3.6-35B-A3B-UD-Q6_K_XL.gguf -ngl 99 -c 131072 -b 2048 -ub 1024 --no-mmap -t 7 --cache-type-k turbo4 --cache-type-v turbo3 --jinja --cache-reuse 256 --temp 0.7 --top-p 0.95 --top-k 20 --flash-attn 1 --reasoning off --spec-type draft-mtp --spec-draft-n-max 2",
       "upstream_equivalent": "llama-server -m Qwen3.6-35B-A3B-UD-Q6_K_XL.gguf -ngl 99 -c 131072 -b 2048 -ub 1024 -t 7 --cache-type-k q8_0 --cache-type-v q8_0 --jinja --flash-attn 1 --spec-type draft-mtp --spec-draft-n-max 2",
-      "notes": "63.8 tok/s decode, 332.7 tok/s prefill on the v2.2 battery."
+      "notes": "63.8 tok/s decode, 332.7 tok/s prefill on the v2.2 battery.",
+      "status": "historical_unlisted",
+      "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read",
+      "i18n": {
+        "es": {
+          "title": "Qwen3.6 35B-A3B UD-Q6_K_XL",
+          "notes": "63.8 tok/s decode, 332.7 tok/s prefill en la batería v2.2. Receta histórica: su lane de origen no está registrada en el INI del router, el archivo de lanes ni el catálogo actuales. El comando y las métricas se conservan tal como se midieron, sin revalidar.",
+          "source": "Lane del router · qwen36-35b-q6",
+          "runtime": "Receta histórica; runtime original no revalidado en la lectura del 2026-12-05"
+        },
+        "en": {
+          "title": "Qwen3.6 35B-A3B UD-Q6_K_XL",
+          "notes": "63.8 tok/s decode, 332.7 tok/s prefill on the v2.2 battery. Historical recipe: its claimed source lane is not registered in the current router INI, lanes file or catalog. The command and metrics are preserved as measured, not revalidated.",
+          "source": "miniv-router lane qwen36-35b-q6",
+          "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read"
+        }
+      }
     },
     "qwopus36-35b-a3b-q8-mtp": {
       "title": "Qwopus3.6 35B-A3B MTP Q8_0",
@@ -43,7 +99,23 @@
       "source": "miniv-router lane q8-architect-35b",
       "command": "llama-server -m Qwopus3.6-35B-A3B-v1-MTP-Q8_0.gguf -ngl 99 -c 65536 -b 2048 -ub 1024 --no-mmap -t 7 --cache-type-k turbo4 --cache-type-v turbo3 --jinja --cache-reuse 256 --temp 0.7 --top-p 0.95 --top-k 20 --flash-attn 1 --reasoning on --reasoning-budget 6144 --reasoning-budget-message 'Now stop thinking and produce the final deliverable. Be exhaustive.' --spec-type draft-mtp --spec-draft-n-max 2 --spec-draft-n-min 1",
       "upstream_equivalent": "llama-server -m Qwopus3.6-35B-A3B-v1-MTP-Q8_0.gguf -ngl 99 -c 65536 -b 2048 -ub 1024 -t 7 --cache-type-k q8_0 --cache-type-v q8_0 --jinja --flash-attn 1 --spec-type draft-mtp --spec-draft-n-max 2",
-      "notes": "62.5 tok/s decode, 361.8 tok/s prefill, 92% MTP acceptance."
+      "notes": "62.5 tok/s decode, 361.8 tok/s prefill, 92% MTP acceptance.",
+      "status": "historical_unlisted",
+      "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read",
+      "i18n": {
+        "es": {
+          "title": "Qwopus3.6 35B-A3B MTP Q8_0",
+          "notes": "62.5 tok/s decode, 361.8 tok/s prefill, 92% de aceptación MTP. Receta histórica: su lane de origen no está registrada en el INI del router, el archivo de lanes ni el catálogo actuales. Se conserva tal como se midió, sin revalidar.",
+          "source": "Lane del router · q8-architect-35b",
+          "runtime": "Receta histórica; runtime original no revalidado en la lectura del 2026-12-05"
+        },
+        "en": {
+          "title": "Qwopus3.6 35B-A3B MTP Q8_0",
+          "notes": "62.5 tok/s decode, 361.8 tok/s prefill, 92% MTP acceptance. Historical recipe: its claimed source lane is not registered in the current router INI, lanes file or catalog. Preserved as measured, not revalidated.",
+          "source": "miniv-router lane q8-architect-35b",
+          "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read"
+        }
+      }
     },
     "qwen36-35b-a3b-q8": {
       "title": "Qwen3.6 35B-A3B UD-Q8_K_XL",
@@ -51,23 +123,81 @@
       "source": "bench v2.2 wave (start-server-v2.sh, qwen family defaults)",
       "command": "llama-server -m Qwen3.6-35B-A3B-UD-Q8_K_XL.gguf -ngl 99 -c 65536 -b 512 -ub 1024 --no-mmap -t 15 -fa 1 --cache-type-k turbo4 --cache-type-v turbo3 --jinja --temp 1.0 --top-p 0.95 --top-k 20 --presence-penalty 0.2 --dry-multiplier 0.8 --dry-base 1.75 --dry-allowed-length 3 --reasoning on --reasoning-format deepseek --tools all --spec-type draft-mtp --spec-draft-n-max 1 --rope-scaling yarn --rope-scale 2 --yarn-orig-ctx 32768 --n-predict 8192 --flash-attn on --parallel 1",
       "upstream_equivalent": "llama-server -m Qwen3.6-35B-A3B-UD-Q8_K_XL.gguf -ngl 99 -c 65536 -b 512 -ub 1024 -t 15 --cache-type-k q8_0 --cache-type-v q8_0 --jinja --flash-attn on --spec-type draft-mtp --spec-draft-n-max 1 --parallel 1",
-      "notes": "54.4 tok/s decode, 338.6 tok/s prefill. Q8 max fidelity MoE. Family defaults from start-server-v2.sh harness."
+      "notes": "54.4 tok/s decode, 338.6 tok/s prefill. Q8 max fidelity MoE. Family defaults from start-server-v2.sh harness.",
+      "status": "historical_unlisted",
+      "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read",
+      "i18n": {
+        "es": {
+          "title": "Qwen3.6 35B-A3B UD-Q8_K_XL",
+          "notes": "54.4 tok/s decode, 338.6 tok/s prefill. MoE Q8 de máxima fidelidad. Receta del harness Bench v2.2; sin lane registrada. Se conserva como evidencia histórica, sin revalidar.",
+          "source": "Ola Bench v2.2 (start-server-v2.sh, valores de la familia Qwen)",
+          "runtime": "Receta histórica; runtime original no revalidado en la lectura del 2026-12-05"
+        },
+        "en": {
+          "title": "Qwen3.6 35B-A3B UD-Q8_K_XL",
+          "notes": "54.4 tok/s decode, 338.6 tok/s prefill. Q8 max fidelity MoE. Bench v2.2 harness recipe; no registered lane. Preserved as historical evidence, not revalidated.",
+          "source": "bench v2.2 wave (start-server-v2.sh, qwen family defaults)",
+          "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read"
+        }
+      }
     },
     "ornith1-35b-q6": {
       "title": "Ornith 1.0 35B Q6_K",
       "model_file": "ornith-1.0-35b-Q6_K.gguf",
-      "source": "miniv-router lane ornith-35b-q6",
+      "source": "MiniV · lane ornith-35b-q6 · lectura 2026-12-05",
       "command": "llama-server -m ornith-1.0-35b-Q6_K.gguf -ngl 99 -c 65536 -b 2048 -ub 1024 --no-mmap -t 7 --poll 20 --cache-type-k turbo4 --cache-type-v turbo3 --cache-reuse 256 --flash-attn on --device Vulkan0 --jinja --reasoning on --reasoning-budget 4096 --reasoning-budget-message 'Now produce the final answer. Be concrete and complete.' --temp 0.6 --top-p 0.95 --top-k 20",
       "upstream_equivalent": "llama-server -m ornith-1.0-35b-Q6_K.gguf -ngl 99 -c 65536 -b 2048 -ub 1024 -t 7 --cache-type-k q8_0 --cache-type-v q8_0 --jinja --flash-attn on --reasoning on --reasoning-budget 4096 --temp 0.6 --top-p 0.95 --top-k 20",
-      "notes": "52.8 tok/s decode, 328.2 tok/s prefill. Same GGUF as the 100K lane; only ctx-size differs."
+      "notes": "52.8 tok/s decode, 328.2 tok/s prefill. Same GGUF as the 100K lane; only ctx-size differs.",
+      "source_sha256": "153e23547c648ddba68233c05e83b03d61bd9b16c5a65970e0a9784105d0e3ef",
+      "status": "CURRENT_LIVE_DEV_QUALIFIED",
+      "runtime": "llama-cpp-turboquant fork commit 112da02 · Vulkan · Jev decisions enabled",
+      "requires_remeasure": true,
+      "requirements": "Download ornith-1.0-35b-Q6_K.gguf. Use llama-server from the llama-cpp-turboquant fork (commit 112da02, Jev decisions) with the Vulkan backend. This operational recipe was read from live sources on 2026-12-05 and matches the lane exactly; the benchmark metrics were not re-measured in this audit (requires_remeasure: true). The command starts only llama-server; it does not manage the router service or custody. Run the command manually only when the GPU and memory are free; on MiniV use the official lane selector/custody and do not launch it alongside the resident router.",
+      "i18n": {
+        "es": {
+          "title": "Ornith 1.0 35B Q6_K",
+          "notes": "52.8 tok/s decode, 328.2 tok/s prefill. Receta operativa leída de fuentes live el 2026-12-05 y coincide exactamente con la lane; las métricas continúan del benchmark histórico y no se re-midieron en esta auditoría. Mismo GGUF que la lane de 128K; sólo cambia ctx-size. requires_remeasure: true.",
+          "source": "MiniV · lane ornith-35b-q6 · lectura 2026-12-05",
+          "requirements": "Descarga ornith-1.0-35b-Q6_K.gguf. Usa llama-server del fork llama-cpp-turboquant (commit 112da02, decisiones Jev) con backend Vulkan. Esta receta operativa se leyó de fuentes live el 2026-12-05 y coincide exactamente con la lane; las métricas del benchmark no se re-midieron en esta auditoría (requires_remeasure: true). El comando arranca sólo llama-server; no gestiona el servicio del router ni la custodia. Ejecuta el comando manualmente sólo con GPU y memoria libres; en MiniV usa el selector/custodia oficial de la lane y no lo lances junto al router residente.",
+          "runtime": "llama-cpp-turboquant fork commit 112da02 · Vulkan · decisiones Jev activas"
+        },
+        "en": {
+          "title": "Ornith 1.0 35B Q6_K",
+          "notes": "52.8 tok/s decode, 328.2 tok/s prefill. Operational recipe read from live sources on 2026-12-05 and matches the lane exactly; metrics continue from the historical benchmark and were not re-measured in this audit. Same GGUF as the 128K lane; only ctx-size differs. requires_remeasure: true.",
+          "source": "MiniV · lane ornith-35b-q6 · read 2026-12-05",
+          "requirements": "Download ornith-1.0-35b-Q6_K.gguf. Use llama-server from the llama-cpp-turboquant fork (commit 112da02, Jev decisions) with the Vulkan backend. This operational recipe was read from live sources on 2026-12-05 and matches the lane exactly; the benchmark metrics were not re-measured in this audit (requires_remeasure: true). The command starts only llama-server; it does not manage the router service or custody. Run the command manually only when the GPU and memory are free; on MiniV use the official lane selector/custody and do not launch it alongside the resident router.",
+          "runtime": "llama-cpp-turboquant fork commit 112da02 · Vulkan · Jev decisions enabled"
+        }
+      }
     },
     "ornith1-35b-q6-100k": {
       "title": "Ornith 1.0 35B Q6_K — 128K context lane",
       "model_file": "ornith-1.0-35b-Q6_K.gguf",
-      "source": "miniv-router lane ornith-35b-q6-100k",
+      "source": "MiniV · lane ornith-35b-q6-100k · lectura 2026-12-05",
       "command": "llama-server -m ornith-1.0-35b-Q6_K.gguf -ngl 99 -c 131072 -b 2048 -ub 1024 --no-mmap -t 7 --poll 20 --cache-type-k turbo4 --cache-type-v turbo3 --cache-reuse 256 --flash-attn on --device Vulkan0 --jinja --reasoning on --reasoning-budget 4096 --reasoning-budget-message 'Now produce the final answer. Be concrete and complete.' --temp 0.6 --top-p 0.95 --top-k 20",
       "upstream_equivalent": "llama-server -m ornith-1.0-35b-Q6_K.gguf -ngl 99 -c 131072 -b 2048 -ub 1024 -t 7 --cache-type-k q8_0 --cache-type-v q8_0 --jinja --flash-attn on --reasoning on --temp 0.6 --top-p 0.95 --top-k 20",
-      "notes": "52.6 tok/s decode, 328.1 tok/s prefill at 128K. ornith-1.0 architecture is qwen3moe."
+      "notes": "52.6 tok/s decode, 328.1 tok/s prefill at 128K. ornith-1.0 architecture is qwen3moe.",
+      "source_sha256": "153e23547c648ddba68233c05e83b03d61bd9b16c5a65970e0a9784105d0e3ef",
+      "status": "CURRENT_LIVE_DEV_QUALIFIED",
+      "runtime": "llama-cpp-turboquant fork commit 112da02 · Vulkan · Jev decisions enabled",
+      "requires_remeasure": true,
+      "requirements": "Download ornith-1.0-35b-Q6_K.gguf. Use llama-server from the llama-cpp-turboquant fork (commit 112da02, Jev decisions) with the Vulkan backend. The 128K lane uses the same GGUF as the 64K lane; only --ctx-size differs. This operational recipe was read from live sources on 2026-12-05 and matches the lane exactly; the benchmark metrics were not re-measured in this audit (requires_remeasure: true). The command starts only llama-server; it does not manage the router service or custody. Run the command manually only when the GPU and memory are free; on MiniV use the official lane selector/custody and do not launch it alongside the resident router.",
+      "i18n": {
+        "es": {
+          "title": "Ornith 1.0 35B Q6_K — lane de contexto 128K",
+          "notes": "52.6 tok/s decode, 328.1 tok/s prefill a 128K. La arquitectura de ornith-1.0 es qwen3moe. Receta operativa leída de fuentes live el 2026-12-05 y coincide exactamente con la lane; las métricas continúan del benchmark histórico y no se re-midieron en esta auditoría. requires_remeasure: true.",
+          "source": "MiniV · lane ornith-35b-q6-100k · lectura 2026-12-05",
+          "requirements": "Descarga ornith-1.0-35b-Q6_K.gguf. Usa llama-server del fork llama-cpp-turboquant (commit 112da02, decisiones Jev) con backend Vulkan. La lane de 128K usa el mismo GGUF que la de 64K; sólo cambia --ctx-size. Esta receta operativa se leyó de fuentes live el 2026-12-05 y coincide exactamente con la lane; las métricas del benchmark no se re-midieron en esta auditoría (requires_remeasure: true). El comando arranca sólo llama-server; no gestiona el servicio del router ni la custodia. Ejecuta el comando manualmente sólo con GPU y memoria libres; en MiniV usa el selector/custodia oficial de la lane y no lo lances junto al router residente.",
+          "runtime": "llama-cpp-turboquant fork commit 112da02 · Vulkan · decisiones Jev activas"
+        },
+        "en": {
+          "title": "Ornith 1.0 35B Q6_K — 128K context lane",
+          "notes": "52.6 tok/s decode, 328.1 tok/s prefill at 128K. ornith-1.0 architecture is qwen3moe. Operational recipe read from live sources on 2026-12-05 and matches the lane exactly; metrics continue from the historical benchmark and were not re-measured in this audit. requires_remeasure: true.",
+          "source": "MiniV · lane ornith-35b-q6-100k · read 2026-12-05",
+          "requirements": "Download ornith-1.0-35b-Q6_K.gguf. Use llama-server from the llama-cpp-turboquant fork (commit 112da02, Jev decisions) with the Vulkan backend. The 128K lane uses the same GGUF as the 64K lane; only --ctx-size differs. This operational recipe was read from live sources on 2026-12-05 and matches the lane exactly; the benchmark metrics were not re-measured in this audit (requires_remeasure: true). The command starts only llama-server; it does not manage the router service or custody. Run the command manually only when the GPU and memory are free; on MiniV use the official lane selector/custody and do not launch it alongside the resident router.",
+          "runtime": "llama-cpp-turboquant fork commit 112da02 · Vulkan · Jev decisions enabled"
+        }
+      }
     },
     "ornith1-35b-q8": {
       "title": "Ornith 1.0 35B Q8_0",
@@ -75,7 +205,23 @@
       "source": "miniv-router lane ornith-35b-q8",
       "command": "llama-server -m ornith-1.0-35b-Q8_0.gguf -ngl 99 -c 65536 -b 2048 -ub 1024 --no-mmap -t 7 --poll 20 --cache-type-k turbo4 --cache-type-v turbo3 --cache-reuse 256 --flash-attn on --device Vulkan0 --jinja --reasoning on --reasoning-budget 6144 --reasoning-budget-message 'Now produce the final answer. Be concrete and complete.' --temp 0.6 --top-p 0.95 --top-k 20",
       "upstream_equivalent": "llama-server -m ornith-1.0-35b-Q8_0.gguf -ngl 99 -c 65536 -b 2048 -ub 1024 -t 7 --cache-type-k q8_0 --cache-type-v q8_0 --jinja --flash-attn on --reasoning on --reasoning-budget 6144 --temp 0.6 --top-p 0.95 --top-k 20",
-      "notes": "45.3 tok/s decode, 372.5 tok/s prefill."
+      "notes": "45.3 tok/s decode, 372.5 tok/s prefill.",
+      "status": "historical_catalog_retired",
+      "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read",
+      "i18n": {
+        "es": {
+          "title": "Ornith 1.0 35B Q8_0",
+          "notes": "45.3 tok/s decode, 372.5 tok/s prefill. Receta histórica: RETIRED en catálogo (GGUF no residente tras migración/depuración). Métricas conservadas, sin revalidar.",
+          "source": "Lane del router · ornith-35b-q8",
+          "runtime": "Receta histórica; runtime original no revalidado en la lectura del 2026-12-05"
+        },
+        "en": {
+          "title": "Ornith 1.0 35B Q8_0",
+          "notes": "45.3 tok/s decode, 372.5 tok/s prefill. Historical recipe: catalog RETIRED (non-resident GGUF after migration/depuration). Metrics preserved, not revalidated.",
+          "source": "miniv-router lane ornith-35b-q8",
+          "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read"
+        }
+      }
     },
     "ornith1-9b-q8": {
       "title": "Ornith 1.0 9B Q8_0",
@@ -83,7 +229,23 @@
       "source": "bench v2.2 wave (start-server-v2.sh, ornith family defaults)",
       "command": "llama-server -m ornith-1.0-9b-Q8_0.gguf -ngl 99 -c 131072 -b 512 -ub 1024 --no-mmap -t 15 -fa 1 --cache-type-k turbo4 --cache-type-v turbo3 --jinja --temp 0.7 --top-p 0.95 --top-k 20 --presence-penalty 0 --repeat-penalty 1.0 --dry-multiplier 0.8 --dry-base 1.75 --dry-allowed-length 3 --reasoning off --tools all --spec-type ngram-map-k4v --rope-scaling yarn --rope-scale 2 --yarn-orig-ctx 32768 --n-predict 8192 --flash-attn on --parallel 1",
       "upstream_equivalent": "llama-server -m ornith-1.0-9b-Q8_0.gguf -ngl 99 -c 131072 -b 512 -ub 1024 -t 15 --cache-type-k q8_0 --cache-type-v q8_0 --jinja --flash-attn on --parallel 1",
-      "notes": "22.6 tok/s decode, 489.7 tok/s prefill — the highest prefill in the whole battery."
+      "notes": "22.6 tok/s decode, 489.7 tok/s prefill — the highest prefill in the whole battery.",
+      "status": "historical_unlisted",
+      "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read",
+      "i18n": {
+        "es": {
+          "title": "Ornith 1.0 9B Q8_0",
+          "notes": "22.6 tok/s decode, 489.7 tok/s prefill — el prefill más alto de toda la batería. Receta histórica de Bench v2.2; sin lane registrada. Conservada, sin revalidar.",
+          "source": "Ola Bench v2.2 (start-server-v2.sh, valores de la familia Ornith)",
+          "runtime": "Receta histórica; runtime original no revalidado en la lectura del 2026-12-05"
+        },
+        "en": {
+          "title": "Ornith 1.0 9B Q8_0",
+          "notes": "22.6 tok/s decode, 489.7 tok/s prefill — the highest prefill in the whole battery. Historical bench v2.2 recipe; no registered lane. Preserved, not revalidated.",
+          "source": "bench v2.2 wave (start-server-v2.sh, ornith family defaults)",
+          "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read"
+        }
+      }
     },
     "nex-n2-mini-q6": {
       "title": "Nex-N2-mini Q6_K_L (Qwen 3.5 base)",
@@ -92,7 +254,23 @@
       "source": "miniv-router lane nex-n2-mini-q6",
       "command": "llama-server -m nex-agi_Nex-N2-mini-Q6_K_L.gguf -ngl 99 -c 65536 -b 2048 -ub 1024 --no-mmap -t 7 --poll 20 --cache-type-k turbo4 --cache-type-v turbo3 --cache-reuse 256 --flash-attn on --device Vulkan0 --jinja --reasoning on --reasoning-budget 4096 --temp 0.6 --top-p 0.95 --top-k 20",
       "upstream_equivalent": "llama-server -m nex-agi_Nex-N2-mini-Q6_K_L.gguf -ngl 99 -c 65536 -b 2048 -ub 1024 -t 7 --cache-type-k q8_0 --cache-type-v q8_0 --jinja --flash-attn on --reasoning on --reasoning-budget 4096 --temp 0.6 --top-p 0.95 --top-k 20",
-      "notes": "49.5 tok/s decode, 336.1 tok/s prefill. Vision-capable with the f16 mmproj."
+      "notes": "49.5 tok/s decode, 336.1 tok/s prefill. Vision-capable with the f16 mmproj.",
+      "status": "historical_unlisted",
+      "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read",
+      "i18n": {
+        "es": {
+          "title": "Nex-N2-mini Q6_K_L (base Qwen 3.5)",
+          "notes": "49.5 tok/s decode, 336.1 tok/s prefill. Compatible con visión usando el mmproj f16. Receta histórica: lane de origen no registrada en las fuentes actuales. Conservada, sin revalidar.",
+          "source": "Lane del router · nex-n2-mini-q6",
+          "runtime": "Receta histórica; runtime original no revalidado en la lectura del 2026-12-05"
+        },
+        "en": {
+          "title": "Nex-N2-mini Q6_K_L (Qwen 3.5 base)",
+          "notes": "49.5 tok/s decode, 336.1 tok/s prefill. Vision-capable with the f16 mmproj. Historical recipe: source lane not registered in current sources. Preserved, not revalidated.",
+          "source": "miniv-router lane nex-n2-mini-q6",
+          "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read"
+        }
+      }
     },
     "qwen3-coder-next-q4": {
       "title": "Qwen3-Coder-Next Q4_K_M",
@@ -100,7 +278,23 @@
       "source": "bench v2.2 wave (start-server-v2.sh, qwen family defaults)",
       "command": "llama-server -m Qwen3-Coder-Next-Q4_K_M.gguf -ngl 99 -c 32768 -b 512 -ub 1024 --no-mmap -t 15 -fa 1 --cache-type-k turbo4 --cache-type-v turbo3 --jinja --temp 1.0 --top-p 0.95 --top-k 20 --presence-penalty 0.2 --dry-multiplier 0.8 --dry-base 1.75 --dry-allowed-length 3 --reasoning on --reasoning-format deepseek --tools all --spec-type ngram-map-k4v --rope-scaling yarn --rope-scale 2 --yarn-orig-ctx 32768 --n-predict 8192 --flash-attn on --parallel 1",
       "upstream_equivalent": "llama-server -m Qwen3-Coder-Next-Q4_K_M.gguf -ngl 99 -c 32768 -b 512 -ub 1024 -t 15 --cache-type-k q8_0 --cache-type-v q8_0 --jinja --flash-attn on --parallel 1",
-      "notes": "50.0 tok/s decode, 228.7 tok/s prefill. Qwen3-Next architecture (qwen3next)."
+      "notes": "50.0 tok/s decode, 228.7 tok/s prefill. Qwen3-Next architecture (qwen3next).",
+      "status": "historical_unlisted",
+      "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read",
+      "i18n": {
+        "es": {
+          "title": "Qwen3-Coder-Next Q4_K_M",
+          "notes": "50.0 tok/s decode, 228.7 tok/s prefill. Arquitectura Qwen3-Next (qwen3next). Receta histórica de Bench v2.2; sin lane registrada. Conservada, sin revalidar.",
+          "source": "Ola Bench v2.2 (start-server-v2.sh, valores de la familia Qwen)",
+          "runtime": "Receta histórica; runtime original no revalidado en la lectura del 2026-12-05"
+        },
+        "en": {
+          "title": "Qwen3-Coder-Next Q4_K_M",
+          "notes": "50.0 tok/s decode, 228.7 tok/s prefill. Qwen3-Next architecture (qwen3next). Historical bench v2.2 recipe; no registered lane. Preserved, not revalidated.",
+          "source": "bench v2.2 wave (start-server-v2.sh, qwen family defaults)",
+          "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read"
+        }
+      }
     },
     "qwopus35-9b-coder-q6-mtp": {
       "title": "Qwopus3.5 9B Coder MTP Q6_K",
@@ -108,15 +302,52 @@
       "source": "miniv-lanes lane fast-code-9b-q6",
       "command": "llama-server -m Qwopus3.5-9B-Coder-MTP-Q6_K.gguf -ngl 99 -c 131072 -b 2048 -ub 1024 --no-mmap -t 7 --cache-type-k turbo4 --cache-type-v turbo3 --jinja --cache-reuse 256 --temp 0.7 --top-p 0.95 --top-k 20 --flash-attn 1 --reasoning on --reasoning-budget 2048 --reasoning-budget-message 'Now stop thinking and produce the final deliverable. Be concrete and complete.' --spec-type draft-mtp --spec-draft-n-max 2 --spec-draft-n-min 1",
       "upstream_equivalent": "llama-server -m Qwopus3.5-9B-Coder-MTP-Q6_K.gguf -ngl 99 -c 131072 -b 2048 -ub 1024 -t 7 --cache-type-k q8_0 --cache-type-v q8_0 --jinja --flash-attn 1 --spec-type draft-mtp --spec-draft-n-max 2",
-      "notes": "48.1 tok/s decode, 439.7 tok/s prefill, 89% MTP acceptance."
+      "notes": "48.1 tok/s decode, 439.7 tok/s prefill, 89% MTP acceptance.",
+      "status": "historical_catalog_retired",
+      "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read",
+      "i18n": {
+        "es": {
+          "title": "Qwopus3.5 9B Coder MTP Q6_K",
+          "notes": "48.1 tok/s decode, 439.7 tok/s prefill, 89% de aceptación MTP. Receta histórica: RETIRED en catálogo. Métricas conservadas, sin revalidar.",
+          "source": "miniv-lanes · fast-code-9b-q6",
+          "runtime": "Receta histórica; runtime original no revalidado en la lectura del 2026-12-05"
+        },
+        "en": {
+          "title": "Qwopus3.5 9B Coder MTP Q6_K",
+          "notes": "48.1 tok/s decode, 439.7 tok/s prefill, 89% MTP acceptance. Historical recipe: catalog RETIRED. Metrics preserved, not revalidated.",
+          "source": "miniv-lanes lane fast-code-9b-q6",
+          "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read"
+        }
+      }
     },
     "agentworld-35b-a3b-q6": {
       "title": "Qwen-AgentWorld 35B-A3B UD-Q6_K_XL",
       "model_file": "Qwen-AgentWorld-35B-A3B-UD-Q6_K_XL.gguf",
-      "source": "miniv-router lane agentworld-35b-q6",
+      "source": "MiniV · lane agentworld-35b-q6 · lectura 2026-12-05",
       "command": "llama-server -m Qwen-AgentWorld-35B-A3B-UD-Q6_K_XL.gguf -ngl 99 -c 131072 -b 2048 -ub 1024 --no-mmap -t 7 --poll 20 --cache-type-k turbo4 --cache-type-v turbo3 --cache-reuse 256 --flash-attn on --device Vulkan0 --jinja --reasoning on --reasoning-budget 4096 --reasoning-budget-message 'We need the final predicted observation now. Finish reasoning and output the simulated environment observation.' --temp 0.6 --top-p 0.95 --top-k 20",
       "upstream_equivalent": "llama-server -m Qwen-AgentWorld-35B-A3B-UD-Q6_K_XL.gguf -ngl 99 -c 131072 -b 2048 -ub 1024 -t 7 --cache-type-k q8_0 --cache-type-v q8_0 --jinja --flash-attn on --reasoning on --reasoning-budget 4096 --temp 0.6 --top-p 0.95 --top-k 20",
-      "notes": "46.5 tok/s decode, 343.6 tok/s prefill. World-model agent specialist."
+      "notes": "46.5 tok/s decode, 343.6 tok/s prefill. World-model agent specialist.",
+      "source_sha256": "153e23547c648ddba68233c05e83b03d61bd9b16c5a65970e0a9784105d0e3ef",
+      "status": "CURRENT_LIVE_CERTIFIED",
+      "runtime": "llama-cpp-turboquant fork commit 112da02 · Vulkan · Jev decisions enabled",
+      "requires_remeasure": true,
+      "requirements": "Download Qwen-AgentWorld-35B-A3B-UD-Q6_K_XL.gguf. Use llama-server from the llama-cpp-turboquant fork (commit 112da02, Jev decisions) with the Vulkan backend. This operational recipe was read from live sources on 2026-12-05 and matches the lane exactly; the benchmark metrics were not re-measured in this audit (requires_remeasure: true). The command starts only llama-server; it does not manage the router service or custody. Run the command manually only when the GPU and memory are free; on MiniV use the official lane selector/custody and do not launch it alongside the resident router.",
+      "i18n": {
+        "es": {
+          "title": "Qwen-AgentWorld 35B-A3B UD-Q6_K_XL",
+          "notes": "46.5 tok/s decode, 343.6 tok/s prefill. Especialista en agentes de world-model. Receta operativa leída de fuentes live el 2026-12-05 y coincide exactamente con la lane; las métricas continúan del benchmark histórico y no se re-midieron en esta auditoría. requires_remeasure: true.",
+          "source": "MiniV · lane agentworld-35b-q6 · lectura 2026-12-05",
+          "requirements": "Descarga Qwen-AgentWorld-35B-A3B-UD-Q6_K_XL.gguf. Usa llama-server del fork llama-cpp-turboquant (commit 112da02, decisiones Jev) con backend Vulkan. Esta receta operativa se leyó de fuentes live el 2026-12-05 y coincide exactamente con la lane; las métricas del benchmark no se re-midieron en esta auditoría (requires_remeasure: true). El comando arranca sólo llama-server; no gestiona el servicio del router ni la custodia. Ejecuta el comando manualmente sólo con GPU y memoria libres; en MiniV usa el selector/custodia oficial de la lane y no lo lances junto al router residente.",
+          "runtime": "llama-cpp-turboquant fork commit 112da02 · Vulkan · decisiones Jev activas"
+        },
+        "en": {
+          "title": "Qwen-AgentWorld 35B-A3B UD-Q6_K_XL",
+          "notes": "46.5 tok/s decode, 343.6 tok/s prefill. World-model agent specialist. Operational recipe read from live sources on 2026-12-05 and matches the lane exactly; metrics continue from the historical benchmark and were not re-measured in this audit. requires_remeasure: true.",
+          "source": "MiniV · lane agentworld-35b-q6 · read 2026-12-05",
+          "requirements": "Download Qwen-AgentWorld-35B-A3B-UD-Q6_K_XL.gguf. Use llama-server from the llama-cpp-turboquant fork (commit 112da02, Jev decisions) with the Vulkan backend. This operational recipe was read from live sources on 2026-12-05 and matches the lane exactly; the benchmark metrics were not re-measured in this audit (requires_remeasure: true). The command starts only llama-server; it does not manage the router service or custody. Run the command manually only when the GPU and memory are free; on MiniV use the official lane selector/custody and do not launch it alongside the resident router.",
+          "runtime": "llama-cpp-turboquant fork commit 112da02 · Vulkan · Jev decisions enabled"
+        }
+      }
     },
     "agentworld-35b-a3b-q8": {
       "title": "Qwen-AgentWorld 35B-A3B UD-Q8_K_XL",
@@ -124,7 +355,23 @@
       "source": "miniv-lanes lane agentworld-35b-q8",
       "command": "llama-server -m Qwen-AgentWorld-35B-A3B-UD-Q8_K_XL.gguf -ngl 99 -c 131072 -b 2048 -ub 1024 --no-mmap -t 7 --poll 20 --cache-type-k turbo4 --cache-type-v turbo3 --cache-reuse 256 --flash-attn on --device Vulkan0 --jinja --reasoning on --reasoning-budget 4096 --reasoning-budget-message 'We need the final predicted observation now. Finish reasoning and output the simulated environment observation.' --temp 0.6 --top-p 0.95 --top-k 20",
       "upstream_equivalent": "llama-server -m Qwen-AgentWorld-35B-A3B-UD-Q8_K_XL.gguf -ngl 99 -c 131072 -b 2048 -ub 1024 -t 7 --cache-type-k q8_0 --cache-type-v q8_0 --jinja --flash-attn on --reasoning on --reasoning-budget 4096 --temp 0.6 --top-p 0.95 --top-k 20",
-      "notes": "32.6 tok/s decode, 329.3 tok/s prefill."
+      "notes": "32.6 tok/s decode, 329.3 tok/s prefill.",
+      "status": "historical_catalog_retired",
+      "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read",
+      "i18n": {
+        "es": {
+          "title": "Qwen-AgentWorld 35B-A3B UD-Q8_K_XL",
+          "notes": "32.6 tok/s decode, 329.3 tok/s prefill. Receta histórica: RETIRED en catálogo. Métricas conservadas, sin revalidar.",
+          "source": "miniv-lanes · agentworld-35b-q8",
+          "runtime": "Receta histórica; runtime original no revalidado en la lectura del 2026-12-05"
+        },
+        "en": {
+          "title": "Qwen-AgentWorld 35B-A3B UD-Q8_K_XL",
+          "notes": "32.6 tok/s decode, 329.3 tok/s prefill. Historical recipe: catalog RETIRED. Metrics preserved, not revalidated.",
+          "source": "miniv-lanes lane agentworld-35b-q8",
+          "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read"
+        }
+      }
     },
     "gemma4-26b-a4b-q6": {
       "title": "Gemma 4 26B-A4B IT UD-Q6_K_XL",
@@ -133,7 +380,23 @@
       "source": "miniv-router lane gemma4-26b-q6",
       "command": "llama-server -m gemma-4-26B-A4B-it-UD-Q6_K_XL.gguf -ngl 99 -c 65536 -b 2048 -ub 1024 --no-mmap -t 7 --cache-type-k turbo4 --cache-type-v turbo3 --jinja --reasoning off --temp 0.6 --top-p 0.95 --top-k 20 --flash-attn on",
       "upstream_equivalent": "llama-server -m gemma-4-26B-A4B-it-UD-Q6_K_XL.gguf -ngl 99 -c 65536 -b 2048 -ub 1024 -t 7 --cache-type-k q8_0 --cache-type-v q8_0 --jinja --flash-attn on --temp 0.6 --top-p 0.95 --top-k 20",
-      "notes": "39.7 tok/s decode, 404.8 tok/s prefill. Gemma4 MoE."
+      "notes": "39.7 tok/s decode, 404.8 tok/s prefill. Gemma4 MoE.",
+      "status": "historical_unlisted",
+      "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read",
+      "i18n": {
+        "es": {
+          "title": "Gemma 4 26B-A4B IT UD-Q6_K_XL",
+          "notes": "39.7 tok/s decode, 404.8 tok/s prefill. Gemma4 MoE. Receta histórica: lane de origen no registrada en las fuentes actuales. Conservada, sin revalidar.",
+          "source": "Lane del router · gemma4-26b-q6",
+          "runtime": "Receta histórica; runtime original no revalidado en la lectura del 2026-12-05"
+        },
+        "en": {
+          "title": "Gemma 4 26B-A4B IT UD-Q6_K_XL",
+          "notes": "39.7 tok/s decode, 404.8 tok/s prefill. Gemma4 MoE. Historical recipe: source lane not registered in current sources. Preserved, not revalidated.",
+          "source": "miniv-router lane gemma4-26b-q6",
+          "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read"
+        }
+      }
     },
     "gemma4-26b-a4b-q8": {
       "title": "Gemma 4 26B-A4B IT UD-Q8_K_XL",
@@ -141,7 +404,23 @@
       "source": "bench v2.2 wave (start-server-v2.sh, gemma family defaults)",
       "command": "llama-server -m gemma-4-26B-A4B-it-UD-Q8_K_XL.gguf -ngl 99 -c 65536 -b 512 -ub 1024 --no-mmap -t 15 -fa 1 --cache-type-k turbo4 --cache-type-v turbo3 --jinja --temp 1.0 --top-p 0.95 --top-k 64 --presence-penalty 0 --dry-multiplier 0.8 --dry-base 1.75 --dry-allowed-length 3 --reasoning off --tools all --spec-type ngram-map-k4v --rope-scaling yarn --rope-scale 1 --yarn-orig-ctx 32768 --n-predict 8192 --flash-attn on --parallel 1",
       "upstream_equivalent": "llama-server -m gemma-4-26B-A4B-it-UD-Q8_K_XL.gguf -ngl 99 -c 65536 -b 512 -ub 1024 -t 15 --cache-type-k q8_0 --cache-type-v q8_0 --jinja --flash-attn on --temp 1.0 --top-p 0.95 --top-k 64 --parallel 1",
-      "notes": "36.7 tok/s decode, 421.9 tok/s prefill. Q8 max fidelity Gemma 4 MoE."
+      "notes": "36.7 tok/s decode, 421.9 tok/s prefill. Q8 max fidelity Gemma 4 MoE.",
+      "status": "historical_unlisted",
+      "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read",
+      "i18n": {
+        "es": {
+          "title": "Gemma 4 26B-A4B IT UD-Q8_K_XL",
+          "notes": "36.7 tok/s decode, 421.9 tok/s prefill. Gemma 4 MoE Q8 de máxima fidelidad. Receta histórica de Bench v2.2; sin lane registrada. Conservada, sin revalidar.",
+          "source": "Ola Bench v2.2 (start-server-v2.sh, valores de la familia Gemma)",
+          "runtime": "Receta histórica; runtime original no revalidado en la lectura del 2026-12-05"
+        },
+        "en": {
+          "title": "Gemma 4 26B-A4B IT UD-Q8_K_XL",
+          "notes": "36.7 tok/s decode, 421.9 tok/s prefill. Q8 max fidelity Gemma 4 MoE. Historical bench v2.2 recipe; no registered lane. Preserved, not revalidated.",
+          "source": "bench v2.2 wave (start-server-v2.sh, gemma family defaults)",
+          "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read"
+        }
+      }
     },
     "gemma4-12b-q6": {
       "title": "Gemma 4 12B IT UD-Q6_K_XL",
@@ -150,7 +429,23 @@
       "source": "miniv-router lane gemma4-12b-q6",
       "command": "llama-server -m gemma-4-12b-it-UD-Q6_K_XL.gguf -ngl 99 -c 131072 -b 2048 -ub 1024 --no-mmap -t 7 --cache-type-k turbo4 --cache-type-v turbo3 --jinja --reasoning off --temp 0.6 --top-p 0.95 --top-k 20 --flash-attn on",
       "upstream_equivalent": "llama-server -m gemma-4-12b-it-UD-Q6_K_XL.gguf -ngl 99 -c 131072 -b 2048 -ub 1024 -t 7 --cache-type-k q8_0 --cache-type-v q8_0 --jinja --flash-attn on --temp 0.6 --top-p 0.95 --top-k 20",
-      "notes": "16.6 tok/s decode, 279.5 tok/s prefill. Gemma4 dense 12B."
+      "notes": "16.6 tok/s decode, 279.5 tok/s prefill. Gemma4 dense 12B.",
+      "status": "historical_unlisted",
+      "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read",
+      "i18n": {
+        "es": {
+          "title": "Gemma 4 12B IT UD-Q6_K_XL",
+          "notes": "16.6 tok/s decode, 279.5 tok/s prefill. Gemma4 dense 12B. Receta histórica: lane de origen no registrada en las fuentes actuales. Conservada, sin revalidar.",
+          "source": "Lane del router · gemma4-12b-q6",
+          "runtime": "Receta histórica; runtime original no revalidado en la lectura del 2026-12-05"
+        },
+        "en": {
+          "title": "Gemma 4 12B IT UD-Q6_K_XL",
+          "notes": "16.6 tok/s decode, 279.5 tok/s prefill. Gemma4 dense 12B. Historical recipe: source lane not registered in current sources. Preserved, not revalidated.",
+          "source": "miniv-router lane gemma4-12b-q6",
+          "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read"
+        }
+      }
     },
     "gemma4-12b-q8": {
       "title": "Gemma 4 12B IT UD-Q8_K_XL",
@@ -158,7 +453,23 @@
       "source": "bench v2.2 wave (start-server-v2.sh, gemma family defaults)",
       "command": "llama-server -m gemma-4-12b-it-UD-Q8_K_XL.gguf -ngl 99 -c 131072 -b 512 -ub 1024 --no-mmap -t 15 -fa 1 --cache-type-k turbo4 --cache-type-v turbo3 --jinja --temp 1.0 --top-p 0.95 --top-k 64 --presence-penalty 0 --dry-multiplier 0.8 --dry-base 1.75 --dry-allowed-length 3 --reasoning on --tools all --spec-type ngram-map-k4v --rope-scaling yarn --rope-scale 1 --yarn-orig-ctx 32768 --n-predict 8192 --flash-attn on --parallel 1",
       "upstream_equivalent": "llama-server -m gemma-4-12b-it-UD-Q8_K_XL.gguf -ngl 99 -c 131072 -b 512 -ub 1024 -t 15 --cache-type-k q8_0 --cache-type-v q8_0 --jinja --flash-attn on --temp 1.0 --top-p 0.95 --top-k 64 --parallel 1",
-      "notes": "13.2 tok/s decode, 286.2 tok/s prefill."
+      "notes": "13.2 tok/s decode, 286.2 tok/s prefill.",
+      "status": "historical_unlisted",
+      "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read",
+      "i18n": {
+        "es": {
+          "title": "Gemma 4 12B IT UD-Q8_K_XL",
+          "notes": "13.2 tok/s decode, 286.2 tok/s prefill. Receta histórica de Bench v2.2; sin lane registrada. Conservada, sin revalidar.",
+          "source": "Ola Bench v2.2 (start-server-v2.sh, valores de la familia Gemma)",
+          "runtime": "Receta histórica; runtime original no revalidado en la lectura del 2026-12-05"
+        },
+        "en": {
+          "title": "Gemma 4 12B IT UD-Q8_K_XL",
+          "notes": "13.2 tok/s decode, 286.2 tok/s prefill. Historical bench v2.2 recipe; no registered lane. Preserved, not revalidated.",
+          "source": "bench v2.2 wave (start-server-v2.sh, gemma family defaults)",
+          "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read"
+        }
+      }
     },
     "qwopus36-27b-v2-q6-mtp": {
       "title": "Qwopus3.6 27B v2 MTP Q6_K",
@@ -166,7 +477,23 @@
       "source": "bench v2.2 (reasoning-27b-q6 lane)",
       "command": "llama-server -m Qwopus3.6-27B-v2-MTP-Q6_K.gguf -ngl 99 -c 131072 -b 2048 -ub 1024 --no-mmap -t 7 --cache-type-k turbo4 --cache-type-v turbo3 --jinja --cache-reuse 256 --temp 0.7 --top-p 0.95 --top-k 20 --flash-attn 1 --reasoning on --reasoning-budget 4096 --reasoning-budget-message 'Now stop thinking and produce the final deliverable. Be concrete and complete.' --spec-type draft-mtp --spec-draft-n-max 2 --spec-draft-n-min 1",
       "upstream_equivalent": "llama-server -m Qwopus3.6-27B-v2-MTP-Q6_K.gguf -ngl 99 -c 131072 -b 2048 -ub 1024 -t 7 --cache-type-k q8_0 --cache-type-v q8_0 --jinja --flash-attn 1 --spec-type draft-mtp --spec-draft-n-max 2",
-      "notes": "19.1 tok/s decode, 127.2 tok/s prefill, 94% MTP acceptance. Dense 27B; KV per token is high, decode drops at large ctx."
+      "notes": "19.1 tok/s decode, 127.2 tok/s prefill, 94% MTP acceptance. Dense 27B; KV per token is high, decode drops at large ctx.",
+      "status": "historical_unlisted",
+      "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read",
+      "i18n": {
+        "es": {
+          "title": "Qwopus3.6 27B v2 MTP Q6_K",
+          "notes": "19.1 tok/s decode, 127.2 tok/s prefill, 94% de aceptación MTP. 27B dense; el KV por token es alto y el decode cae con ctx grande. Receta histórica; sin lane registrada. Conservada, sin revalidar.",
+          "source": "bench v2.2 (reasoning-27b-q6 lane)",
+          "runtime": "Receta histórica; runtime original no revalidado en la lectura del 2026-12-05"
+        },
+        "en": {
+          "title": "Qwopus3.6 27B v2 MTP Q6_K",
+          "notes": "19.1 tok/s decode, 127.2 tok/s prefill, 94% MTP acceptance. Dense 27B; KV per token is high, decode drops at large ctx. Historical recipe; no registered lane. Preserved, not revalidated.",
+          "source": "bench v2.2 (reasoning-27b-q6 lane)",
+          "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read"
+        }
+      }
     },
     "qwopus36-27b-coder-q6-mtp": {
       "title": "Qwopus3.6 27B Coder MTP Q6_K",
@@ -174,7 +501,23 @@
       "source": "miniv-router lane coding-coder-27b-q6",
       "command": "llama-server -m Qwopus3.6-27B-Coder-MTP-Q6_K.gguf -ngl 99 -c 131072 -b 2048 -ub 1024 --no-mmap -t 7 --cache-type-k turbo4 --cache-type-v turbo3 --jinja --cache-reuse 256 --temp 0.7 --top-p 0.95 --top-k 20 --flash-attn 1 --reasoning on --reasoning-budget 4096 --reasoning-budget-message 'Now stop thinking and produce the final deliverable. Be concrete and complete.' --spec-type draft-mtp --spec-draft-n-max 2 --spec-draft-n-min 1",
       "upstream_equivalent": "llama-server -m Qwopus3.6-27B-Coder-MTP-Q6_K.gguf -ngl 99 -c 131072 -b 2048 -ub 1024 -t 7 --cache-type-k q8_0 --cache-type-v q8_0 --jinja --flash-attn 1 --spec-type draft-mtp --spec-draft-n-max 2",
-      "notes": "19.0 tok/s decode, 128.6 tok/s prefill, 93% MTP acceptance."
+      "notes": "19.0 tok/s decode, 128.6 tok/s prefill, 93% MTP acceptance.",
+      "status": "historical_catalog_retired",
+      "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read",
+      "i18n": {
+        "es": {
+          "title": "Qwopus3.6 27B Coder MTP Q6_K",
+          "notes": "19.0 tok/s decode, 128.6 tok/s prefill, 93% de aceptación MTP. Receta histórica: RETIRED en catálogo (roles de producción). Métricas conservadas, sin revalidar.",
+          "source": "Lane del router · coding-coder-27b-q6",
+          "runtime": "Receta histórica; runtime original no revalidado en la lectura del 2026-12-05"
+        },
+        "en": {
+          "title": "Qwopus3.6 27B Coder MTP Q6_K",
+          "notes": "19.0 tok/s decode, 128.6 tok/s prefill, 93% MTP acceptance. Historical recipe: catalog RETIRED (production roles). Metrics preserved, not revalidated.",
+          "source": "miniv-router lane coding-coder-27b-q6",
+          "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read"
+        }
+      }
     },
     "qwopus36-27b-coder-q8-mtp": {
       "title": "Qwopus3.6 27B Coder MTP Q8_0",
@@ -182,7 +525,23 @@
       "source": "bench v2.2 (coding-coder-27b-q8 lane)",
       "command": "llama-server -m Qwopus3.6-27B-Coder-MTP-Q8_0.gguf -ngl 99 -c 131072 -b 2048 -ub 1024 --no-mmap -t 7 --cache-type-k turbo4 --cache-type-v turbo3 --jinja --cache-reuse 256 --temp 0.7 --top-p 0.95 --top-k 20 --flash-attn 1 --reasoning on --reasoning-budget 4096 --reasoning-budget-message 'Now stop thinking and produce the final deliverable. Be concrete and complete.' --spec-type draft-mtp --spec-draft-n-max 2 --spec-draft-n-min 1",
       "upstream_equivalent": "llama-server -m Qwopus3.6-27B-Coder-MTP-Q8_0.gguf -ngl 99 -c 131072 -b 2048 -ub 1024 -t 7 --cache-type-k q8_0 --cache-type-v q8_0 --jinja --flash-attn 1 --spec-type draft-mtp --spec-draft-n-max 2",
-      "notes": "14.7 tok/s decode, 135.7 tok/s prefill, 93% MTP acceptance."
+      "notes": "14.7 tok/s decode, 135.7 tok/s prefill, 93% MTP acceptance.",
+      "status": "historical_unlisted",
+      "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read",
+      "i18n": {
+        "es": {
+          "title": "Qwopus3.6 27B Coder MTP Q8_0",
+          "notes": "14.7 tok/s decode, 135.7 tok/s prefill, 93% de aceptación MTP. Receta histórica; sin lane registrada. Conservada, sin revalidar.",
+          "source": "bench v2.2 (coding-coder-27b-q8 lane)",
+          "runtime": "Receta histórica; runtime original no revalidado en la lectura del 2026-12-05"
+        },
+        "en": {
+          "title": "Qwopus3.6 27B Coder MTP Q8_0",
+          "notes": "14.7 tok/s decode, 135.7 tok/s prefill, 93% MTP acceptance. Historical recipe; no registered lane. Preserved, not revalidated.",
+          "source": "bench v2.2 (coding-coder-27b-q8 lane)",
+          "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read"
+        }
+      }
     },
     "qwopus36-27b-v2-q8": {
       "title": "Qwopus3.6 27B v2 Q8_0",
@@ -190,7 +549,23 @@
       "source": "bench v2.2 (q8-reasoning-27b lane)",
       "command": "llama-server -m Qwopus3.6-27B-v2-Q8_0.gguf -ngl 99 -c 65536 -b 2048 -ub 1024 --no-mmap -t 7 --cache-type-k turbo4 --cache-type-v turbo3 --jinja --cache-reuse 256 --temp 0.7 --top-p 0.95 --top-k 20 --flash-attn 1 --reasoning off --parallel 1",
       "upstream_equivalent": "llama-server -m Qwopus3.6-27B-v2-Q8_0.gguf -ngl 99 -c 65536 -b 2048 -ub 1024 -t 7 --cache-type-k q8_0 --cache-type-v q8_0 --jinja --flash-attn 1 --parallel 1",
-      "notes": "7.4 tok/s decode, 139.0 tok/s prefill. The measured cost of Q8 dense 27B without MTP."
+      "notes": "7.4 tok/s decode, 139.0 tok/s prefill. The measured cost of Q8 dense 27B without MTP.",
+      "status": "historical_unlisted",
+      "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read",
+      "i18n": {
+        "es": {
+          "title": "Qwopus3.6 27B v2 Q8_0",
+          "notes": "7.4 tok/s decode, 139.0 tok/s prefill. El coste medido de un 27B dense Q8 sin MTP. Receta histórica; sin lane registrada. Conservada, sin revalidar.",
+          "source": "bench v2.2 (q8-reasoning-27b lane)",
+          "runtime": "Receta histórica; runtime original no revalidado en la lectura del 2026-12-05"
+        },
+        "en": {
+          "title": "Qwopus3.6 27B v2 Q8_0",
+          "notes": "7.4 tok/s decode, 139.0 tok/s prefill. The measured cost of Q8 dense 27B without MTP. Historical recipe; no registered lane. Preserved, not revalidated.",
+          "source": "bench v2.2 (q8-reasoning-27b lane)",
+          "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read"
+        }
+      }
     },
     "qwen38-flash-next-ud-iq3-xxs": {
       "title": "Qwen3.8 Flash-Next UD-IQ3_XXS + MoE expert cache",
@@ -201,25 +576,92 @@
       "command": "llama-server -m Qwen3.8-Flash-Next-UD-IQ3_XXS-00001-of-00003.gguf --mmproj mmproj-Qwen3.8-Flash-Next-F16.gguf --moe-cache-profile trace.csv --moe-cache-slots 48 --load-mode mmap --lazy-mode on --fit on --fit-target 4096 -c 131072 -b 512 -ub 256 -t 7 --parallel 1 --jinja --flash-attn on -ctk q8_0 -ctv q8_0 --spec-type draft-mtp --spec-draft-model mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf --spec-draft-n-max 2 --spec-draft-n-min 1",
       "upstream_equivalent": null,
       "fork_note": "Requires the thecodacus/llama.cpp fork (expert-cache-igpu-fix @ 49b85268c) for --moe-cache-profile/--moe-cache-slots/--fit/--load-mode/--lazy-mode. Without expert cache this model runs at 1.57 tok/s decode on UMA; with 48-slot cache: 36.3–37.9 tok/s at 128K context.",
-      "notes": "35.76 tok/s decode at the stable 128K/32-slot rung; 232 tok/s prefill; 24.2× vs baseline. MoE expert cache trace has 25,705 rows (sha 5cf3d33b…)."
+      "notes": "35.76 tok/s decode at the stable 128K/32-slot rung; 232 tok/s prefill; 24.2× vs baseline. MoE expert cache trace has 25,705 rows (sha 5cf3d33b…).",
+      "status": "historical_benchmark_only",
+      "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read",
+      "assets": [
+        {
+          "basename": "qwen38-flash-next-trace.csv",
+          "sha256": "5cf3d33b35e8d18f34dab66c31076765ea8696364806f2945313d4091b18c6e0",
+          "source_url": null
+        }
+      ],
+      "self_sufficient": false,
+      "requirements": "Download the Flash-Next model, mmproj and MTP draft. Use the thecodacus llama.cpp fork (expert-cache line) with Vulkan. The historical command keeps the literal placeholder trace.csv, but the real expert-cache profile is qwen38-flash-next-trace.csv (1,143,017 bytes; SHA-256 5cf3d33b35e8d18f34dab66c31076765ea8696364806f2945313d4091b18c6e0; 25,705 rows x 12 integers). It is not public and no generator is published; do not copy or publish it without permission; the recipe is not self-sufficient without it. Do not substitute a generic trace.csv. The command starts only llama-server; it does not manage the router service or custody. Run the command manually only when the GPU and memory are free; on MiniV use the official lane selector/custody and do not launch it alongside the resident router.",
+      "i18n": {
+        "es": {
+          "title": "Qwen3.8 Flash-Next UD-IQ3_XXS + caché de expertos MoE",
+          "notes": "35.76 tok/s decode (cifra histórica de la campaña de 128K); 232 tok/s prefill; 24.2× frente al baseline. El comando publicado es la variante benchmark-only de 128K/48 slots (36.33–37.92 tok/s en la misma campaña); los escalones no se promedian. Receta histórica benchmark-only: su comando conserva el placeholder literal trace.csv. El perfil real es qwen38-flash-next-trace.csv (1,143,017 bytes; SHA-256 5cf3d33b…; 25,705 filas × 12 enteros) y no es público; la receta no es autosuficiente sin él. No sustituir por un trace.csv genérico.",
+          "source": "Campaña Flash-Next expert-cache (T1-FINAL 2026-09-12)",
+          "requirements": "Descarga el modelo Flash-Next, el mmproj y el draft MTP. Usa el fork thecodacus de llama.cpp (línea expert-cache) con Vulkan. El comando histórico conserva el placeholder literal trace.csv, pero el perfil de expert-cache real es qwen38-flash-next-trace.csv (1,143,017 bytes; SHA-256 5cf3d33b35e8d18f34dab66c31076765ea8696364806f2945313d4091b18c6e0; 25,705 filas x 12 enteros). No es público y no se publica generador; no lo copies ni publiques sin permiso; la receta no es autosuficiente sin él. No sustituir por un trace.csv genérico. El comando arranca sólo llama-server; no gestiona el servicio del router ni la custodia. Ejecuta el comando manualmente sólo con GPU y memoria libres; en MiniV usa el selector/custodia oficial de la lane y no lo lances junto al router residente.",
+          "fork_note": "Requiere el fork thecodacus/llama.cpp (expert-cache-igpu-fix @ 49b85268c) para --moe-cache-profile/--moe-cache-slots/--fit/--load-mode/--lazy-mode. Sin expert cache este modelo rinde 1.57 tok/s decode en UMA; con 48 slots: 36.3–37.9 tok/s a 128K.",
+          "runtime": "Receta histórica; runtime original no revalidado en la lectura del 2026-12-05"
+        },
+        "en": {
+          "title": "Qwen3.8 Flash-Next UD-IQ3_XXS + MoE expert cache",
+          "notes": "35.76 tok/s decode (historical 128K campaign figure); 232 tok/s prefill; 24.2× vs baseline. The published command is the 128K/48-slot benchmark-only variant (36.33–37.92 tok/s in the same campaign); the rungs are not averaged. Benchmark-only historical recipe: its command keeps the literal placeholder trace.csv. The real profile is qwen38-flash-next-trace.csv (1,143,017 bytes; SHA-256 5cf3d33b…; 25,705 rows × 12 integers) and is not public; the recipe is not self-sufficient without it. Do not substitute a generic trace.csv.",
+          "source": "flash-next expert-cache campaign (T1-FINAL 2026-09-12)",
+          "requirements": "Download the Flash-Next model, mmproj and MTP draft. Use the thecodacus llama.cpp fork (expert-cache line) with Vulkan. The historical command keeps the literal placeholder trace.csv, but the real expert-cache profile is qwen38-flash-next-trace.csv (1,143,017 bytes; SHA-256 5cf3d33b35e8d18f34dab66c31076765ea8696364806f2945313d4091b18c6e0; 25,705 rows x 12 integers). It is not public and no generator is published; do not copy or publish it without permission; the recipe is not self-sufficient without it. Do not substitute a generic trace.csv. The command starts only llama-server; it does not manage the router service or custody. Run the command manually only when the GPU and memory are free; on MiniV use the official lane selector/custody and do not launch it alongside the resident router.",
+          "fork_note": "Requires the thecodacus/llama.cpp fork (expert-cache-igpu-fix @ 49b85268c) for --moe-cache-profile/--moe-cache-slots/--fit/--load-mode/--lazy-mode. Without expert cache this model runs at 1.57 tok/s decode on UMA; with 48-slot cache: 36.3–37.9 tok/s at 128K context.",
+          "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read"
+        }
+      }
     },
     "qwen38-27b-q4": {
       "title": "Qwen3.8 27B UD-Q4_K_XL — reasoning budget 2048",
       "model_file": "Qwen3.8-27B-UD-Q4_K_XL.gguf",
       "mmproj": "Qwen3.8-27B-UD-mmproj-F16.gguf",
-      "source": "miniv-router lane qwen38-27b-q4",
-      "command": "llama-server -m Qwen3.8-27B-UD-Q4_K_XL.gguf --mmproj Qwen3.8-27B-UD-mmproj-F16.gguf -ngl 99 -c 32768 -b 2048 -ub 1024 --no-mmap -t 7 --cache-type-k turbo4 --cache-type-v turbo3 --cache-reuse 256 --flash-attn on --reasoning-format deepseek --reasoning on --reasoning-budget 2048 --reasoning-budget-message 'Now stop thinking and produce the final deliverable. Be concrete and complete.' --temp 1.0 --top-p 0.95 --top-k 20 --spec-type draft-mtp --spec-draft-n-max 2 --spec-draft-n-min 1",
+      "source": "MiniV · lane qwen38-27b-q4 · lectura 2026-12-05",
+      "command": "llama-server -m Qwen3.8-27B-UD-Q4_K_XL.gguf --mmproj Qwen3.8-27B-UD-mmproj-F16.gguf -ngl 99 -c 32768 -b 2048 -ub 1024 --no-mmap -t 7 --cache-type-k turbo4 --cache-type-v turbo3 --cache-reuse 256 --flash-attn on --reasoning-format deepseek --reasoning on --reasoning-budget 2048 --reasoning-budget-message 'Now stop thinking and produce the final deliverable. Be concrete and complete.' --temp 1.0 --top-p 0.95 --top-k 20 --spec-type draft-mtp --spec-draft-n-max 2 --spec-draft-n-min 1 --mmproj-offload --chat-template-file qwen-fixed-v22.2/chat_template.jinja",
       "upstream_equivalent": "llama-server -m Qwen3.8-27B-UD-Q4_K_XL.gguf -ngl 99 -c 32768 -b 2048 -ub 1024 -t 7 --cache-type-k q8_0 --cache-type-v q8_0 --flash-attn on --reasoning on --temp 1.0 --top-p 0.95 --top-k 20 --spec-type draft-mtp --spec-draft-n-max 2",
-      "notes": "20.5 tok/s decode, 53.1 tok/s prefill, 90.5% MTP acceptance."
+      "notes": "20.5 tok/s decode, 53.1 tok/s prefill, 90.5% MTP acceptance.",
+      "source_sha256": "153e23547c648ddba68233c05e83b03d61bd9b16c5a65970e0a9784105d0e3ef",
+      "status": "CURRENT_LIVE_SCOPED",
+      "runtime": "llama-cpp-turboquant fork commit 112da02 · Vulkan · Jev decisions enabled",
+      "historical_command": "llama-server -m Qwen3.8-27B-UD-Q4_K_XL.gguf --mmproj Qwen3.8-27B-UD-mmproj-F16.gguf -ngl 99 -c 32768 -b 2048 -ub 1024 --no-mmap -t 7 --cache-type-k turbo4 --cache-type-v turbo3 --cache-reuse 256 --flash-attn on --reasoning-format deepseek --reasoning on --reasoning-budget 2048 --reasoning-budget-message 'Now stop thinking and produce the final deliverable. Be concrete and complete.' --temp 1.0 --top-p 0.95 --top-k 20 --spec-type draft-mtp --spec-draft-n-max 2 --spec-draft-n-min 1",
+      "requires_remeasure": true,
+      "requirements": "Download Qwen3.8-27B-UD-Q4_K_XL.gguf and Qwen3.8-27B-UD-mmproj-F16.gguf. Use llama-server from the llama-cpp-turboquant fork (commit 112da02, Jev decisions) with the Vulkan backend. The live command adds --mmproj-offload and requires the chat template file qwen-fixed-v22.2/chat_template.jinja: it is NOT included in this repository and no public URL was verified, so supply it from your own runtime checkout. These are behavior/template changes; the recipe was not re-measured in this audit and benchmark metrics remain attached to historical_command (requires_remeasure: true). The command starts only llama-server; it does not manage the router service or custody. Run the command manually only when the GPU and memory are free; on MiniV use the official lane selector/custody and do not launch it alongside the resident router.",
+      "i18n": {
+        "es": {
+          "title": "Qwen3.8 27B UD-Q4_K_XL — presupuesto de razonamiento 2048",
+          "notes": "20.5 tok/s decode, 53.1 tok/s prefill, 90.5% de aceptación MTP. Receta operativa leída de fuentes live el 2026-12-05; el comando añade --mmproj-offload y requiere qwen-fixed-v22.2/chat_template.jinja. No se re-midió en esta auditoría: las métricas continúan del benchmark histórico adjunto a historical_command. requires_remeasure: true.",
+          "source": "MiniV · lane qwen38-27b-q4 · lectura 2026-12-05",
+          "requirements": "Descarga Qwen3.8-27B-UD-Q4_K_XL.gguf y Qwen3.8-27B-UD-mmproj-F16.gguf. Usa llama-server del fork llama-cpp-turboquant (commit 112da02, decisiones Jev) con backend Vulkan. El comando live añade --mmproj-offload y requiere el archivo de plantilla de chat qwen-fixed-v22.2/chat_template.jinja: NO está incluido en este repositorio y no se verificó una URL pública, así que obtenlo de tu propio checkout del runtime. Son cambios de comportamiento/plantilla; la receta no se re-midió en esta auditoría y las métricas del benchmark siguen adjuntas a historical_command (requires_remeasure: true). El comando arranca sólo llama-server; no gestiona el servicio del router ni la custodia. Ejecuta el comando manualmente sólo con GPU y memoria libres; en MiniV usa el selector/custodia oficial de la lane y no lo lances junto al router residente.",
+          "runtime": "llama-cpp-turboquant fork commit 112da02 · Vulkan · decisiones Jev activas"
+        },
+        "en": {
+          "title": "Qwen3.8 27B UD-Q4_K_XL — reasoning budget 2048",
+          "notes": "20.5 tok/s decode, 53.1 tok/s prefill, 90.5% MTP acceptance. Operational recipe read from live sources on 2026-12-05; the command adds --mmproj-offload and requires qwen-fixed-v22.2/chat_template.jinja. Not re-measured in this audit: metrics remain from the historical benchmark attached to historical_command. requires_remeasure: true.",
+          "source": "MiniV · lane qwen38-27b-q4 · read 2026-12-05",
+          "requirements": "Download Qwen3.8-27B-UD-Q4_K_XL.gguf and Qwen3.8-27B-UD-mmproj-F16.gguf. Use llama-server from the llama-cpp-turboquant fork (commit 112da02, Jev decisions) with the Vulkan backend. The live command adds --mmproj-offload and requires the chat template file qwen-fixed-v22.2/chat_template.jinja: it is NOT included in this repository and no public URL was verified, so supply it from your own runtime checkout. These are behavior/template changes; the recipe was not re-measured in this audit and benchmark metrics remain attached to historical_command (requires_remeasure: true). The command starts only llama-server; it does not manage the router service or custody. Run the command manually only when the GPU and memory are free; on MiniV use the official lane selector/custody and do not launch it alongside the resident router.",
+          "runtime": "llama-cpp-turboquant fork commit 112da02 · Vulkan · Jev decisions enabled"
+        }
+      }
     },
     "qwen38-27b-q6": {
       "title": "Qwen3.8 27B UD-Q6_K_XL",
       "model_file": "Qwen3.8-27B-UD-Q6_K_XL.gguf",
       "mmproj": "Qwen3.8-27B-UD-mmproj-F16.gguf",
-      "source": "miniv-router lane qwen38-27b-q6",
+      "source": "not registered in current router/lanes/catalog (read 2026-12-05); historical benchmark-only candidate",
       "command": "llama-server -m Qwen3.8-27B-UD-Q6_K_XL.gguf --mmproj Qwen3.8-27B-UD-mmproj-F16.gguf -ngl 99 -c 32768 -b 2048 -ub 1024 --no-mmap -t 7 --cache-type-k turbo4 --cache-type-v turbo3 --cache-reuse 256 --flash-attn on --reasoning-format deepseek --reasoning on --reasoning-budget 2048 --reasoning-budget-message 'Now stop thinking and produce the final deliverable. Be concrete and complete.' --temp 1.0 --top-p 0.95 --top-k 20 --spec-type draft-mtp --spec-draft-n-max 2 --spec-draft-n-min 1",
       "upstream_equivalent": "llama-server -m Qwen3.8-27B-UD-Q6_K_XL.gguf -ngl 99 -c 32768 -b 2048 -ub 1024 -t 7 --cache-type-k q8_0 --cache-type-v q8_0 --flash-attn on --reasoning on --temp 1.0 --top-p 0.95 --top-k 20 --spec-type draft-mtp --spec-draft-n-max 2",
-      "notes": "17.4 tok/s decode, 52.4 tok/s prefill, 90.8% MTP acceptance."
+      "notes": "17.4 tok/s decode, 52.4 tok/s prefill, 90.8% MTP acceptance.",
+      "status": "historical_unlisted",
+      "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read",
+      "i18n": {
+        "es": {
+          "title": "Qwen3.8 27B UD-Q6_K_XL",
+          "notes": "17.4 tok/s decode, 52.4 tok/s prefill, 90.8% de aceptación MTP. Candidata histórica benchmark-only: no existe una sección qwen38-27b-q6 en el INI del router, el archivo de lanes ni el catálogo actuales. La cadena de origen anterior que afirmaba una lane de router era incorrecta. Las métricas se conservan de la medición histórica y no se revalidaron; el wiki registra UD-Q6_K descargado y verificado, con la comparación Q6-vs-Architect aún pendiente.",
+          "source": "No registrada en el router/lanes/catálogo actuales; candidata histórica benchmark-only (lectura 2026-12-05)",
+          "runtime": "Receta histórica; runtime original no revalidado en la lectura del 2026-12-05"
+        },
+        "en": {
+          "title": "Qwen3.8 27B UD-Q6_K_XL",
+          "notes": "17.4 tok/s decode, 52.4 tok/s prefill, 90.8% MTP acceptance. Historical benchmark-only candidate: no qwen38-27b-q6 section exists in the current router INI, lanes file or catalog. The earlier source string claiming a router lane was inaccurate. Metrics are preserved from the historical measurement and were not revalidated; the wiki records UD-Q6_K downloaded and verified, with Q6-vs-Architect comparison still pending.",
+          "source": "not registered in current router/lanes/catalog (read 2026-12-05); historical benchmark-only candidate",
+          "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read"
+        }
+      }
     },
     "gemma4-e4b-q4-mtp": {
       "title": "Gemma 4 E4B IT Q4_K_M + MTP Q8_0 draft",
@@ -229,27 +671,254 @@
       "source": "miniv-router lane gemma4-e4b-q4-mtp",
       "command": "llama-server -m gemma-4-E4B-it-Q4_K_M.gguf --model-draft mtp-gemma-4-E4B-it-Q8_0.gguf --mmproj mmproj-F16.gguf -ngl 99 -c 16384 -b 2048 -ub 1024 --no-mmap -t 7 --cache-type-k turbo4 --cache-type-v turbo3 --flash-attn on --jinja --reasoning off --temp 0.6 --top-p 0.95 --top-k 20 --parallel 1 --spec-draft-n-max 2 --spec-draft-n-min 1",
       "upstream_equivalent": "llama-server -m gemma-4-E4B-it-Q4_K_M.gguf --model-draft mtp-gemma-4-E4B-it-Q8_0.gguf -ngl 99 -c 16384 -b 2048 -ub 1024 -t 7 --cache-type-k q8_0 --cache-type-v q8_0 --flash-attn on --jinja --temp 0.6 --top-p 0.95 --top-k 20 --parallel 1",
-      "notes": "25.46 tok/s decode, 37.95 tok/s prefill, 80.3% acceptance. Bounded auxiliary canary; first-pass benchmark only (not the quality battery)."
+      "notes": "25.46 tok/s decode, 37.95 tok/s prefill, 80.3% acceptance. Bounded auxiliary canary; first-pass benchmark only (not the quality battery).",
+      "status": "historical_unlisted",
+      "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read",
+      "i18n": {
+        "es": {
+          "title": "Gemma 4 E4B IT Q4_K_M + draft MTP Q8_0",
+          "notes": "25.46 tok/s decode, 37.95 tok/s prefill, 80.3% de aceptación. Receta histórica de GPU (-ngl 99, mmproj, model-draft); canary acotado de primera pasada, no la batería de calidad. Es un alcance distinto de cualquier intento de auxiliar CPU-only; no fusionar ni reetiquetar.",
+          "source": "Lane del router · gemma4-e4b-q4-mtp",
+          "runtime": "Receta histórica; runtime original no revalidado en la lectura del 2026-12-05"
+        },
+        "en": {
+          "title": "Gemma 4 E4B IT Q4_K_M + MTP Q8_0 draft",
+          "notes": "25.46 tok/s decode, 37.95 tok/s prefill, 80.3% acceptance. GPU historical recipe (-ngl 99, mmproj, model-draft); bounded first-pass canary, not the quality battery. This is a different scope from any CPU-only auxiliary intent; do not merge or relabel it.",
+          "source": "miniv-router lane gemma4-e4b-q4-mtp",
+          "runtime": "historical recipe; original runtime not revalidated in the 2026-12-05 read"
+        }
+      }
     },
     "qwen38-27b-q4-fast": {
       "title": "Qwen3.8 27B UD-Q4_K_XL — reasoning off",
       "model_file": "Qwen3.8-27B-UD-Q4_K_XL.gguf",
       "mmproj": "Qwen3.8-27B-UD-mmproj-F16.gguf",
-      "source": "miniv-router lane qwen38-27b-q4-fast",
-      "command": "llama-server -m Qwen3.8-27B-UD-Q4_K_XL.gguf --mmproj Qwen3.8-27B-UD-mmproj-F16.gguf -ngl 99 -c 32768 -b 2048 -ub 1024 --no-mmap -t 7 --cache-type-k turbo4 --cache-type-v turbo3 --cache-reuse 256 --flash-attn on --reasoning off --temp 0.0 --top-p 0.95 --top-k 20 --spec-type draft-mtp --spec-draft-n-max 2 --spec-draft-n-min 1",
+      "source": "MiniV · lane qwen38-27b-q4-fast · lectura 2026-12-05",
+      "command": "llama-server -m Qwen3.8-27B-UD-Q4_K_XL.gguf --mmproj Qwen3.8-27B-UD-mmproj-F16.gguf -ngl 99 -c 32768 -b 2048 -ub 1024 --no-mmap -t 7 --cache-type-k turbo4 --cache-type-v turbo3 --cache-reuse 256 --flash-attn on --reasoning off --temp 0.0 --top-p 0.95 --top-k 20 --spec-type draft-mtp --spec-draft-n-max 2 --spec-draft-n-min 1 --mmproj-offload --chat-template-file qwen-fixed-v22.2/chat_template.jinja --reasoning-format deepseek --reasoning-budget 0",
       "upstream_equivalent": "llama-server -m Qwen3.8-27B-UD-Q4_K_XL.gguf -ngl 99 -c 32768 -b 2048 -ub 1024 -t 7 --cache-type-k q8_0 --cache-type-v q8_0 --flash-attn on --reasoning off --temp 0.0 --top-p 0.95 --top-k 20 --spec-type draft-mtp --spec-draft-n-max 2",
-      "notes": "21.8 tok/s decode, 54.1 tok/s prefill, 98.6% MTP acceptance."
+      "notes": "21.8 tok/s decode, 54.1 tok/s prefill, 98.6% MTP acceptance.",
+      "source_sha256": "153e23547c648ddba68233c05e83b03d61bd9b16c5a65970e0a9784105d0e3ef",
+      "status": "CURRENT_LIVE_STABILIZATION_REPRESENTATIVE",
+      "runtime": "llama-cpp-turboquant fork commit 112da02 · Vulkan · Jev decisions enabled",
+      "historical_command": "llama-server -m Qwen3.8-27B-UD-Q4_K_XL.gguf --mmproj Qwen3.8-27B-UD-mmproj-F16.gguf -ngl 99 -c 32768 -b 2048 -ub 1024 --no-mmap -t 7 --cache-type-k turbo4 --cache-type-v turbo3 --cache-reuse 256 --flash-attn on --reasoning off --temp 0.0 --top-p 0.95 --top-k 20 --spec-type draft-mtp --spec-draft-n-max 2 --spec-draft-n-min 1",
+      "requires_remeasure": true,
+      "requirements": "Download Qwen3.8-27B-UD-Q4_K_XL.gguf and Qwen3.8-27B-UD-mmproj-F16.gguf. Use llama-server from the llama-cpp-turboquant fork (commit 112da02, Jev decisions) with the Vulkan backend. The live command adds --mmproj-offload, --reasoning-format deepseek and --reasoning-budget 0, and requires the chat template file qwen-fixed-v22.2/chat_template.jinja: it is NOT included in this repository and no public URL was verified, so supply it from your own runtime checkout. These are behavior/template changes; the recipe was not re-measured in this audit and benchmark metrics remain attached to historical_command (requires_remeasure: true). The command starts only llama-server; it does not manage the router service or custody. Run the command manually only when the GPU and memory are free; on MiniV use the official lane selector/custody and do not launch it alongside the resident router.",
+      "i18n": {
+        "es": {
+          "title": "Qwen3.8 27B UD-Q4_K_XL — razonamiento desactivado",
+          "notes": "21.8 tok/s decode, 54.1 tok/s prefill, 98.6% de aceptación MTP. Receta operativa leída de fuentes live el 2026-12-05; el comando añade --mmproj-offload, --reasoning-format deepseek y --reasoning-budget 0, y requiere qwen-fixed-v22.2/chat_template.jinja. No se re-midió en esta auditoría: las métricas continúan del benchmark histórico adjunto a historical_command. requires_remeasure: true.",
+          "source": "MiniV · lane qwen38-27b-q4-fast · lectura 2026-12-05",
+          "requirements": "Descarga Qwen3.8-27B-UD-Q4_K_XL.gguf y Qwen3.8-27B-UD-mmproj-F16.gguf. Usa llama-server del fork llama-cpp-turboquant (commit 112da02, decisiones Jev) con backend Vulkan. El comando live añade --mmproj-offload, --reasoning-format deepseek y --reasoning-budget 0, y requiere el archivo de plantilla de chat qwen-fixed-v22.2/chat_template.jinja: NO está incluido en este repositorio y no se verificó una URL pública, así que obtenlo de tu propio checkout del runtime. Son cambios de comportamiento/plantilla; la receta no se re-midió en esta auditoría y las métricas del benchmark siguen adjuntas a historical_command (requires_remeasure: true). El comando arranca sólo llama-server; no gestiona el servicio del router ni la custodia. Ejecuta el comando manualmente sólo con GPU y memoria libres; en MiniV usa el selector/custodia oficial de la lane y no lo lances junto al router residente.",
+          "runtime": "llama-cpp-turboquant fork commit 112da02 · Vulkan · decisiones Jev activas"
+        },
+        "en": {
+          "title": "Qwen3.8 27B UD-Q4_K_XL — reasoning off",
+          "notes": "21.8 tok/s decode, 54.1 tok/s prefill, 98.6% MTP acceptance. Operational recipe read from live sources on 2026-12-05; the command adds --mmproj-offload, --reasoning-format deepseek and --reasoning-budget 0, and requires qwen-fixed-v22.2/chat_template.jinja. Not re-measured in this audit: metrics remain from the historical benchmark attached to historical_command. requires_remeasure: true.",
+          "source": "MiniV · lane qwen38-27b-q4-fast · read 2026-12-05",
+          "requirements": "Download Qwen3.8-27B-UD-Q4_K_XL.gguf and Qwen3.8-27B-UD-mmproj-F16.gguf. Use llama-server from the llama-cpp-turboquant fork (commit 112da02, Jev decisions) with the Vulkan backend. The live command adds --mmproj-offload, --reasoning-format deepseek and --reasoning-budget 0, and requires the chat template file qwen-fixed-v22.2/chat_template.jinja: it is NOT included in this repository and no public URL was verified, so supply it from your own runtime checkout. These are behavior/template changes; the recipe was not re-measured in this audit and benchmark metrics remain attached to historical_command (requires_remeasure: true). The command starts only llama-server; it does not manage the router service or custody. Run the command manually only when the GPU and memory are free; on MiniV use the official lane selector/custody and do not launch it alongside the resident router.",
+          "runtime": "llama-cpp-turboquant fork commit 112da02 · Vulkan · Jev decisions enabled"
+        }
+      }
     },
     "qwen38-flash-next-ec64": {
       "title": "Qwen3.8 Flash-Next UD-IQ3_XXS · EC64 certified recipe (64K context)",
       "model_file": "Qwen3.8-Flash-Next-UD-IQ3_XXS-00001-of-00003.gguf",
       "mmproj": "mmproj-Qwen3.8-Flash-Next-F16.gguf",
       "draft_model": "mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf",
-      "source": "MiniV lane qwen38-flash-next-fast (EC64 certification of 2026-11-24; sustained residency in data/flash-next-ec64-sustained-20261124.json)",
-      "command": "llama-server -m Qwen3.8-Flash-Next-UD-IQ3_XXS-00001-of-00003.gguf --mmproj mmproj-Qwen3.8-Flash-Next-F16.gguf --alias qwen38-flash-next-fast --moe-cache-profile trace.csv --moe-cache-slots 32 --load-mode mmap --lazy-mode on --fit on --fit-target 4096 -c 65536 -b 512 -ub 256 -t 7 --parallel 1 --jinja --flash-attn on -ctk q8_0 -ctv q8_0 --spec-type draft-mtp --spec-draft-model mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf --spec-draft-n-max 2 --spec-draft-n-min 1 --cache-reuse 256 --metrics --slots",
+      "source": "MiniV · lane qwen38-flash-next-fast · lectura 2026-12-05",
+      "command": "llama-server -m Qwen3.8-Flash-Next-UD-IQ3_XXS-00001-of-00003.gguf --mmproj mmproj-Qwen3.8-Flash-Next-F16.gguf --alias qwen38-flash-next-fast --moe-cache-profile qwen38-flash-next-trace.csv --moe-cache-slots 32 --load-mode mmap --lazy-mode on --fit on --fit-target 4096 -c 65536 -b 512 -ub 256 -t 7 --parallel 1 --jinja --flash-attn on -ctk q8_0 -ctv q8_0 --spec-type draft-mtp --spec-draft-model mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf --spec-draft-n-max 2 --spec-draft-n-min 1 --cache-reuse 256 --metrics --slots --reasoning on --reasoning-budget 4096 --reasoning-budget-message 'Now stop thinking and produce the final deliverable. Be concrete and complete.'",
       "upstream_equivalent": null,
-      "fork_note": "Requires the thecodacus/llama.cpp fork (expert-cache line) for --moe-cache-profile/--moe-cache-slots/--fit/--load-mode/--lazy-mode. EC64 is the certified operational recipe: 64K context with 32 expert-cache slots, draft-mtp 2/1 and --cache-reuse 256. It reproduces the 34.84 tok/s short-prompt decode rung and the sustained-residency observations.",
-      "notes": "Measured 2026-11-24: one 10,185 s continuous residency with the default model resident, 39/39 correct requests at 56k-60k prompt tokens, cold decode medians 25.7 / 28.6 tok/s (reasoning on/off), warm first token 4.3-4.5 s. Sustained decode at long context is a different measurement grain from the short-prompt decode rungs published on 2026-09-12 and is not averaged with them."
+      "fork_note": "Requires the thecodacus/llama.cpp fork (expert-cache line) for --moe-cache-profile/--moe-cache-slots/--fit/--load-mode/--lazy-mode. EC64 is the certified operational recipe: 64K context with 32 expert-cache slots, draft-mtp 2/1 and --cache-reuse 256. The recorded short-prompt and sustained measurements belong to the historical recipe; the updated operational command was not re-measured.",
+      "notes": "Measured 2026-11-24: one 10,185 s continuous residency with the default model resident, 39/39 correct requests at 56k-60k prompt tokens, cold decode medians 25.7 / 28.6 tok/s (reasoning on/off), warm first token 4.3-4.5 s. Sustained decode at long context is a different measurement grain from the short-prompt decode rungs published on 2026-09-12 and is not averaged with them.",
+      "source_sha256": "ff2722bef3ab45e87416bccb594ba44a8c5c6db452b51cb03d3d158d23bd2e27",
+      "status": "PRODUCTION_ON_DEMAND_EC64_MAX_SPEED",
+      "runtime": "thecodacus llama.cpp fork 27c54b4 (expert-cache line) · Vulkan",
+      "historical_command": "llama-server -m Qwen3.8-Flash-Next-UD-IQ3_XXS-00001-of-00003.gguf --mmproj mmproj-Qwen3.8-Flash-Next-F16.gguf --alias qwen38-flash-next-fast --moe-cache-profile trace.csv --moe-cache-slots 32 --load-mode mmap --lazy-mode on --fit on --fit-target 4096 -c 65536 -b 512 -ub 256 -t 7 --parallel 1 --jinja --flash-attn on -ctk q8_0 -ctv q8_0 --spec-type draft-mtp --spec-draft-model mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf --spec-draft-n-max 2 --spec-draft-n-min 1 --cache-reuse 256 --metrics --slots",
+      "requires_remeasure": true,
+      "requirements": "Download the Flash-Next model, mmproj and MTP draft. Use the thecodacus llama.cpp fork (expert-cache line, build 27c54b4) with Vulkan and --moe-cache-profile support. The expert-cache profile qwen38-flash-next-trace.csv is NOT in the gallery repo and no public origin or generator was found: it is a 25,705-row x 12-integer CSV-like matrix (1,143,017 bytes; SHA-256 5cf3d33b35e8d18f34dab66c31076765ea8696364806f2945313d4091b18c6e0). Obtain it from the operator's private environment with permission; do not copy or publish the profile without permission. A generic trace.csv is not equivalent and the recipe is not self-sufficient without it. The command starts only llama-server; it does not manage the router service or custody. Run the command manually only when the GPU and memory are free; on MiniV use the official lane selector/custody and do not launch it alongside the resident router.",
+      "assets": [
+        {
+          "basename": "qwen38-flash-next-trace.csv",
+          "sha256": "5cf3d33b35e8d18f34dab66c31076765ea8696364806f2945313d4091b18c6e0",
+          "source_url": null
+        }
+      ],
+      "self_sufficient": false,
+      "i18n": {
+        "es": {
+          "title": "Qwen3.8 Flash-Next UD-IQ3_XXS · receta certificada EC64 (contexto 64K)",
+          "notes": "Medido el 2026-11-24: una residencia continua de 10,185 s con el modelo por defecto residente, 39/39 peticiones correctas entre 56k y 60k tokens de prompt, medianas de decode en frío 25.7 / 28.6 tok/s (razonamiento on/off), primer token en caliente 4.3-4.5 s. El decode sostenido en contexto largo es un grano de medición distinto de los escalones de decode con prompt corto publicados el 2026-09-12 y no se promedia con ellos. Receta operativa leída de fuentes live el 2026-12-05: el comando usa ahora el perfil privado real qwen38-flash-next-trace.csv y añade el bloque de razonamiento live. No es autosuficiente sin ese perfil; no se identificó origen público ni generador. No se re-midió en esta auditoría: las métricas sostenidas continúan del benchmark histórico adjunto a historical_command. requires_remeasure: true.",
+          "source": "MiniV · lane qwen38-flash-next-fast · lectura 2026-12-05",
+          "requirements": "Descarga el modelo Flash-Next, el mmproj y el draft MTP. Usa el fork thecodacus de llama.cpp (línea expert-cache, build 27c54b4) con Vulkan y soporte --moe-cache-profile. El perfil de expert-cache qwen38-flash-next-trace.csv NO está en el repo de la galería y no se encontró origen público ni generador: es una matriz tipo CSV de 25,705 filas x 12 enteros (1,143,017 bytes; SHA-256 5cf3d33b35e8d18f34dab66c31076765ea8696364806f2945313d4091b18c6e0). Obtenlo del entorno privado del operador con permiso; no copies ni publiques el perfil sin permiso. Un trace.csv genérico no es equivalente y la receta no es autosuficiente sin él. El comando arranca sólo llama-server; no gestiona el servicio del router ni la custodia. Ejecuta el comando manualmente sólo con GPU y memoria libres; en MiniV usa el selector/custodia oficial de la lane y no lo lances junto al router residente.",
+          "fork_note": "Requiere el fork thecodacus/llama.cpp (línea expert-cache) para --moe-cache-profile/--moe-cache-slots/--fit/--load-mode/--lazy-mode. EC64 es la receta operativa certificada: contexto 64K, 32 slots de expert-cache, draft-mtp 2/1 y --cache-reuse 256.",
+          "runtime": "thecodacus llama.cpp fork 27c54b4 (rama expert-cache) · Vulkan"
+        },
+        "en": {
+          "title": "Qwen3.8 Flash-Next UD-IQ3_XXS · EC64 certified recipe (64K context)",
+          "notes": "Measured 2026-11-24: one 10,185 s continuous residency with the default model resident, 39/39 correct requests at 56k-60k prompt tokens, cold decode medians 25.7 / 28.6 tok/s (reasoning on/off), warm first token 4.3-4.5 s. Sustained decode at long context is a different measurement grain from the short-prompt decode rungs published on 2026-09-12 and is not averaged with them. Operational recipe read from live sources on 2026-12-05: the command now uses the real private profile qwen38-flash-next-trace.csv and adds the live reasoning block. Not self-sufficient without that profile; no public origin or generator identified. Not re-measured in this audit: sustained metrics remain from the historical benchmark attached to historical_command. requires_remeasure: true.",
+          "source": "MiniV · lane qwen38-flash-next-fast · read 2026-12-05",
+          "requirements": "Download the Flash-Next model, mmproj and MTP draft. Use the thecodacus llama.cpp fork (expert-cache line, build 27c54b4) with Vulkan and --moe-cache-profile support. The expert-cache profile qwen38-flash-next-trace.csv is NOT in the gallery repo and no public origin or generator was found: it is a 25,705-row x 12-integer CSV-like matrix (1,143,017 bytes; SHA-256 5cf3d33b35e8d18f34dab66c31076765ea8696364806f2945313d4091b18c6e0). Obtain it from the operator's private environment with permission; do not copy or publish the profile without permission. A generic trace.csv is not equivalent and the recipe is not self-sufficient without it. The command starts only llama-server; it does not manage the router service or custody. Run the command manually only when the GPU and memory are free; on MiniV use the official lane selector/custody and do not launch it alongside the resident router.",
+          "fork_note": "Requires the thecodacus/llama.cpp fork (expert-cache line) for --moe-cache-profile/--moe-cache-slots/--fit/--load-mode/--lazy-mode. EC64 is the certified operational recipe: 64K context with 32 expert-cache slots, draft-mtp 2/1 and --cache-reuse 256. The recorded short-prompt and sustained measurements belong to the historical recipe; the updated operational command was not re-measured.",
+          "runtime": "thecodacus llama.cpp fork 27c54b4 (expert-cache line) · Vulkan"
+        }
+      }
+    },
+    "qwen4-35b-a3b-ud-q4-k-xl": {
+      "title": "Qwen4 35B A3B UD-Q4_K_XL · certified on-demand (131K, MTP2, reasoning 4096)",
+      "model_file": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+      "mmproj": "mmproj-BF16.gguf",
+      "draft_model": null,
+      "source": "MiniV · lane qwen4-35b-a3b · lectura 2026-12-05",
+      "source_sha256": "ff2722bef3ab45e87416bccb594ba44a8c5c6db452b51cb03d3d158d23bd2e27",
+      "original_source_revision": "baa46a43ed24a6d0a8f058087cab2cae7f4e84cd",
+      "download_revision": "85a51187d937d87d799be9a10fa30732ee31432c",
+      "source_revision_note": "Public download source updated; the three file SHA-256 values match the measured weights. The original token is preserved here and was not silently repaired.",
+      "command": "llama-server -m Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf -ngl 999 --fit off -fa on --jinja --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU --spec-type draft-mtp --spec-draft-n-max 2 -t 7 -b 2048 -ub 512 -c 131072 --alias qwen4-35b-a3b --metrics --slots --mmproj mmproj-BF16.gguf --reasoning on --reasoning-budget 4096 --reasoning-budget-message 'Now stop thinking and produce the final deliverable. Be concrete and complete.' --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0",
+      "upstream_equivalent": null,
+      "fork_note": "Requires llama.cpp b12973 for qwen4exp; exact binary sha pinned.",
+      "notes": "CERTIFIED_ON_DEMAND_STANDALONE_AGENT_QWEN4 (non-default; Architect remains the protected router default). Spec: UD-Q4_K_XL + MTP2, 131K context, reasoning budget 4096, BF16 mmproj. Benchmarks are unchanged from the 2026-12-04 certification battery: 13/13, needle 121,249 tokens 5/5, decode ~63 tok/s in the battery. This recipe is a 2026-12-05 live read, not a new measurement.",
+      "runtime": "llama.cpp b12973 (commit 59b716523) · Vulkan · Mesa RADV 26.2.1",
+      "requirements": "Download the two UD-Q4_K_XL shards and mmproj-BF16.gguf from unsloth/Qwen4-35B-A3B-GGUF at public download revision 85a51187d937d87d799be9a10fa30732ee31432c; the recipe assets list carries each basename, SHA-256 and public URL. The audit also preserves original_source_revision baa46a43ed24a6d0a8f058087cab2cae7f4e84cd; that token was format-valid but its public revision API answered 404, so it was not silently repaired or used as a download claim. At the download revision the three file SHA-256 values match the certified local weights. Place the basenames together in the working directory; split GGUF shards must stay together. Use llama-server from llama.cpp b12973 (commit 59b716523) with Vulkan and an isolated Mesa RADV 26.2.1 environment. The measured host used GTT pages 16231920; treat that as a host-specific condition, not a universal requirement. The command starts only llama-server: it does not manage the router service, systemd units or custody. Engram is embedded in the GGUF shards and is demand-paged with --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU; there is no separate Engram/VMAP/sidecar file and no expert-cache profile. Run the command manually only when the GPU and memory are free; on MiniV use the official lane selector/custody and do not launch it alongside the resident router.",
+      "source_url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/85a51187d937d87d799be9a10fa30732ee31432c",
+      "status": "CERTIFIED_ON_DEMAND_STANDALONE_AGENT_QWEN4",
+      "assets": [
+        {
+          "basename": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+          "sha256": "c70ce391c1a6bb464837e52c5c5648292cb48b7ab38fb01b2238ed0676b97cb8",
+          "source_url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf?download=true"
+        },
+        {
+          "basename": "Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
+          "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+          "source_url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf?download=true"
+        },
+        {
+          "basename": "mmproj-BF16.gguf",
+          "sha256": "db3ccef727493272bd338ca87a3e186caaf5fe442118de1c561f7e07ac15a70e",
+          "source_url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/mmproj-BF16.gguf?download=true"
+        }
+      ],
+      "requires_remeasure": false,
+      "i18n": {
+        "es": {
+          "title": "Qwen4 35B A3B UD-Q4_K_XL · bajo demanda certificada (131K, MTP2, razonamiento 4096)",
+          "notes": "CERTIFIED_ON_DEMAND_STANDALONE_AGENT_QWEN4 (no default; Architect sigue siendo el default protegido del router). Spec: UD-Q4_K_XL + MTP2, contexto 131K, presupuesto de razonamiento 4096, mmproj BF16. Los benchmarks no cambian respecto de la batería de certificación del 2026-12-04: 13/13, aguja de 121,249 tokens 5/5, decode ~63 tok/s en la batería. Esta receta es una lectura live del 2026-12-05, no una medición nueva.",
+          "source": "MiniV · lane qwen4-35b-a3b · lectura 2026-12-05",
+          "requirements": "Descarga los dos shards UD-Q4_K_XL y mmproj-BF16.gguf de unsloth/Qwen4-35B-A3B-GGUF en la revisión pública de descarga 85a51187d937d87d799be9a10fa30732ee31432c; la lista de assets de la receta incluye cada basename, SHA-256 y URL pública. La auditoría conserva además original_source_revision baa46a43ed24a6d0a8f058087cab2cae7f4e84cd; ese token era válido en formato pero su API de revisión pública respondió 404, así que no se reparó en silencio ni se usó como fuente de descarga. En la revisión de descarga los SHA-256 de los tres archivos coinciden con los pesos locales certificados. Coloca los basenames juntos en el directorio de trabajo; los shards GGUF divididos deben permanecer juntos. Usa llama-server de llama.cpp b12973 (commit 59b716523) con Vulkan y un entorno aislado Mesa RADV 26.2.1. El host medido usó GTT pages 16231920; trátalo como una condición específica del host, no como requisito universal. El comando arranca sólo llama-server: no gestiona el servicio del router, unidades systemd ni custodia. Engram está embebido en los shards GGUF y se lee bajo demanda con --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU; no hay archivo Engram/VMAP/sidecar separado ni perfil de expert-cache. Ejecuta el comando manualmente sólo con GPU y memoria libres; en MiniV usa el selector/custodia oficial de la lane y no lo lances junto al router residente.",
+          "fork_note": "Requiere llama.cpp b12973 (commit 59b716523) para qwen4exp; el binario está fijado por SHA-256 en la auditoría de origen.",
+          "runtime": "llama.cpp b12973 (commit 59b716523) · Vulkan · Mesa RADV 26.2.1"
+        },
+        "en": {
+          "title": "Qwen4 35B A3B UD-Q4_K_XL · certified on-demand (131K, MTP2, reasoning 4096)",
+          "notes": "CERTIFIED_ON_DEMAND_STANDALONE_AGENT_QWEN4 (non-default; Architect remains the protected router default). Spec: UD-Q4_K_XL + MTP2, 131K context, reasoning budget 4096, BF16 mmproj. Benchmarks are unchanged from the 2026-12-04 certification battery: 13/13, needle 121,249 tokens 5/5, decode ~63 tok/s in the battery. This recipe is a 2026-12-05 live read, not a new measurement.",
+          "source": "MiniV · lane qwen4-35b-a3b · read 2026-12-05",
+          "requirements": "Download the two UD-Q4_K_XL shards and mmproj-BF16.gguf from unsloth/Qwen4-35B-A3B-GGUF at public download revision 85a51187d937d87d799be9a10fa30732ee31432c; the recipe assets list carries each basename, SHA-256 and public URL. The audit also preserves original_source_revision baa46a43ed24a6d0a8f058087cab2cae7f4e84cd; that token was format-valid but its public revision API answered 404, so it was not silently repaired or used as a download claim. At the download revision the three file SHA-256 values match the certified local weights. Place the basenames together in the working directory; split GGUF shards must stay together. Use llama-server from llama.cpp b12973 (commit 59b716523) with Vulkan and an isolated Mesa RADV 26.2.1 environment. The measured host used GTT pages 16231920; treat that as a host-specific condition, not a universal requirement. The command starts only llama-server: it does not manage the router service, systemd units or custody. Engram is embedded in the GGUF shards and is demand-paged with --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU; there is no separate Engram/VMAP/sidecar file and no expert-cache profile. Run the command manually only when the GPU and memory are free; on MiniV use the official lane selector/custody and do not launch it alongside the resident router.",
+          "fork_note": "Requires llama.cpp b12973 for qwen4exp; exact binary sha pinned.",
+          "runtime": "llama.cpp b12973 (commit 59b716523) · Vulkan · Mesa RADV 26.2.1"
+        }
+      }
+    },
+    "qwen4-35b-a3b-fast": {
+      "title": "Qwen4 35B A3B UD-Q4_K_XL · FAST staged candidate (131K, batch 4096/1024, MTP2)",
+      "model_file": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+      "mmproj": "mmproj-BF16.gguf",
+      "draft_model": null,
+      "source": "MiniV · lane qwen4-35b-a3b-fast · lectura 2026-12-05",
+      "source_sha256": "ff2722bef3ab45e87416bccb594ba44a8c5c6db452b51cb03d3d158d23bd2e27",
+      "original_source_revision": "baa46a43ed24a6d0a8f058087cab2cae7f4e84cd",
+      "download_revision": "85a51187d937d87d799be9a10fa30732ee31432c",
+      "source_revision_note": "Public download source updated; the three file SHA-256 values match the measured weights. The original token is preserved here and was not silently repaired.",
+      "command": "llama-server -m Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf -ngl 999 --fit off -fa on --jinja --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU --spec-type draft-mtp --spec-draft-n-max 2 -t 7 -b 4096 -ub 1024 -c 131072 --alias qwen4-35b-a3b-fast --metrics --slots --mmproj mmproj-BF16.gguf --reasoning on --reasoning-budget 4096 --reasoning-budget-message 'Now stop thinking and produce the final deliverable. Be concrete and complete.' --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0",
+      "upstream_equivalent": null,
+      "fork_note": "Requires llama.cpp b12973 for qwen4exp; exact binary sha pinned.",
+      "notes": "STAGED_NOT_CERTIFIED. Same weights as Qwen4 base; batch 4096/1024, 131K context, MTP2, reasoning budget 4096. Prefill 422.63 tok/s at 121,249 tokens (+8.21% vs base in the same window); no decode gain demonstrated. Benchmarks are unchanged and this recipe does not promote the lane.",
+      "runtime": "llama.cpp b12973 (commit 59b716523) · Vulkan · Mesa RADV 26.2.1",
+      "requirements": "Download the two UD-Q4_K_XL shards and mmproj-BF16.gguf from unsloth/Qwen4-35B-A3B-GGUF at public download revision 85a51187d937d87d799be9a10fa30732ee31432c; the recipe assets list carries each basename, SHA-256 and public URL. The audit also preserves original_source_revision baa46a43ed24a6d0a8f058087cab2cae7f4e84cd; that token was format-valid but its public revision API answered 404, so it was not silently repaired or used as a download claim. At the download revision the three file SHA-256 values match the certified local weights. Place the basenames together in the working directory; split GGUF shards must stay together. Use llama-server from llama.cpp b12973 (commit 59b716523) with Vulkan and an isolated Mesa RADV 26.2.1 environment. The measured host used GTT pages 16231920; treat that as a host-specific condition, not a universal requirement. This is the staged FAST candidate only: do not promote Fast or present it as certified. The command starts only llama-server: it does not manage the router service, systemd units or custody. Engram is embedded in the GGUF shards and is demand-paged with --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU; there is no separate Engram/VMAP/sidecar file and no expert-cache profile. Run the command manually only when the GPU and memory are free; on MiniV use the official lane selector/custody and do not launch it alongside the resident router.",
+      "source_url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/85a51187d937d87d799be9a10fa30732ee31432c",
+      "status": "STAGED_NOT_CERTIFIED",
+      "assets": [
+        {
+          "basename": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+          "sha256": "c70ce391c1a6bb464837e52c5c5648292cb48b7ab38fb01b2238ed0676b97cb8",
+          "source_url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf?download=true"
+        },
+        {
+          "basename": "Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
+          "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+          "source_url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf?download=true"
+        },
+        {
+          "basename": "mmproj-BF16.gguf",
+          "sha256": "db3ccef727493272bd338ca87a3e186caaf5fe442118de1c561f7e07ac15a70e",
+          "source_url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/mmproj-BF16.gguf?download=true"
+        }
+      ],
+      "requires_remeasure": false,
+      "i18n": {
+        "es": {
+          "title": "Qwen4 35B A3B UD-Q4_K_XL · candidata FAST en staging (131K, batch 4096/1024, MTP2)",
+          "notes": "STAGED_NOT_CERTIFIED. Mismos pesos que Qwen4 base; batch 4096/1024, contexto 131K, MTP2, presupuesto de razonamiento 4096. Prefill 422.63 tok/s a 121,249 tokens (+8.21% frente a base en la misma ventana); no se demostró mejora de decode. Los benchmarks no cambian y esta receta no promueve la lane.",
+          "source": "MiniV · lane qwen4-35b-a3b-fast · lectura 2026-12-05",
+          "requirements": "Descarga los dos shards UD-Q4_K_XL y mmproj-BF16.gguf de unsloth/Qwen4-35B-A3B-GGUF en la revisión pública de descarga 85a51187d937d87d799be9a10fa30732ee31432c; la lista de assets de la receta incluye cada basename, SHA-256 y URL pública. La auditoría conserva además original_source_revision baa46a43ed24a6d0a8f058087cab2cae7f4e84cd; ese token era válido en formato pero su API de revisión pública respondió 404, así que no se reparó en silencio ni se usó como fuente de descarga. En la revisión de descarga los SHA-256 de los tres archivos coinciden con los pesos locales certificados. Coloca los basenames juntos en el directorio de trabajo; los shards GGUF divididos deben permanecer juntos. Usa llama-server de llama.cpp b12973 (commit 59b716523) con Vulkan y un entorno aislado Mesa RADV 26.2.1. El host medido usó GTT pages 16231920; trátalo como una condición específica del host, no como requisito universal. Esto es sólo la candidata FAST en staging: no promuevas Fast ni la presentes como certificada. El comando arranca sólo llama-server: no gestiona el servicio del router, unidades systemd ni custodia. Engram está embebido en los shards GGUF y se lee bajo demanda con --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU; no hay archivo Engram/VMAP/sidecar separado ni perfil de expert-cache. Ejecuta el comando manualmente sólo con GPU y memoria libres; en MiniV usa el selector/custodia oficial de la lane y no lo lances junto al router residente.",
+          "fork_note": "Requiere llama.cpp b12973 (commit 59b716523) para qwen4exp; el binario está fijado por SHA-256 en la auditoría de origen.",
+          "runtime": "llama.cpp b12973 (commit 59b716523) · Vulkan · Mesa RADV 26.2.1"
+        },
+        "en": {
+          "title": "Qwen4 35B A3B UD-Q4_K_XL · FAST staged candidate (131K, batch 4096/1024, MTP2)",
+          "notes": "STAGED_NOT_CERTIFIED. Same weights as Qwen4 base; batch 4096/1024, 131K context, MTP2, reasoning budget 4096. Prefill 422.63 tok/s at 121,249 tokens (+8.21% vs base in the same window); no decode gain demonstrated. Benchmarks are unchanged and this recipe does not promote the lane.",
+          "source": "MiniV · lane qwen4-35b-a3b-fast · read 2026-12-05",
+          "requirements": "Download the two UD-Q4_K_XL shards and mmproj-BF16.gguf from unsloth/Qwen4-35B-A3B-GGUF at public download revision 85a51187d937d87d799be9a10fa30732ee31432c; the recipe assets list carries each basename, SHA-256 and public URL. The audit also preserves original_source_revision baa46a43ed24a6d0a8f058087cab2cae7f4e84cd; that token was format-valid but its public revision API answered 404, so it was not silently repaired or used as a download claim. At the download revision the three file SHA-256 values match the certified local weights. Place the basenames together in the working directory; split GGUF shards must stay together. Use llama-server from llama.cpp b12973 (commit 59b716523) with Vulkan and an isolated Mesa RADV 26.2.1 environment. The measured host used GTT pages 16231920; treat that as a host-specific condition, not a universal requirement. This is the staged FAST candidate only: do not promote Fast or present it as certified. The command starts only llama-server: it does not manage the router service, systemd units or custody. Engram is embedded in the GGUF shards and is demand-paged with --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU; there is no separate Engram/VMAP/sidecar file and no expert-cache profile. Run the command manually only when the GPU and memory are free; on MiniV use the official lane selector/custody and do not launch it alongside the resident router.",
+          "fork_note": "Requires llama.cpp b12973 for qwen4exp; exact binary sha pinned.",
+          "runtime": "llama.cpp b12973 (commit 59b716523) · Vulkan · Mesa RADV 26.2.1"
+        }
+      }
+    },
+    "inkling-2-mini-ud-q4-k-xl-dspark": {
+      "title": "Inkling-2 Mini UD-Q4_K_XL · chat + DSpark (131K, reasoning 2048)",
+      "model_file": "Inkling-2-Mini-UD-Q4_K_XL.gguf",
+      "mmproj": null,
+      "draft_model": "dspark-Inkling-2-Mini-Q8_0.gguf",
+      "source": "MiniV · lane inkling-chat · lectura 2026-12-05",
+      "source_sha256": "ff2722bef3ab45e87416bccb594ba44a8c5c6db452b51cb03d3d158d23bd2e27",
+      "command": "llama-server -m Inkling-2-Mini-UD-Q4_K_XL.gguf -ngl 999 --fit off -fa on --jinja --cache-ram auto -t 2 -b 2048 -ub 512 -c 131072 --alias inkling-chat --metrics --slots --reasoning on --reasoning-budget 2048 --reasoning-budget-message 'Now stop thinking and produce the final deliverable. Be concrete and complete.' -md dspark-Inkling-2-Mini-Q8_0.gguf --spec-type draft-dspark --spec-draft-n-max 2 -ngld 99",
+      "upstream_equivalent": null,
+      "fork_note": "Requires the Unsloth llama.cpp build unsloth-9b3ec11 with DSpark draft support; exact binary sha pinned.",
+      "notes": "CERTIFIED_ON_DEMAND_STANDALONE_CHAT_DSPARK (non-default). Spec: UD-Q4_K_XL + DSpark Q8_0 draft, 131K configured (64K admission), reasoning budget 2048. Benchmarks are unchanged from the 2026-12-04 certification battery: 13/13 both arms, 37.3 tok/s weighted (+26.5% vs no draft), draft acceptance 0.73, needle 124K 5/5.",
+      "runtime": "Unsloth llama.cpp unsloth-9b3ec11 (commit edeaa073a) · Vulkan · Mesa RADV 26.2.1 · DSpark required",
+      "requirements": "Download Inkling-2-Mini-UD-Q4_K_XL.gguf and dspark-Inkling-2-Mini-Q8_0.gguf from unsloth/Inkling-2-Mini-GGUF at revision 8078d149286eec7193795413b9e0643da6d11fa1; the recipe assets list carries each basename, SHA-256 and public URL. Place both basenames together in the working directory. Use the Unsloth llama.cpp build unsloth-9b3ec11 (1.1.0-dev; DSpark support) with Vulkan and an isolated Mesa RADV 26.2.1 environment. The measured host used GTT pages 16231920; treat that as a host-specific condition, not a universal requirement. No mmproj is used; the mmproj-F16.gguf present in the intake is not part of this recipe. The command starts only llama-server: it does not manage the router service, systemd units or custody. DSpark is required; do not replace it with draft-mtp. Run the command manually only when the GPU and memory are free; on MiniV use the official lane selector/custody and do not launch it alongside the resident router.",
+      "source_url": "https://huggingface.co/unsloth/Inkling-2-Mini-GGUF/tree/8078d149286eec7193795413b9e0643da6d11fa1",
+      "status": "CERTIFIED_ON_DEMAND_STANDALONE_CHAT_DSPARK",
+      "assets": [
+        {
+          "basename": "Inkling-2-Mini-UD-Q4_K_XL.gguf",
+          "sha256": "e64276656f072e9b2197a61723667cbdb71da66a716ffd966e572c21088f3cd3",
+          "source_url": "https://huggingface.co/unsloth/Inkling-2-Mini-GGUF/resolve/8078d149286eec7193795413b9e0643da6d11fa1/Inkling-2-Mini-UD-Q4_K_XL.gguf?download=true"
+        },
+        {
+          "basename": "dspark-Inkling-2-Mini-Q8_0.gguf",
+          "sha256": "3da00cf7c31bbe5662b3c0d373ecf782d74d32ef43990acc158ce60c2add72e0",
+          "source_url": "https://huggingface.co/unsloth/Inkling-2-Mini-GGUF/resolve/8078d149286eec7193795413b9e0643da6d11fa1/dspark-Inkling-2-Mini-Q8_0.gguf?download=true"
+        }
+      ],
+      "requires_remeasure": false,
+      "i18n": {
+        "es": {
+          "title": "Inkling-2 Mini UD-Q4_K_XL · chat + DSpark (131K, razonamiento 2048)",
+          "notes": "CERTIFIED_ON_DEMAND_STANDALONE_CHAT_DSPARK (no default). Spec: UD-Q4_K_XL + draft DSpark Q8_0, 131K configurado (admisión 64K), presupuesto de razonamiento 2048. Los benchmarks no cambian respecto de la batería de certificación del 2026-12-04: 13/13 en ambos brazos, 37.3 tok/s ponderados (+26.5% frente a sin draft), aceptación del draft 0.73, aguja 124K 5/5.",
+          "source": "MiniV · lane inkling-chat · lectura 2026-12-05",
+          "requirements": "Descarga Inkling-2-Mini-UD-Q4_K_XL.gguf y dspark-Inkling-2-Mini-Q8_0.gguf de unsloth/Inkling-2-Mini-GGUF en la revisión 8078d149286eec7193795413b9e0643da6d11fa1; la lista de assets de la receta incluye cada basename, SHA-256 y URL pública. Coloca ambos basenames juntos en el directorio de trabajo. Usa el build Unsloth llama.cpp unsloth-9b3ec11 (1.1.0-dev; soporte DSpark) con Vulkan y un entorno aislado Mesa RADV 26.2.1. El host medido usó GTT pages 16231920; trátalo como una condición específica del host, no como requisito universal. No se usa mmproj; el mmproj-F16.gguf presente en el intake no forma parte de esta receta. El comando arranca sólo llama-server: no gestiona el servicio del router, unidades systemd ni custodia. DSpark es obligatorio; no lo sustituyas por draft-mtp. Ejecuta el comando manualmente sólo con GPU y memoria libres; en MiniV usa el selector/custodia oficial de la lane y no lo lances junto al router residente.",
+          "fork_note": "Requiere el build Unsloth llama.cpp unsloth-9b3ec11 con soporte de draft DSpark; el binario está fijado por SHA-256 en la auditoría de origen.",
+          "runtime": "Unsloth llama.cpp unsloth-9b3ec11 (commit edeaa073a) · Vulkan · Mesa RADV 26.2.1 · requiere DSpark"
+        },
+        "en": {
+          "title": "Inkling-2 Mini UD-Q4_K_XL · chat + DSpark (131K, reasoning 2048)",
+          "notes": "CERTIFIED_ON_DEMAND_STANDALONE_CHAT_DSPARK (non-default). Spec: UD-Q4_K_XL + DSpark Q8_0 draft, 131K configured (64K admission), reasoning budget 2048. Benchmarks are unchanged from the 2026-12-04 certification battery: 13/13 both arms, 37.3 tok/s weighted (+26.5% vs no draft), draft acceptance 0.73, needle 124K 5/5.",
+          "source": "MiniV · lane inkling-chat · read 2026-12-05",
+          "requirements": "Download Inkling-2-Mini-UD-Q4_K_XL.gguf and dspark-Inkling-2-Mini-Q8_0.gguf from unsloth/Inkling-2-Mini-GGUF at revision 8078d149286eec7193795413b9e0643da6d11fa1; the recipe assets list carries each basename, SHA-256 and public URL. Place both basenames together in the working directory. Use the Unsloth llama.cpp build unsloth-9b3ec11 (1.1.0-dev; DSpark support) with Vulkan and an isolated Mesa RADV 26.2.1 environment. The measured host used GTT pages 16231920; treat that as a host-specific condition, not a universal requirement. No mmproj is used; the mmproj-F16.gguf present in the intake is not part of this recipe. The command starts only llama-server: it does not manage the router service, systemd units or custody. DSpark is required; do not replace it with draft-mtp. Run the command manually only when the GPU and memory are free; on MiniV use the official lane selector/custody and do not launch it alongside the resident router.",
+          "fork_note": "Requires the Unsloth llama.cpp build unsloth-9b3ec11 with DSpark draft support; exact binary sha pinned.",
+          "runtime": "Unsloth llama.cpp unsloth-9b3ec11 (commit edeaa073a) · Vulkan · Mesa RADV 26.2.1 · DSpark required"
+        }
+      }
     }
   }
 }

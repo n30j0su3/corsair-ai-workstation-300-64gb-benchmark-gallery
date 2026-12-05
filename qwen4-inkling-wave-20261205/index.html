@@ -68,20 +68,20 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .foot{padding:34px 0;color:var(--muted);font:700 10px/1.4 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;display:flex;justify-content:space-between;gap:16px}
 @media(max-width:900px){.hero{grid-template-columns:1fr;gap:28px}.snapshot{grid-template-columns:repeat(2,1fr)}.grid,.grid.three{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.list{grid-template-columns:1fr}}
 @media(max-width:620px){.wrap{width:calc(100% - 28px)}.metrics{grid-template-columns:1fr}.bar-row{grid-template-columns:44px 1fr 64px}table{font-size:13px}th,td{padding:9px 8px}.table-scroll{overflow-x:auto}}
-</style>
+@media(max-width:620px){.top a{min-height:44px;display:inline-flex;align-items:center}.foot{flex-wrap:wrap;gap:8px}}</style>
 </head>
 <body>
 <div class="wrap">
 <header class="top">
-  <a href="../">← Gallery index</a>
-  <span>FreakingJSON · MiniV · public evidence</span>
+  <a href="../" data-en="← Gallery index">← Gallery index</a>
+  <span data-en="FreakingJSON · MiniV · public evidence">FreakingJSON · MiniV · public evidence</span>
 </header>
 <main id="app">
-  <noscript><p>Esta página renderiza su evidencia desde <code>data.json</code>; activa JavaScript para verla.</p></noscript>
-  <p>Cargando evidencia medida…</p>
+  <noscript><p data-en="This page renders its evidence from data.json; enable JavaScript to view it.">Esta página renderiza su evidencia desde <code>data.json</code>; activa JavaScript para verla.</p></noscript>
+  <p data-en="Loading measured evidence…">Cargando evidencia medida…</p>
 </main>
 <footer class="foot">
-  <span>No cloud inference · no synthetic ranking · missing gates remain pending.</span>
+  <span data-en="No cloud inference · no synthetic ranking · missing gates remain pending.">No cloud inference · no synthetic ranking · missing gates remain pending.</span>
   <span>2026-12-05</span>
 </footer>
 </div>
@@ -264,6 +264,161 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
   }).catch(function(e){
     document.getElementById('app').innerHTML = '<p>Cargando evidencia medida… Error: ' + esc(e.message) + '. Abre esta página desde la galería publicada.</p>';
   });
+})();
+</script>
+<script>
+(function(){
+  var map = {
+    'Dos lanes nuevas.':'Two new lanes.',
+    'Un default intacto.':'One default untouched.',
+    'Custodia':'Custody',
+    'On-demand, no residentes.':'On demand, not resident.',
+    'Carga real, batería completa, aguja larga.':'Real load, full battery, long needle.',
+    'Batería de 13 casos':'13-case battery',
+    'Receta publicada':'Published recipe',
+    'Sin razonamiento':'Without reasoning',
+    'medida, no seleccionada':'measured, not selected',
+    'RECETA RECHAZADA':'RECIPE REJECTED',
+    'No es la receta publicada.':'This is not the published recipe.',
+    'Cuatro brazos, todos en 13/13.':'Four arms, all at 13/13.',
+    '02 / Barrido':'02 / Sweep',
+    'Tres formas de los mismos pesos.':'Three shapes of the same weights.',
+    '03 / Misma familia':'03 / Same family',
+    'Prefill y tiempo total':'Prefill and total time',
+    'Ventana de 256K':'256K window',
+    'Spec-wins: tareas pequeñas, checks ocultos.':'Spec-wins: small tasks, hidden checks.',
+    '04 / Código':'04 / Code',
+    'Un artefacto 3D de un solo archivo.':'A single-file 3D artifact.',
+    '05 / STAR FORGE':'05 / STAR FORGE',
+    'Dos rondas':'Two rounds',
+    'Tokens y velocidad':'Tokens and speed',
+    'QA funcional independiente':'Independent functional QA',
+    '06 / Inkling-2-Mini':'06 / Inkling-2-Mini',
+    'Dos brazos':'Two arms',
+    'Contexto largo':'Long context',
+    'Unidad real':'Real unit',
+    '07 / Límites':'07 / Limits',
+    'Lo que esta ola no afirma.':'What this wave does not claim.',
+    'Alcance':'Scope',
+    'No reclamado':'Not claimed',
+    'Medido':'Measured',
+    'Indicativo':'Indicative',
+    'Pendiente':'Pending',
+    'tiempo total':'total time',
+    'tokens generados':'generated tokens',
+    'decode ponderado tok/s':'weighted decode tok/s',
+    'prefill tok/s':'prefill tok/s',
+    'decode tok/s':'decode tok/s',
+    'decode tok/s al final':'decode tok/s at the end',
+    'recuperación correcta':'correct retrieval',
+    'alias listo':'alias ready',
+    'arranque en frío':'cold start',
+    'smoke extremo a extremo':'end-to-end smoke',
+    'por sesión':'per session',
+    'draws GL por frame':'GL draws per frame',
+    'errores de consola':'console errors',
+    'móvil sin solape':'mobile without overlap',
+    'supernova con tecla real':'supernova with a real key',
+    'turnos en ronda 1':'turns in round 1',
+    'tool calls':'tool calls',
+    'error':'error',
+    'guardias de bucle':'loop guards',
+    'QAs propias':'own QAs',
+    'tamaño del artefacto':'artifact size',
+    'tokens de prompt':'prompt tokens',
+    'prompt tok/s ponderado':'weighted prompt tok/s',
+    'decode tok/s ponderado':'weighted decode tok/s',
+    'tokens de aguja · 5/5':'needle tokens · 5/5',
+    'GiB de VRAM en carga':'GiB of VRAM under load',
+    'GiB de VRAM':'GiB of VRAM',
+    'Volver al índice actual de la galería →':'Back to the current gallery index →',
+    "Dos modelos medidos con la misma batería de 13 casos en la Corsair AI Workstation 300: un MoE de 35B activos con visión y una lane de chat con decodificación especulativa DSpark. Architect sigue siendo el default residente del router.":"Two models measured with the same 13-case battery on the Corsair AI Workstation 300: a 35B-active MoE with vision and a chat lane with DSpark speculative decoding. Architect remains the resident default of the router.",
+    "Qwen4 e Inkling se ejecutan bajo demanda y con custodia exclusiva: el router se detiene mientras cualquiera de las dos lanes reside. No hay promoción de default en esta ola.":"Qwen4 and Inkling run on demand under exclusive custody: the router stops while either of the two lanes is resident. There is no default promotion in this wave.",
+    "batería Qwen4":"Qwen4 battery",
+    "GGUF UD-Q4_K_XL en dos shards con mmproj de visión, arquitectura":"GGUF UD-Q4_K_XL in two shards with a vision mmproj, architecture",
+    ", runtime llama.cpp mainline b12973 con binario oficial Vulkan. La puerta de carga real quedó lista en 104 s con 26.31 GiB de VRAM.":", llama.cpp mainline b12973 runtime with the official Vulkan binary. The real load gate was ready in 104 s with 26.31 GiB of VRAM.",
+    "aguja 5/5":"needle 5/5",
+    "VISIÓN PASS":"VISION PASS",
+    "Tabla Engram":"Engram table",
+    "llama.cpp mainline b12973 (binario oficial Vulkan)":"llama.cpp mainline b12973 (official Vulkan binary)",
+    "La variante sin razonamiento obtuvo 12/13: falló":"The no-reasoning variant scored 12/13: it failed",
+    "con 27 palabras frente a un máximo de 25.":"with 27 words against a maximum of 25.",
+    "Se conserva como resultado medido y se descarta para la lane.":"Kept as a measured result and discarded for the lane.",
+    "falla doc_qa_report":"fails doc_qa_report",
+    "Comparación honesta:":"Honest comparison:",
+    "Runtimes distintos: la calidad es comparable; la velocidad es sólo orientativa.":"Different runtimes: quality is comparable; speed is indicative only.",
+    "El barrido no encontró un brazo que mejorara la calidad: 4/4 brazos pasaron la batería completa. Lo que cambió fue el coste.":"The sweep found no arm that improved quality: 4/4 arms passed the full battery. What changed was cost.",
+    "1024, 2048 y 4096 dieron resultados idénticos: ningún caso pasa de ~350 tokens de razonamiento.":"1024, 2048 and 4096 gave identical results: no case goes beyond ~350 reasoning tokens.",
+    "Peor: aceptación 0.55, -7% de decode.":"Worst: 0.55 acceptance, -7% decode.",
+    "Sólo mejora el prefijo largo. doc_qa_report -12%, +0.9 GiB de VRAM.":"It only improves the long prefix. doc_qa_report -12%, +0.9 GiB of VRAM.",
+    "La variante Fast sube el batch y reduce el tiempo total; la variante Pro abre 256K y paga en VRAM y velocidad. Ambas conservan la batería y la aguja.":"The Fast variant raises the batch and cuts total time; the Pro variant opens 256K and pays in VRAM and speed. Both keep the battery and the needle.",
+    "medido a 121,249 tokens":"measured at 121,249 tokens",
+    "segundos totales (-7.55%)":"total seconds (-7.55%)",
+    "tiempo total · VRAM":"total time · VRAM",
+    "Tareas pequeñas de código con checks ocultos. Corridas supervisadas, no pass@1 autónomo.":"Small code tasks with hidden checks. Supervised runs, not autonomous pass@1.",
+    "4/8 en crudo":"4/8 raw",
+    "Grader contaminado":"Contaminated grader",
+    "Grader contaminado, no un fallo del modelo:":"Contaminated grader, not a model failure:",
+    "grader contaminado: un servidor viejo en un puerto ocupado respondía por el nuevo. Los mismos bytes dieron 8/8 con el grader upstream byte-exacto en un namespace sin red y un rootfs de sólo lectura.":"contaminated grader: an old server on an occupied port was answering for the new one. The same bytes gave 8/8 with the byte-exact upstream grader in a network-free namespace and a read-only rootfs.",
+    "Controles:":"Controls:",
+    "No es pass@1 autónomo:":"Not autonomous pass@1:",
+    "las rondas fueron supervisadas.":"the rounds were supervised.",
+    "QA AUTORITATIVA PASS in both rounds":"AUTHORITATIVE QA PASS in both rounds",
+    "ronda 2 de relevo: 676 s":"relay round 2: 676 s",
+    "COSTE DE AUTORÍA":"AUTHORING COST",
+    "ronda 1":"round 1",
+    "QA HUMANA pendiente":"HUMAN QA pending",
+    "entradas reales, no simuladas":"real input, not simulated",
+    "900/900 declarados":"900/900 declared",
+    "390x844 sin solape":"390x844 without overlap",
+    "11 → 10 con remanente":"11 → 10 with remainder",
+    "Sin fps de GPU:":"No GPU fps:",
+    "Medido con un rasterizador software: el fps no es una medida de GPU real. Controles verificados: órbita, rueda, teclas 1-4 y sliders aceptaron entradas reales. La QA humana sigue pendiente.":"Measured with a software rasterizer: fps is not a real GPU measurement. Verified controls: orbit, wheel, keys 1-4 and sliders accepted real input. Human QA is still pending.",
+    "DSpark: +26.5% de decode.":"DSpark: +26.5% decode.",
+    "Chat Q4_K_XL con decodificación especulativa DSpark: drafter Q8_0 y draft-dspark n-max 2. La batería de 13 casos pasó en ambos brazos.":"Q4_K_XL chat with DSpark speculative decoding: Q8_0 drafter and draft-dspark n-max 2. The 13-case battery passed in both arms.",
+    "BATERÍA 13/13":"BATTERY 13/13",
+    "sin y con DSpark":"without and with DSpark",
+    "aceptación del drafter":"drafter acceptance",
+    "AGUJA":"NEEDLE",
+    "CICLO DE VIDA":"LIFECYCLE",
+    "canario 16/16":"canary 16/16",
+    "Barrido de profundidad · tok/s · Una muestra por punto.":"Depth sweep · tok/s · One sample per point.",
+    "Canario de ciclo de vida:":"Lifecycle canary:",
+    "13/13 a 37.49 tok/s tras el alias en 77 s.":"13/13 at 37.49 tok/s after the alias in 77 s.",
+    "Qwen4 e Inkling son lanes independientes bajo demanda con custodia exclusiva: el router se detiene mientras cualquiera de las dos reside.":"Qwen4 and Inkling are independent on-demand lanes under exclusive custody: the router stops while either of the two is resident.",
+    "Architect sigue siendo el default residente del router de producción.":"Architect remains the resident default of the production router.",
+    "La calidad es comparable entre lanes; la velocidad es sólo orientativa porque los runtimes difieren.":"Quality is comparable across lanes; speed is indicative only because the runtimes differ.",
+    "Ninguna lane reemplaza a Architect como default residente.":"No lane replaces Architect as the resident default.",
+    "Sin comparación de velocidad entre lanes: los runtimes difieren.":"No cross-lane speed comparison: the runtimes differ.",
+    "Sin fps de GPU real para el artefacto 3D: la medición usó un rasterizador software.":"No real GPU fps for the 3D artifact: the measurement used a software rasterizer.",
+    "Sin resultado pass@1 autónomo en las tareas de código: las corridas fueron supervisadas.":"No autonomous pass@1 result on the code tasks: the runs were supervised.",
+    "La QA humana del artefacto 3D sigue pendiente.":"Human QA of the 3D artifact is still pending.",
+    "Batería, aguja, visión, barrido, variantes y artefacto ejecutable.":"Battery, needle, vision, sweep, variants and executable artifact.",
+    "La velocidad entre lanes no es comparable: los runtimes son distintos.":"Cross-lane speed is not comparable: the runtimes are different.",
+    "QA humana del artefacto 3D y cualquier promoción de default.":"Human QA of the 3D artifact and any default promotion.",
+    "Escena WebGL2 de 150,000 partículas en GPU, escrita por la variante Fast con un runner supervisado. El artefacto publicado pesa 32,433 bytes; la QA autoritativa dio PASS en ambas rondas y el MANIFEST es válido.":"WebGL2 scene with 150,000 GPU particles, written by the Fast variant with a supervised runner. The published artifact weighs 32,433 bytes; authoritative QA returned PASS in both rounds and the MANIFEST is valid.",
+  };
+  var seen = new WeakSet(); var records = [];
+  function collect(){
+    var app = document.getElementById('app'); if(!app) return;
+    var walker = document.createTreeWalker(app, NodeFilter.SHOW_TEXT); var n;
+    while((n = walker.nextNode())){
+      var p = n.parentElement; if(!p || p.closest('caption,pre,code') || seen.has(n)) continue;
+      var key = n.nodeValue.trim(); if(!map[key]) continue;
+      seen.add(n); records.push({node:n, es:n.nodeValue, key:key});
+    }
+  }
+  function apply(){
+    var lang = (document.documentElement.lang || 'es') === 'en' ? 'en' : 'es';
+    records.forEach(function(r){
+      if(!r.node.isConnected) return;
+      r.node.nodeValue = lang === 'en' ? r.es.replace(r.key, map[r.key]) : r.es;
+    });
+  }
+  document.addEventListener('fjson:langchange', function(){ collect(); apply(); });
+  var app = document.getElementById('app');
+  if(app) new MutationObserver(function(ms){ if(ms.some(function(m){ return m.addedNodes.length; })){ collect(); apply(); } })
+    .observe(app, { childList: true, subtree: true });
 })();
 </script>
 <script src="../shared/nav.js" defer></script>

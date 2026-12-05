@@ -216,9 +216,9 @@ def test_model_recipes_file_present_and_valid():
 
 
 def test_recipes_cover_every_bench_v22_gallery_model():
-    """Recipes are required for every model with Bench v2.2 evidence. Campaign
-    lanes measured with a different battery must not carry an unmeasured
-    launch command."""
+    """Keep Bench v2.2 coverage; later campaigns require their own source pins.
+    Publishing a launch recipe never makes different benchmark batteries equal.
+    """
     data = json.loads(DATA.read_text(encoding="utf-8"))
     recipes = json.loads(RECIPES.read_text(encoding="utf-8"))["recipes"]
     bench_ids = {m["id"] for m in data["models"] if "bench-v2.2" in m.get("evidence", [])}
@@ -229,7 +229,10 @@ def test_recipes_cover_every_bench_v22_gallery_model():
         "inkling-2-mini-ud-q4-k-xl-dspark",
         "qwen4-35b-a3b-fast",
     }
-    assert not (campaign_ids & set(recipes.keys())), "campaign lanes have no measured recipe to publish"
+    for mid in campaign_ids & set(recipes.keys()):
+        recipe = recipes[mid]
+        assert recipe.get('source_url') and recipe.get('runtime'), mid
+        assert recipe.get('requirements') and recipe.get('status'), mid
 
 
 def test_recipes_include_executable_command_and_upstream_equivalent():
