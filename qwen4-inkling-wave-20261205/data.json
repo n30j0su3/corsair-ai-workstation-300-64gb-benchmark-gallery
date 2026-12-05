@@ -1,0 +1,271 @@
+{
+  "schema": "fjson-gallery-campaign/v1",
+  "id": "qwen4-inkling-wave-20261205",
+  "title": "Qwen4-35B-A3B + Inkling-2-Mini DSpark",
+  "published_at": "2026-12-05",
+  "hardware": {
+    "class": "Corsair AI Workstation 300",
+    "memory_gb_unified": 64,
+    "vram_reserve_gb": 48,
+    "backend": "Vulkan",
+    "runtime": "llama.cpp"
+  },
+  "scope": [
+    "Qwen4 e Inkling son lanes independientes bajo demanda con custodia exclusiva: el router se detiene mientras cualquiera de las dos reside.",
+    "Architect sigue siendo el default residente del router de producción.",
+    "La calidad es comparable entre lanes; la velocidad es sólo orientativa porque los runtimes difieren."
+  ],
+  "qwen4": {
+    "model": "Qwen4-35B-A3B",
+    "quant": "UD-Q4_K_XL",
+    "architecture": "qwen4exp",
+    "gguf_shards": 2,
+    "vision_projector": true,
+    "runtime": "llama.cpp mainline b12973 (binario oficial Vulkan)",
+    "load_gate_ready_seconds": 104,
+    "vram_gib": 26.31,
+    "recipe": {
+      "context_tokens": 131072,
+      "reasoning_budget": 4096,
+      "spec_type": "draft-mtp",
+      "spec_draft_n_max": 2,
+      "batch": 2048,
+      "ubatch": 512,
+      "flash_attn": "on",
+      "engram_table": "mmap/lazy on CPU"
+    },
+    "battery": {
+      "passed": 13,
+      "total": 13
+    },
+    "needle": {
+      "tokens": 121249,
+      "passed": 5,
+      "total": 5
+    },
+    "vision": "PASS",
+    "weighted_decode_tps": 63.48,
+    "battery_seconds": 60.8,
+    "generated_tokens": 2291,
+    "comparison": {
+      "model": "Architect",
+      "route": "production router, same host, same battery",
+      "passed": 12,
+      "total": 13,
+      "failed_case": "doc_qa_report",
+      "seconds": 159,
+      "generated_tokens": 8748,
+      "weighted_decode_tps": 76.51,
+      "note": "Runtimes distintos: la calidad es comparable; la velocidad es sólo orientativa."
+    },
+    "rejected_recipe": {
+      "reasoning": "off",
+      "passed": 12,
+      "total": 13,
+      "failed_case": "summary_25w",
+      "observed_words": 27,
+      "max_words": 25,
+      "selected": false
+    },
+    "sweep": {
+      "arms": 4,
+      "arms_passed": 4,
+      "budgets_tested": [
+        1024,
+        2048,
+        4096
+      ],
+      "budgets_note": "1024, 2048 y 4096 dieron resultados idénticos: ningún caso pasa de ~350 tokens de razonamiento.",
+      "mtp_n3": {
+        "acceptance": 0.55,
+        "decode_delta_pct": -7
+      },
+      "batch_4096": {
+        "doc_qa_report_delta_pct": -12,
+        "vram_delta_gib": 0.9,
+        "note": "Sólo mejora el prefijo largo."
+      }
+    },
+    "family": {
+      "same_weights": true,
+      "fast": {
+        "batch": 4096,
+        "ubatch": 1024,
+        "prefill_tps_before": 390.55,
+        "prefill_tps_after": 422.63,
+        "prefill_delta_pct": 8.21,
+        "total_seconds_before": 315.27,
+        "total_seconds_after": 291.47,
+        "total_delta_pct": -7.55,
+        "vram_gib_before": 29.79,
+        "vram_gib_after": 30.71,
+        "measured_at_tokens": 121249
+      },
+      "pro": {
+        "context_tokens": 262144,
+        "batch": 4096,
+        "ubatch": 1024,
+        "needle_tokens": 198721,
+        "needle_passed": 5,
+        "needle_total": 5,
+        "prefill_tps": 358.21,
+        "decode_tps": 44.19,
+        "seconds": 559.44,
+        "vram_gib": 36.59
+      }
+    }
+  },
+  "code_tasks": {
+    "suite": "spec-wins",
+    "note": "Tareas pequeñas de código con checks ocultos. Corridas supervisadas, no pass@1 autónomo.",
+    "runs": [
+      {
+        "lane": "base",
+        "task": "t1",
+        "hidden": "7/7",
+        "public": "10/10",
+        "rounds": 1,
+        "seconds": 505
+      },
+      {
+        "lane": "base",
+        "task": "t2",
+        "transition": "4/8 to 8/8",
+        "rounds": 2
+      },
+      {
+        "lane": "fast",
+        "task": "t1",
+        "hidden": "7/7",
+        "public": "8/8",
+        "rounds": 1
+      },
+      {
+        "lane": "fast",
+        "task": "t2",
+        "raw": "4/8",
+        "cause": "grader contaminado: un servidor viejo en un puerto ocupado respondía por el nuevo",
+        "recheck": "Los mismos bytes dieron 8/8 con el grader upstream byte-exacto en un namespace sin red y un rootfs de sólo lectura."
+      }
+    ],
+    "controls": [
+      8,
+      4,
+      4
+    ]
+  },
+  "star_forge": {
+    "artifact": "single-file WebGL2 3D scene",
+    "particles": 150000,
+    "variant": "Fast",
+    "runner": "supervised",
+    "rounds": {
+      "count": 2,
+      "round1": {
+        "turns": 54,
+        "tool_calls": 54,
+        "errors": 1,
+        "loop_guards": 0,
+        "self_qas": 11,
+        "prompt_tokens": 163496,
+        "prompt_tps": 517.75,
+        "generated_tokens": 93658,
+        "generated_tps": 49.99
+      },
+      "round2_relay_seconds": 676
+    },
+    "artifact_bytes": 32433,
+    "authoritative_qa": "PASS in both rounds",
+    "manifest": "valid",
+    "functional_qa": {
+      "hud_stats_flags_stars_lit": [
+        {
+          "stars": 3,
+          "seconds": 4
+        },
+        {
+          "stars": 7,
+          "seconds": 8
+        },
+        {
+          "stars": 13,
+          "seconds": 65
+        }
+      ],
+      "supernova_real_key": "11 → 10 con remanente",
+      "gl_draws_per_frame": "900/900 declarados (4, o 5 con la sonda)",
+      "controls": "órbita, rueda, teclas 1-4 y sliders aceptaron entradas reales",
+      "mobile": "390x844 sin solape",
+      "console_errors": 0
+    },
+    "fps_caveat": "Medido con un rasterizador software: el fps no es una medida de GPU real.",
+    "human_qa": "pendiente"
+  },
+  "inkling": {
+    "model": "Inkling-2-Mini",
+    "quant": "Q4_K_XL",
+    "mode": "chat",
+    "spec": "DSpark",
+    "drafter_quant": "Q8_0",
+    "spec_draft_n_max": 2,
+    "battery": {
+      "passed": 13,
+      "total": 13,
+      "arms": 2
+    },
+    "decode_tps_before": 29.5,
+    "decode_tps_after": 37.3,
+    "decode_delta_pct": 26.5,
+    "gen_code_delta_pct": 43,
+    "acceptance": 0.73,
+    "depth_sweep": [
+      {
+        "n": 2,
+        "tps": 44.5
+      },
+      {
+        "n": 3,
+        "tps": 45.9
+      },
+      {
+        "n": 4,
+        "tps": 46.3
+      },
+      {
+        "n": 5,
+        "tps": 43.3
+      },
+      {
+        "n": 6,
+        "tps": 45.2
+      }
+    ],
+    "depth_sweep_note": "Una muestra por punto.",
+    "needle": {
+      "tokens": 122427,
+      "passed": 5,
+      "total": 5,
+      "prefill_tps": 73,
+      "decode_tps_at_end": 21.7
+    },
+    "lifecycle_canary": {
+      "passed": 16,
+      "total": 16,
+      "alias_ready_seconds": 77,
+      "battery": "13/13 a 37.49 tok/s"
+    },
+    "smoke": {
+      "passed": 2,
+      "total": 2,
+      "minutes_per_session": 3,
+      "cold_start_seconds": 70
+    }
+  },
+  "not_claimed": [
+    "Ninguna lane reemplaza a Architect como default residente.",
+    "Sin comparación de velocidad entre lanes: los runtimes difieren.",
+    "Sin fps de GPU real para el artefacto 3D: la medición usó un rasterizador software.",
+    "Sin resultado pass@1 autónomo en las tareas de código: las corridas fueron supervisadas.",
+    "La QA humana del artefacto 3D sigue pendiente."
+  ]
+}

@@ -21,6 +21,7 @@
   var navItems = [
     { href: prefix + 'index.html',                                  icon: '🏠', label: 'Gallery',     id: 'home' },
     { href: prefix + 'flash-next-expert-cache-20260912/index.html', icon: '◈', label: 'Flash-Next',  id: 'flash-next' },
+    { href: prefix + 'qwen4-inkling-wave-20261205/index.html',      icon: '◐', label: 'Qwen4+Inkling', id: 'qwen4-inkling' },
     { href: prefix + 'best-real-bench/index.html',                  icon: '🚀', label: 'Best-Real',   id: 'best-real' },
     { href: prefix + 'context-ladder-20260710/index.html',  icon: '🧭', label: '120K Ladder', id: 'context-ladder' },
     { href: prefix + 'dflash-bench/index.html',             icon: '⚡', label: 'DFlash',      id: 'dflash' },
