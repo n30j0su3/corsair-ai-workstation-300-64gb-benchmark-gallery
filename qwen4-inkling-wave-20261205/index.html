@@ -202,7 +202,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
           '<div class="metric"><b>' + esc(n(s.rounds.round1.generated_tokens)) + '</b><span>tokens generados</span></div>' +
           '<div class="metric"><b>' + esc(n(s.rounds.round1.generated_tps, 2)) + '</b><span>decode tok/s ponderado</span></div>' +
         '</div></article>' +
-        '<article class="card"><div class="status cand">HUMAN QA ' + esc(s.human_qa) + '</div><h3>QA funcional independiente</h3><p class="sub">entradas reales, no simuladas</p><div class="metrics">' +
+        '<article class="card"><div class="status cand">QA HUMANA ' + esc(s.human_qa) + '</div><h3>QA funcional independiente</h3><p class="sub">entradas reales, no simuladas</p><div class="metrics">' +
           '<div class="metric"><b>' + esc(s.functional_qa.gl_draws_per_frame.split(' (')[0]) + '</b><span>draws GL por frame</span></div>' +
           '<div class="metric"><b>' + esc(s.functional_qa.console_errors) + '</b><span>errores de consola</span></div>' +
           '<div class="metric"><b>' + esc(s.functional_qa.mobile) + '</b><span>móvil sin solape</span></div>' +
@@ -217,7 +217,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 
     '<section class="section">' +
       '<p class="eyebrow">06 / Inkling-2-Mini</p>' +
-      '<h2>DSpark: +' + esc(n(k.decode_delta_pct)) + '% de decode.</h2>' +
+      '<h2>DSpark: +' + esc(n(k.decode_delta_pct, 1)) + '% de decode.</h2>' +
       '<p class="intro">Chat ' + esc(k.quant) + ' con decodificación especulativa ' + esc(k.spec) + ': drafter ' + esc(k.drafter_quant) + ' y draft-dspark n-max ' + esc(k.spec_draft_n_max) + '. La batería de 13 casos pasó en ambos brazos.</p>' +
       '<div class="grid three">' +
         '<article class="card"><div class="status">BATERÍA ' + esc(k.battery.passed + '/' + k.battery.total) + '</div><h3>Dos brazos</h3><p class="sub">sin y con DSpark</p><div class="metrics">' +

@@ -50,7 +50,7 @@ def test_architect_comparison_is_published_as_indicative_not_equal_runtime():
     c = _data()["qwen4"]["comparison"]
     assert (c["passed"], c["total"], c["failed_case"]) == (12, 13, "doc_qa_report")
     assert (c["seconds"], c["generated_tokens"], c["weighted_decode_tps"]) == (159, 8748, 76.51)
-    assert "indicative" in c["note"], "cross-lane speed must stay labelled indicative"
+    assert "orientativa" in c["note"], "cross-lane speed must stay labelled indicative"
 
 
 def test_rejected_reasoning_off_recipe_stays_rejected():
@@ -87,8 +87,8 @@ def test_code_task_results_and_the_contaminated_grader_stay_explicit():
     assert rows[("base", "t2")]["transition"] == "4/8 to 8/8" and rows[("base", "t2")]["rounds"] == 2
     assert rows[("fast", "t1")]["hidden"] == "7/7" and rows[("fast", "t1")]["public"] == "8/8"
     assert rows[("fast", "t2")]["raw"] == "4/8"
-    assert "contaminated grader" in rows[("fast", "t2")]["cause"]
-    assert "byte-exact upstream grader" in rows[("fast", "t2")]["recheck"]
+    assert "grader contaminado" in rows[("fast", "t2")]["cause"]
+    assert "grader upstream byte-exacto" in rows[("fast", "t2")]["recheck"]
     assert c["controls"] == [8, 4, 4]
     assert "not autonomous pass@1" in c["note"]
 
@@ -112,8 +112,8 @@ def test_star_forge_artifact_keeps_its_qa_and_caveat():
         {"stars": 13, "seconds": 65},
     ]
     assert f["gl_draws_per_frame"].startswith("900/900")
-    assert f["mobile"] == "390x844 without overlap" and f["console_errors"] == 0
-    assert "software rasterizer" in s["fps_caveat"] and s["human_qa"] == "pending"
+    assert f["mobile"] == "390x844 sin solape" and f["console_errors"] == 0
+    assert "rasterizador software" in s["fps_caveat"] and s["human_qa"] == "pendiente"
 
 
 def test_inkling_dspark_metrics_and_lifecycle_canary():
@@ -124,23 +124,23 @@ def test_inkling_dspark_metrics_and_lifecycle_canary():
     assert k["gen_code_delta_pct"] == 43 and k["acceptance"] == 0.73
     assert [p["tps"] for p in k["depth_sweep"]] == [44.5, 45.9, 46.3, 43.3, 45.2]
     assert [p["n"] for p in k["depth_sweep"]] == [2, 3, 4, 5, 6]
-    assert "One sample per point" in k["depth_sweep_note"]
+    assert "Una muestra por punto" in k["depth_sweep_note"]
     n = k["needle"]
     assert (n["tokens"], n["passed"], n["total"], n["prefill_tps"], n["decode_tps_at_end"]) == (122427, 5, 5, 73, 21.7)
     life = k["lifecycle_canary"]
     assert (life["passed"], life["total"], life["alias_ready_seconds"]) == (16, 16, 77)
-    assert life["battery"] == "13/13 at 37.49 tok/s"
+    assert life["battery"] == "13/13 a 37.49 tok/s"
     assert (k["smoke"]["passed"], k["smoke"]["total"], k["smoke"]["cold_start_seconds"]) == (2, 2, 70)
 
 
 def test_scope_keeps_architect_default_and_exclusive_custody():
     d = _data()
     joined = " ".join(d["scope"])
-    assert "Architect remains the resident default" in joined
-    assert "exclusive custody" in joined and "router stops" in joined
+    assert "Architect sigue siendo el default residente" in joined
+    assert "custodia exclusiva" in joined and "el router se detiene" in joined
     assert _gallery()["latest"]["default"] == "architect-35b-q6"
-    assert any("No lane replaces Architect" in x for x in d["not_claimed"])
-    assert any("software rasterizer" in x for x in d["not_claimed"])
+    assert any("Ninguna lane reemplaza a Architect" in x for x in d["not_claimed"])
+    assert any("rasterizador software" in x for x in d["not_claimed"])
 
 
 def test_page_is_self_contained_and_renders_from_the_wave_dataset():
