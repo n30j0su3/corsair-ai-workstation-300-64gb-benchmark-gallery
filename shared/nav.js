@@ -140,7 +140,6 @@
       'table.fjson-card-table tr{border:1px solid rgba(6,182,212,.16)!important;border-radius:8px;margin:0 0 10px;padding:9px 11px;background:rgba(255,255,255,.02);}' +
       'table.fjson-card-table td,table.fjson-card-table tbody th{border:0!important;padding:4px 0!important;white-space:normal!important;text-align:left;}' +
       'table.fjson-card-table td::before{display:block;content:attr(data-label);margin-bottom:2px;color:#91a0a7;font:700 9px/1.45 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;}' +
-      '.fjson-cards-wrap{overflow:visible!important;max-width:100%!important;}' +
     '}' +
     '</style>';
 
@@ -248,9 +247,11 @@
     document.querySelectorAll('table').forEach(function(table){
       if(table.closest('[data-no-cards]')) return;
       if(!table.querySelector('th')) return;
-      table.classList.add('fjson-card-table');
-      var wrap = table.parentElement;
-      if(wrap && wrap !== document.body) wrap.classList.add('fjson-cards-wrap');
+      // Small tables become labelled cards on phones; large ones keep their own scroll wrapper
+      // (a 300-row table as cards would multiply the page length several times over).
+      var bodyRows = Array.prototype.reduce.call(table.tBodies, function(n, tb){ return n + tb.rows.length; }, 0);
+      var useCards = bodyRows > 0 && bodyRows <= 16;
+      table.classList.toggle('fjson-card-table', useCards);
       var headCells = Array.prototype.slice.call(table.querySelectorAll('thead th'));
       if(!headCells.length && table.tBodies.length){
         Array.prototype.forEach.call(table.tBodies[0].rows, function(row){
