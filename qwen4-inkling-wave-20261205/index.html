@@ -68,20 +68,20 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .foot{padding:34px 0;color:var(--muted);font:700 10px/1.4 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;display:flex;justify-content:space-between;gap:16px}
 @media(max-width:900px){.hero{grid-template-columns:1fr;gap:28px}.snapshot{grid-template-columns:repeat(2,1fr)}.grid,.grid.three{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.list{grid-template-columns:1fr}}
 @media(max-width:620px){.wrap{width:calc(100% - 28px)}.metrics{grid-template-columns:1fr}.bar-row{grid-template-columns:44px 1fr 64px}table{font-size:13px}th,td{padding:9px 8px}.table-scroll{overflow-x:auto}}
-</style>
+@media(max-width:620px){.top a{min-height:44px;display:inline-flex;align-items:center}.foot{flex-wrap:wrap;gap:8px}}</style>
 </head>
 <body>
 <div class="wrap">
 <header class="top">
-  <a href="../">← Gallery index</a>
-  <span>FreakingJSON · MiniV · public evidence</span>
+  <a href="../" data-en="← Gallery index">← Gallery index</a>
+  <span data-en="FreakingJSON · MiniV · public evidence">FreakingJSON · MiniV · public evidence</span>
 </header>
 <main id="app">
-  <noscript><p>Esta página renderiza su evidencia desde <code>data.json</code>; activa JavaScript para verla.</p></noscript>
-  <p>Cargando evidencia medida…</p>
+  <noscript><p data-en="This page renders its evidence from data.json; enable JavaScript to view it.">Esta página renderiza su evidencia desde <code>data.json</code>; activa JavaScript para verla.</p></noscript>
+  <p data-en="Loading measured evidence…">Cargando evidencia medida…</p>
 </main>
 <footer class="foot">
-  <span>No cloud inference · no synthetic ranking · missing gates remain pending.</span>
+  <span data-en="No cloud inference · no synthetic ranking · missing gates remain pending.">No cloud inference · no synthetic ranking · missing gates remain pending.</span>
   <span>2026-12-05</span>
 </footer>
 </div>
@@ -264,6 +264,96 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
   }).catch(function(e){
     document.getElementById('app').innerHTML = '<p>Cargando evidencia medida… Error: ' + esc(e.message) + '. Abre esta página desde la galería publicada.</p>';
   });
+})();
+</script>
+<script>
+(function(){
+  var map = {
+    'Dos lanes nuevas.':'Two new lanes.',
+    'Un default intacto.':'One default untouched.',
+    'Custodia':'Custody',
+    'On-demand, no residentes.':'On demand, not resident.',
+    'Carga real, batería completa, aguja larga.':'Real load, full battery, long needle.',
+    'Batería de 13 casos':'13-case battery',
+    'Receta publicada':'Published recipe',
+    'Sin razonamiento':'Without reasoning',
+    'medida, no seleccionada':'measured, not selected',
+    'RECETA RECHAZADA':'RECIPE REJECTED',
+    'No es la receta publicada.':'This is not the published recipe.',
+    'Cuatro brazos, todos en 13/13.':'Four arms, all at 13/13.',
+    '02 / Barrido':'02 / Sweep',
+    'Tres formas de los mismos pesos.':'Three shapes of the same weights.',
+    '03 / Misma familia':'03 / Same family',
+    'Prefill y tiempo total':'Prefill and total time',
+    'Ventana de 256K':'256K window',
+    'Spec-wins: tareas pequeñas, checks ocultos.':'Spec-wins: small tasks, hidden checks.',
+    '04 / Código':'04 / Code',
+    'Un artefacto 3D de un solo archivo.':'A single-file 3D artifact.',
+    '05 / STAR FORGE':'05 / STAR FORGE',
+    'Dos rondas':'Two rounds',
+    'Tokens y velocidad':'Tokens and speed',
+    'QA funcional independiente':'Independent functional QA',
+    '06 / Inkling-2-Mini':'06 / Inkling-2-Mini',
+    'Dos brazos':'Two arms',
+    'Contexto largo':'Long context',
+    'Unidad real':'Real unit',
+    '07 / Límites':'07 / Limits',
+    'Lo que esta ola no afirma.':'What this wave does not claim.',
+    'Alcance':'Scope',
+    'No reclamado':'Not claimed',
+    'Medido':'Measured',
+    'Indicativo':'Indicative',
+    'Pendiente':'Pending',
+    'tiempo total':'total time',
+    'tokens generados':'generated tokens',
+    'decode ponderado tok/s':'weighted decode tok/s',
+    'prefill tok/s':'prefill tok/s',
+    'decode tok/s':'decode tok/s',
+    'decode tok/s al final':'decode tok/s at the end',
+    'recuperación correcta':'correct retrieval',
+    'alias listo':'alias ready',
+    'arranque en frío':'cold start',
+    'smoke extremo a extremo':'end-to-end smoke',
+    'por sesión':'per session',
+    'draws GL por frame':'GL draws per frame',
+    'errores de consola':'console errors',
+    'móvil sin solape':'mobile without overlap',
+    'supernova con tecla real':'supernova with a real key',
+    'turnos en ronda 1':'turns in round 1',
+    'tool calls':'tool calls',
+    'error':'error',
+    'guardias de bucle':'loop guards',
+    'QAs propias':'own QAs',
+    'tamaño del artefacto':'artifact size',
+    'tokens de prompt':'prompt tokens',
+    'prompt tok/s ponderado':'weighted prompt tok/s',
+    'decode tok/s ponderado':'weighted decode tok/s',
+    'tokens de aguja · 5/5':'needle tokens · 5/5',
+    'GiB de VRAM en carga':'GiB of VRAM under load',
+    'GiB de VRAM':'GiB of VRAM',
+    'Volver al índice actual de la galería →':'Back to the current gallery index →'
+  };
+  var seen = new WeakSet(); var records = [];
+  function collect(){
+    var app = document.getElementById('app'); if(!app) return;
+    var walker = document.createTreeWalker(app, NodeFilter.SHOW_TEXT); var n;
+    while((n = walker.nextNode())){
+      var p = n.parentElement; if(!p || p.closest('th,caption,pre,code') || seen.has(n)) continue;
+      var key = n.nodeValue.trim(); if(!map[key]) continue;
+      seen.add(n); records.push({node:n, es:n.nodeValue, key:key});
+    }
+  }
+  function apply(){
+    var lang = (document.documentElement.lang || 'es') === 'en' ? 'en' : 'es';
+    records.forEach(function(r){
+      if(!r.node.isConnected) return;
+      r.node.nodeValue = lang === 'en' ? r.es.replace(r.key, map[r.key]) : r.es;
+    });
+  }
+  document.addEventListener('fjson:langchange', function(){ collect(); apply(); });
+  var app = document.getElementById('app');
+  if(app) new MutationObserver(function(ms){ if(ms.some(function(m){ return m.addedNodes.length; })){ collect(); apply(); } })
+    .observe(app, { childList: true, subtree: true });
 })();
 </script>
 <script src="../shared/nav.js" defer></script>

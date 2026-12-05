@@ -3,7 +3,8 @@
   // ═══════════════════════════════════════════════════════════
   // FJSON GALLERY — UNIFIED NAVIGATION BAR
   // Contains: brand, page links, EN/ES toggle, Theme toggle
-  // Auto-injected into ALL report SPAs (main + sub-reports)
+  // Also applies the shared bilingual shell (labels, footer
+  // phrases, table headers and mobile card rows) to report SPAs.
   // ═══════════════════════════════════════════════════════════
 
   if(document.getElementById('fjson-transversal-nav')) return;
@@ -19,13 +20,13 @@
 
   // Nav items
   var navItems = [
-    { href: prefix + 'index.html',                                  icon: '🏠', label: 'Gallery',     id: 'home' },
-    { href: prefix + 'flash-next-expert-cache-20260912/index.html', icon: '◈', label: 'Flash-Next',  id: 'flash-next' },
-    { href: prefix + 'qwen4-inkling-wave-20261205/index.html',      icon: '◐', label: 'Qwen4+Inkling', id: 'qwen4-inkling' },
-    { href: prefix + 'best-real-bench/index.html',                  icon: '🚀', label: 'Best-Real',   id: 'best-real' },
-    { href: prefix + 'context-ladder-20260710/index.html',  icon: '🧭', label: '120K Ladder', id: 'context-ladder' },
-    { href: prefix + 'dflash-bench/index.html',             icon: '⚡', label: 'DFlash',      id: 'dflash' },
-    { href: prefix + 'visual-3d-bench/index.html',          icon: '🎮', label: 'Visual 3D',   id: 'visual-3d' },
+    { href: prefix + 'index.html',                                  icon: '🏠', labelEn: 'Gallery',       labelEs: 'Galería',      id: 'home' },
+    { href: prefix + 'flash-next-expert-cache-20260912/index.html', icon: '◈', labelEn: 'Flash-Next',    labelEs: 'Flash-Next',   id: 'flash-next' },
+    { href: prefix + 'qwen4-inkling-wave-20261205/index.html',      icon: '◐', labelEn: 'Qwen4+Inkling', labelEs: 'Qwen4+Inkling', id: 'qwen4-inkling' },
+    { href: prefix + 'best-real-bench/index.html',                  icon: '🚀', labelEn: 'Best-Real',     labelEs: 'Best-Real',    id: 'best-real' },
+    { href: prefix + 'context-ladder-20260710/index.html',          icon: '🧭', labelEn: '120K Ladder',   labelEs: 'Ladder 120K',  id: 'context-ladder' },
+    { href: prefix + 'dflash-bench/index.html',                     icon: '⚡', labelEn: 'DFlash',        labelEs: 'DFlash',       id: 'dflash' },
+    { href: prefix + 'visual-3d-bench/index.html',                  icon: '🎮', labelEn: 'Visual 3D',     labelEs: 'Visual 3D',    id: 'visual-3d' },
   ];
 
   // Detect active page
@@ -37,9 +38,7 @@
   });
   if(depth === 0) activeId = 'home';
 
-  // Detect if main page (has its own control-bar with EN/ES + theme)
   var isMainPage = depth === 0;
-  // Check if page already has language/theme controls we need to merge
   var existingLangBar = document.querySelector('.control-bar');
 
   // ── Build unified nav ──
@@ -54,20 +53,19 @@
 
   navItems.forEach(function(item){
     var isActive = item.id === activeId ? ' fjson-tnav-active' : '';
-    navHTML += '<a href="' + item.href + '" class="fjson-tnav-link' + isActive + '">' +
+    navHTML += '<a href="' + item.href + '" class="fjson-tnav-link' + isActive + '" data-label-en="' + item.labelEn + '" data-label-es="' + item.labelEs + '">' +
       '<span class="fjson-tnav-icon">' + item.icon + '</span>' +
-      '<span class="fjson-tnav-label">' + item.label + '</span>' +
+      '<span class="fjson-tnav-label" data-label-en="' + item.labelEn + '" data-label-es="' + item.labelEs + '">' + item.labelEs + '</span>' +
       '</a>';
   });
 
-  // ── Controls (EN/ES + Theme) — always present ──
   navHTML += '</div>' +
     '<div class="fjson-tnav-controls">' +
       '<div class="fjson-tnav-lang">' +
         '<button type="button" class="fjson-tnav-btn" id="fjson-nav-en" aria-pressed="true">EN</button>' +
         '<button type="button" class="fjson-tnav-btn" id="fjson-nav-es" aria-pressed="false">ES</button>' +
       '</div>' +
-      '<button type="button" class="fjson-tnav-btn fjson-tnav-theme" id="fjson-nav-theme" aria-pressed="false"><span class="fjson-tnav-theme-icon">🌙</span></button>' +
+      '<button type="button" class="fjson-tnav-btn fjson-tnav-theme" id="fjson-nav-theme" aria-pressed="false" aria-label="Toggle theme"><span class="fjson-tnav-theme-icon">🌙</span></button>' +
     '</div>';
 
   navHTML += '</div></nav>';
@@ -109,7 +107,6 @@
       'color:#06b6d4;background:rgba(6,182,212,.14);border-color:rgba(6,182,212,.3);' +
     '}' +
     '.fjson-tnav-icon{font-size:.95em;}' +
-    // Controls
     '.fjson-tnav-controls{display:flex;align-items:center;gap:6px;}' +
     '.fjson-tnav-lang{display:flex;gap:2px;}' +
     '.fjson-tnav-btn{' +
@@ -120,7 +117,6 @@
     '.fjson-tnav-btn:hover{color:#06b6d4;border-color:rgba(6,182,212,.4);}' +
     '.fjson-tnav-btn.active{color:#06b6d4;background:rgba(6,182,212,.18);border-color:rgba(6,182,212,.4);}' +
     '.fjson-tnav-theme{font-size:.75rem;padding:5px 7px;}' +
-    // Body theme control
     'body.fjson-light{background:#f6fbff !important;color:#102033;}' +
     'body.fjson-light *{border-color:rgba(6,116,144,.15) !important;}' +
     'body.fjson-light .fjson-tnav{background:rgba(255,255,255,.92) !important;border-color:rgba(6,116,144,.15) !important;}' +
@@ -128,19 +124,26 @@
     'body.fjson-light .fjson-tnav-btn.active{color:#06b6d4;background:rgba(6,116,144,.12);}' +
     'body.fjson-light .fjson-tnav-link{color:#475569;}' +
     'body.fjson-light .fjson-tnav-title{color:#102033;}' +
-    // Mobile
     '@media(max-width:680px){' +
       '.fjson-tnav-inner{padding:5px 10px;gap:6px;min-height:42px;}' +
       '.fjson-tnav-title{display:none;}' +
       '.fjson-tnav-label{display:none;}' +
       '.fjson-tnav-icon{font-size:1.05em;}' +
-      '.fjson-tnav-link{padding:6px 7px;}' +
+      '.fjson-tnav-link{padding:6px 7px;min-width:44px;min-height:44px;justify-content:center;}' +
       '.fjson-tnav-links{gap:2px;}' +
-      '.fjson-tnav-btn{font-size:.55rem;padding:5px 7px;}' +
+      '.fjson-tnav-btn{font-size:.55rem;padding:5px 7px;min-width:44px;min-height:44px;}' +
+    '}' +
+    '@media(max-width:620px){' +
+      'table.fjson-card-table{min-width:0!important;width:100%!important;display:block;}' +
+      'table.fjson-card-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}' +
+      'table.fjson-card-table tbody,table.fjson-card-table tr,table.fjson-card-table td,table.fjson-card-table tbody th{display:block;width:100%!important;}' +
+      'table.fjson-card-table tr{border:1px solid rgba(6,182,212,.16)!important;border-radius:8px;margin:0 0 10px;padding:9px 11px;background:rgba(255,255,255,.02);}' +
+      'table.fjson-card-table td,table.fjson-card-table tbody th{border:0!important;padding:4px 0!important;white-space:normal!important;text-align:left;}' +
+      'table.fjson-card-table td::before{display:block;content:attr(data-label);margin-bottom:2px;color:#91a0a7;font:700 9px/1.45 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;}' +
+      '.fjson-cards-wrap{overflow:visible!important;max-width:100%!important;}' +
     '}' +
     '</style>';
 
-  // Inject
   var head = document.head || document.getElementsByTagName('head')[0];
   var body = document.body || document.getElementsByTagName('body')[0];
   head.insertAdjacentHTML('beforeend', styleHTML);
@@ -150,34 +153,171 @@
   // LANGUAGE + THEME STATE (works across all pages)
   // ═══════════════════════════════════════════════════════════
   var LANG_KEY = 'fjson-gallery-lang';
+  var ALT_LANG_KEY = 'fjson-gallery-v2-lang';
   var THEME_KEY = 'fjson-gallery-theme';
-  var currentLang = localStorage.getItem(LANG_KEY) || 'en';
+  var storedLang = localStorage.getItem(LANG_KEY) || localStorage.getItem(ALT_LANG_KEY);
+  var currentLang = storedLang === 'es' || storedLang === 'en' ? storedLang : 'es';
   var currentTheme = localStorage.getItem(THEME_KEY) || 'dark';
 
-  // ── Language ──
-  function applyNavLang(lang) {
-    localStorage.setItem(LANG_KEY, lang);
-    var enBtn = document.getElementById('fjson-nav-en');
-    var esBtn = document.getElementById('fjson-nav-es');
-    if(enBtn) enBtn.classList.toggle('active', lang === 'en');
-    if(esBtn) esBtn.classList.toggle('active', lang === 'es');
-    if(enBtn) enBtn.setAttribute('aria-pressed', String(lang === 'en'));
-    if(esBtn) esBtn.setAttribute('aria-pressed', String(lang === 'es'));
-
-    // If main page has its own i18n system, call it
-    if(typeof window.setLanguage === 'function') {
-      window.setLanguage(lang);
-    } else {
-      // Report pages: translate data-l10n elements if any
-      document.querySelectorAll('[data-l10n]').forEach(function(el) {
-        var val = lang === 'es' ? el.dataset.es : el.dataset.en;
-        if(val !== undefined) el.innerHTML = val;
-      });
-    }
-    document.documentElement.lang = lang;
+  var TABLE_EN = {
+    'Campo':'Field', 'Valor':'Value', 'Modelo / lane':'Model / lane', 'Detalle':'Detail',
+    'Parámetro':'Parameter', 'Alias':'Alias', 'Modelo':'Model', 'Contexto':'Context', 'Rol':'Role',
+    'Medida':'Measure', 'Reloj':'Clock', 'Disparo':'Trigger', 'Crecimiento de swap':'Swap growth',
+    'Memoria disponible':'Available memory', 'Exención del operador':'Operator exemption',
+    'Guarda':'Guard', 'Corrida':'Run', 'Fase':'Phase', 'Adjudicación':'Adjudication',
+    'Pasaje':'Passage', 'Duración':'Duration', 'Primera respuesta':'First response',
+    'Solicitudes / turnos':'Requests / turns', 'Compactaciones':'Compactions',
+    'Contexto máximo':'Max context', 'Prefill · mediana':'Prefill · median',
+    'Decode · mediana (mínima)':'Decode · median (minimum)', 'Swap del host · delta':'Host swap · delta',
+    'Swap de la unidad · pico':'Unit swap · peak', 'Memoria disp. mínima':'Min. available memory',
+    'PSI · full avg10 máx':'PSI · full avg10 max', 'Sesión':'Session', 'Herramienta':'Tool',
+    'Llamadas':'Calls', 'Errores':'Errors', 'Campo del JSON':'JSON field', 'Medido':'Measured',
+    'Límite':'Limit', 'Resultado':'Result', 'Lane':'Lane', 'Tiempo':'Time',
+    'Tokens generados':'Generated tokens', 'Decode ponderado':'Weighted decode', 'Brazo':'Arm',
+    'Observación':'Observation', 'Tarea':'Task', 'Ocultos':'Hidden', 'Públicos':'Public',
+    'Rondas':'Rounds', 'Nota':'Note', 'Estrellas':'Stars', 'Reasoning':'Reasoning',
+    'Tabla Engram':'Engram table', 'Runtime':'Runtime'
+  };
+  var CAPTION_EN = {
+    'Misma batería, mismo host, runtimes distintos':'Same battery, same host, different runtimes',
+    'Hallazgos del barrido':'Sweep findings',
+    'Resultados por lane y tarea':'Results by lane and task',
+    'Estrellas HUD encendidas en GPU (__stats = flags)':'HUD stars lit on the GPU (__stats = flags)',
+    'Lanes disponibles el 2026-11-24':'Available lanes on 2026-11-24',
+    'Guardas por fase, adjudicación corrida a corrida':'Guards by phase, adjudication run by run',
+    'Tres pasajes del mismo documento · 2026-11-24 · el primero es el cuerpo y los otros dos son sus anexos':'Three passages from the same document · 2026-11-24 · the first is the body and the other two are its annexes',
+    'Herramientas llamadas durante la autoría':'Tools called during authoring',
+    'Host y unidad, del arranque al cierre de la autoría':'Host and unit, from boot to the end of authoring'
+  };
+  var PHRASE_PAIRS = [
+    ['← Índice de la galería','← Gallery index'],
+    ['FreakingJSON · MiniV · evidencia pública','FreakingJSON · MiniV · public evidence'],
+    ['No cloud inference · no synthetic ranking · missing gates remain pending.','No cloud inference · no synthetic ranking · missing gates remain pending.'],
+    ['Volver a la galería','Back to the gallery'],
+    ['FreakingJSON · Evidencia local, claims gobernados','FreakingJSON · Local evidence, governed claims'],
+    ['✦ EL CONOCIMIENTO REAL TRASCIENDE AL PÚBLICO ✦','✦ TRUE KNOWLEDGE TRANSCENDS TO THE PUBLIC ✦'],
+    ['Documento escrito por qwen38-flash-next-fast mediante pi-dev','Document written by qwen38-flash-next-fast via pi-dev'],
+    ['Cargando evidencia medida…','Loading measured evidence…'],
+    ['Esta página renderiza su evidencia desde data.json; activa JavaScript para verla.','This page renders its evidence from data.json; enable JavaScript to view it.'],
+    ['Expandir todo','Expand all'],
+    ['Contraer todo','Collapse all'],
+    ['MEDIDO 2026-09-12','MEASURED 2026-09-12']
+  ];
+  var PHRASES = { en: {}, es: {} };
+  PHRASE_PAIRS.forEach(function(pair){
+    PHRASES.en[pair[0]] = pair[1];
+    PHRASES.es[pair[1]] = pair[0];
+  });
+  function setNavLabels(lang) {
+    document.querySelectorAll('.fjson-tnav-link').forEach(function(link){
+      var label = lang === 'en' ? link.getAttribute('data-label-en') : link.getAttribute('data-label-es');
+      if (label) link.setAttribute('aria-label', label);
+      var span = link.querySelector('.fjson-tnav-label');
+      if (span && label && span.textContent !== label) span.textContent = label;
+    });
   }
 
-  // ── Theme ──
+  function applyDataI18n(lang) {
+    document.querySelectorAll('[data-en]').forEach(function(el){
+      if(el.dataset.esI18n === undefined) el.dataset.esI18n = el.innerHTML;
+      el.innerHTML = lang === 'en' ? el.getAttribute('data-en') : el.dataset.esI18n;
+    });
+    document.querySelectorAll('[data-en-placeholder]').forEach(function(el){
+      if(el.dataset.esPlaceholder === undefined) el.dataset.esPlaceholder = el.getAttribute('placeholder') || '';
+      el.setAttribute('placeholder', lang === 'en' ? el.getAttribute('data-en-placeholder') : el.dataset.esPlaceholder);
+    });
+  }
+
+  function translatePhrases(lang) {
+    var map = PHRASES[lang];
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    var node;
+    while((node = walker.nextNode())){
+      var parent = node.parentElement;
+      if(!parent || ['SCRIPT','STYLE','NOSCRIPT','CODE','PRE'].indexOf(parent.tagName) !== -1) continue;
+      var raw = node.nodeValue;
+      var text = raw.trim();
+      if(!text || !map[text]) continue;
+      var leading = raw.match(/^\s*/)[0];
+      var trailing = raw.match(/\s*$/)[0];
+      node.nodeValue = leading + map[text] + trailing;
+    }
+  }
+
+  function decorateTables(lang) {
+    document.querySelectorAll('table').forEach(function(table){
+      if(table.closest('[data-no-cards]')) return;
+      if(!table.querySelector('th')) return;
+      table.classList.add('fjson-card-table');
+      var wrap = table.parentElement;
+      if(wrap && wrap !== document.body) wrap.classList.add('fjson-cards-wrap');
+      var headCells = Array.prototype.slice.call(table.querySelectorAll('thead th'));
+      if(!headCells.length && table.tBodies.length){
+        Array.prototype.forEach.call(table.tBodies[0].rows, function(row){
+          var rowLabel = '';
+          Array.prototype.forEach.call(row.cells, function(cell){
+            if(cell.tagName === 'TH'){ rowLabel = cell.textContent.trim(); return; }
+            var es = cell.getAttribute('data-label-es') || rowLabel || 'Value';
+            cell.setAttribute('data-label-es', es);
+            cell.setAttribute('data-label', lang === 'en' ? (TABLE_EN[es] || es) : es);
+          });
+        });
+        return;
+      }
+      headCells.forEach(function(th, index){
+        var es = th.getAttribute('data-es-text') || th.textContent.trim();
+        th.setAttribute('data-es-text', es);
+        var en = TABLE_EN[es] || es;
+        if(lang === 'en' && en !== es){
+          if(th.dataset.enApplied !== '1'){ th.dataset.esHtml = th.innerHTML; th.textContent = en; th.dataset.enApplied = '1'; }
+        } else if(th.dataset.enApplied === '1'){
+          th.innerHTML = th.dataset.esHtml; delete th.dataset.enApplied;
+        }
+        Array.prototype.forEach.call(table.tBodies, function(tb){
+          Array.prototype.forEach.call(tb.rows, function(row){
+            var cell = row.cells[index];
+            if(!cell || cell.tagName !== 'TD') return;
+            cell.setAttribute('data-label-es', es);
+            cell.setAttribute('data-label', lang === 'en' ? en : es);
+          });
+        });
+      });
+      var caption = table.querySelector('caption');
+      if(caption){
+        var cEs = caption.getAttribute('data-es-text') || caption.textContent.trim();
+        caption.setAttribute('data-es-text', cEs);
+        if(lang === 'en' && CAPTION_EN[cEs]){
+          if(caption.dataset.enApplied !== '1'){ caption.dataset.esHtml = caption.innerHTML; caption.textContent = CAPTION_EN[cEs]; caption.dataset.enApplied = '1'; }
+        } else if(caption.dataset.enApplied === '1'){
+          caption.innerHTML = caption.dataset.esHtml; delete caption.dataset.enApplied;
+        }
+      }
+    });
+  }
+
+  function applyNavLang(lang) {
+    currentLang = lang === 'es' ? 'es' : 'en';
+    localStorage.setItem(LANG_KEY, currentLang);
+    localStorage.setItem(ALT_LANG_KEY, currentLang);
+    var enBtn = document.getElementById('fjson-nav-en');
+    var esBtn = document.getElementById('fjson-nav-es');
+    if(enBtn) enBtn.classList.toggle('active', currentLang === 'en');
+    if(esBtn) esBtn.classList.toggle('active', currentLang === 'es');
+    if(enBtn) enBtn.setAttribute('aria-pressed', String(currentLang === 'en'));
+    if(esBtn) esBtn.setAttribute('aria-pressed', String(currentLang === 'es'));
+    setNavLabels(currentLang);
+    applyDataI18n(currentLang);
+    translatePhrases(currentLang);
+    decorateTables(currentLang);
+    if(typeof window.setLanguage === 'function') window.setLanguage(currentLang);
+    document.querySelectorAll('[data-l10n]').forEach(function(el){
+      var val = currentLang === 'es' ? el.dataset.es : el.dataset.en;
+      if(val !== undefined) el.innerHTML = val;
+    });
+    document.documentElement.lang = currentLang;
+    document.dispatchEvent(new CustomEvent('fjson:langchange', { detail: { lang: currentLang } }));
+  }
+
   function applyNavTheme(theme) {
     localStorage.setItem(THEME_KEY, theme);
     var isLight = theme === 'light';
@@ -189,13 +329,14 @@
       if(icon) icon.textContent = isLight ? '☀️' : '🌙';
       themeBtn.setAttribute('aria-pressed', String(isLight));
     }
-    // If main page has its own theme system, call it
-    if(typeof window.applyTheme === 'function') {
-      window.applyTheme(theme);
-    }
+    if(typeof window.applyTheme === 'function') window.applyTheme(theme);
   }
 
-  // Wire up buttons
+  function syncNavHeight() {
+    var nav = document.getElementById('fjson-transversal-nav');
+    if(nav) document.documentElement.style.setProperty('--fjson-tnav-h', nav.offsetHeight + 'px');
+  }
+
   var enBtn = document.getElementById('fjson-nav-en');
   var esBtn = document.getElementById('fjson-nav-es');
   var themeBtn = document.getElementById('fjson-nav-theme');
@@ -205,14 +346,20 @@
     var isLight = body.classList.contains('fjson-light');
     applyNavTheme(isLight ? 'dark' : 'light');
   });
+  window.addEventListener('resize', syncNavHeight);
 
-  // ── If main page has existing control-bar, REMOVE it (we replaced it) ──
-  if(existingLangBar && isMainPage) {
-    existingLangBar.remove();
-  }
+  var tableTimer = null;
+  var tableObserver = new MutationObserver(function(mutations){
+    var added = mutations.some(function(m){ return m.addedNodes && m.addedNodes.length; });
+    if(!added) return;
+    clearTimeout(tableTimer);
+    tableTimer = setTimeout(function(){ decorateTables(currentLang); }, 80);
+  });
 
-  // ── Apply saved state on load ──
+  if(existingLangBar && isMainPage) existingLangBar.remove();
+
   applyNavLang(currentLang);
   applyNavTheme(currentTheme);
-
+  syncNavHeight();
+  tableObserver.observe(document.body, { childList: true, subtree: true });
 })();
