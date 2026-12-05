@@ -102,9 +102,14 @@
       <p class="section-index" id="recipe-dialog-eyebrow" data-en="RECIPE · LLAMA.CPP">RECETA · LLAMA.CPP</p>
       <h2 id="recipe-dialog-title">—</h2>
       <p id="recipe-dialog-source" class="recipe-source">—</p>
+      <a id="recipe-dialog-source-link" class="recipe-source" style="display:inline-flex;align-items:center;min-height:44px" target="_blank" rel="noopener noreferrer" hidden data-en="Model source">Fuente del modelo</a>
       <button type="submit" class="recipe-dialog-close" aria-label="Cerrar" data-en-aria-label="Close" value="cancel">×</button>
     </header>
     <div class="recipe-dialog-body">
+      <details id="recipe-assets-block" hidden>
+        <summary data-en="Files and SHA-256">Archivos y SHA-256</summary>
+        <pre id="recipe-dialog-assets"></pre>
+      </details>
       <section id="recipe-role-block" class="recipe-notes-block" hidden>
         <h3 data-en="Full model role">Rol completo del modelo</h3>
         <p id="recipe-dialog-role"></p>
@@ -114,12 +119,13 @@
         <div id="recipe-dialog-mmproj-cell" hidden><dt>mmproj</dt><dd id="recipe-dialog-mmproj">—</dd></div>
         <div id="recipe-dialog-draft-cell" hidden><dt>Draft</dt><dd id="recipe-dialog-draft">—</dd></div>
       </section>
+      <p id="recipe-dialog-requirements" class="recipe-source" hidden></p>
       <section class="recipe-command-block">
-        <header><h3 data-en="Executed command (TurboQuant fork)">Comando ejecutado (TurboQuant fork)</h3><button type="button" class="recipe-copy" data-target="recipe-dialog-command" data-en="Copy">Copiar</button></header>
+        <header><h3 data-en="Launch command">Comando de lanzamiento</h3><button type="button" class="recipe-copy" data-target="recipe-dialog-command" data-en="Copy">Copiar</button></header>
         <pre><code id="recipe-dialog-command">—</code></pre>
       </section>
       <section id="recipe-upstream-block" class="recipe-command-block" hidden>
-        <header><h3 data-en="Upstream llama.cpp equivalent">Equivalente upstream llama.cpp</h3><button type="button" class="recipe-copy" data-target="recipe-dialog-upstream" data-en="Copy">Copiar</button></header>
+        <header><h3 data-en="Upstream reference (performance not equivalent)">Referencia upstream (rendimiento no equivalente)</h3><button type="button" class="recipe-copy" data-target="recipe-dialog-upstream" data-en="Copy">Copiar</button></header>
         <pre><code id="recipe-dialog-upstream">—</code></pre>
       </section>
       <section id="recipe-fork-note-block" class="recipe-note" hidden>

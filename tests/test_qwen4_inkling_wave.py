@@ -176,13 +176,15 @@ def test_gallery_index_readme_nav_and_latest_link_the_new_wave():
 
 
 def test_wave_is_not_a_ranked_model_or_a_recipe_entry():
-    """The wave publishes campaign evidence; it must not fabricate comparable
-    model scores or a llama.cpp command that was never measured."""
+    """A campaign is not a model or recipe; sourced lane recipes stay distinct."""
     g = _gallery()
     assert WAVE_ID not in {m["id"] for m in g["models"]}
     recipes = json.loads(RECIPES.read_text(encoding="utf-8"))
-    assert not any("qwen4" in rid for rid in recipes["recipes"]), "no measured launch command was published"
-    assert not any("inkling" in rid for rid in recipes["recipes"])
+    assert WAVE_ID not in recipes["recipes"]
+    for rid in ("qwen4-35b-a3b-ud-q4-k-xl", "inkling-2-mini-ud-q4-k-xl-dspark", "qwen4-35b-a3b-fast"):
+        recipe = recipes["recipes"].get(rid)
+        assert recipe and recipe["source_url"] and recipe["runtime"], rid
+    assert recipes["recipes"]["qwen4-35b-a3b-fast"]["status"] == "STAGED_NOT_CERTIFIED"
 
 
 def test_public_hygiene_on_the_new_surfaces():

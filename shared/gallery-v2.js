@@ -16,8 +16,9 @@
       recipe: 'Receta',
       openRecipe: 'Ver receta llama.cpp',
       openModel: 'Ver detalle y receta del modelo',
-      recipeMissing: 'Receta no publicada todavía — sólo modelos con evidencia comparable tienen receta.',
-      upstreamLabel: 'Equivalente upstream llama.cpp',
+      recipeMissing: 'Receta no publicada todavía.',
+      recipeRequirements: 'Antes de copiar: usa el runtime indicado en la fuente, coloca los archivos GGUF y auxiliares indicados en el directorio de trabajo y añade llama-server al PATH. Adapta la memoria y los threads a tu equipo; las cifras publicadas pertenecen a la receta y al hardware medidos.',
+      upstreamLabel: 'Referencia upstream (no equivalente)',
       source: 'Fuente',
       empty: 'No hay modelos para estos filtros.',
       openEvidence: 'Abrir evidencia ↗',
@@ -40,8 +41,9 @@
       recipe: 'Recipe',
       openRecipe: 'View llama.cpp recipe',
       openModel: 'View model details and recipe',
-      recipeMissing: 'Recipe not published yet — only models with comparable evidence have one.',
-      upstreamLabel: 'Upstream llama.cpp equivalent',
+      recipeMissing: 'Recipe not published yet.',
+      recipeRequirements: 'Before copying: use the runtime named in the source, place the listed GGUF and auxiliary files in the working directory, and add llama-server to PATH. Adapt memory and threads to your hardware; published figures belong to the measured recipe and hardware.',
+      upstreamLabel: 'Upstream reference (not equivalent)',
       source: 'Source',
       empty: 'No models match these filters.',
       openEvidence: 'Open evidence ↗',
@@ -273,7 +275,24 @@
     const detailModel = modelMap().get(id) || modelMap().get(resolvedId);
     $('#recipe-role-block').hidden = !detailModel;
     $('#recipe-dialog-role').textContent = detailModel ? `${detailModel.family} · ${detailModel.quant} · ${detailModel.role}` : '';
-    const recipe = state.recipes && state.recipes.recipes ? state.recipes.recipes[resolvedId] : null;
+    const rawRecipe = state.recipes && state.recipes.recipes ? state.recipes.recipes[resolvedId] : null;
+    const recipe = rawRecipe ? { ...rawRecipe } : null;
+    const localized = rawRecipe && (rawRecipe.i18n || {})[state.lang];
+    if (localized) {
+      ['title', 'source', 'notes', 'requirements', 'fork_note', 'runtime'].forEach(key => {
+        if (typeof localized[key] === 'string') recipe[key] = localized[key];
+      });
+    }
+    const sourceLink = $('#recipe-dialog-source-link');
+    sourceLink.hidden = !(recipe && /^https:\/\//.test(recipe.source_url || ''));
+    if (!sourceLink.hidden) sourceLink.href = recipe.source_url;
+    else sourceLink.removeAttribute('href');
+    const assets = recipe && Array.isArray(recipe.assets) ? recipe.assets : [];
+    $('#recipe-assets-block').hidden = assets.length === 0;
+    $('#recipe-assets-block').open = false;
+    $('#recipe-dialog-assets').textContent = assets.map(asset => `${asset.basename}\nSHA-256: ${asset.sha256}\n${asset.source_url || ''}`).join('\n\n');
+    $('#recipe-dialog-requirements').hidden = !recipe;
+    $('#recipe-dialog-requirements').textContent = recipe ? (recipe.requirements || copy[state.lang].recipeRequirements) : '';
     if (!recipe) {
       const map = modelMap();
       const model = map.get(id);
@@ -289,7 +308,7 @@
       $('#recipe-fork-note-block').hidden = true;
     } else {
       $('#recipe-dialog-title').textContent = recipe.title || id;
-      $('#recipe-dialog-source').textContent = `${copy[state.lang].source}: ${recipe.source || '—'} — ${copy[state.lang].openRecipe}`;
+      $('#recipe-dialog-source').textContent = `${copy[state.lang].source}: ${recipe.source || '—'}${recipe.runtime ? ' · Runtime: ' + recipe.runtime : ''}`;
       $('#recipe-dialog-file').textContent = recipe.model_file || '—';
       $('#recipe-dialog-command').textContent = recipe.command || '—';
       $('#recipe-dialog-notes').textContent = recipe.notes || '—';
