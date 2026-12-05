@@ -90,7 +90,7 @@ def test_code_task_results_and_the_contaminated_grader_stay_explicit():
     assert "grader contaminado" in rows[("fast", "t2")]["cause"]
     assert "grader upstream byte-exacto" in rows[("fast", "t2")]["recheck"]
     assert c["controls"] == [8, 4, 4]
-    assert "not autonomous pass@1" in c["note"]
+    assert "no pass@1 autónomo" in c["note"]
 
 
 def test_star_forge_artifact_keeps_its_qa_and_caveat():
