@@ -3,6 +3,7 @@
   const LANG_KEYS = ['fjson-gallery-v2-lang', 'fjson-gallery-lang'];
   const storedLang = LANG_KEYS.map(key => localStorage.getItem(key)).find(value => value === 'es' || value === 'en');
   const state = { data: null, recipes: null, view: 'overview', rank: 'quality', query: '', family: 'all', status: 'all', lang: storedLang || 'es' };
+  let recipeReturnFocus = null;
   const metricKeyByRank = { quality: 'quality', decode: 'decode_tps', prefill: 'prefill_tps', context: 'context_tokens' };
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -14,6 +15,7 @@
       pending: 'Pendiente',
       recipe: 'Receta',
       openRecipe: 'Ver receta llama.cpp',
+      openModel: 'Ver detalle y receta del modelo',
       recipeMissing: 'Receta no publicada todavía — sólo modelos con evidencia comparable tienen receta.',
       upstreamLabel: 'Equivalente upstream llama.cpp',
       source: 'Fuente',
@@ -37,6 +39,7 @@
       pending: 'Pending',
       recipe: 'Recipe',
       openRecipe: 'View llama.cpp recipe',
+      openModel: 'View model details and recipe',
       recipeMissing: 'Recipe not published yet — only models with comparable evidence have one.',
       upstreamLabel: 'Upstream llama.cpp equivalent',
       source: 'Source',
@@ -137,10 +140,10 @@
     $('#metric-runs').textContent = s.bench_runs;
     $('#metric-artifacts').textContent = s.visual_artifacts;
     const intents = state.lang === 'es' ? intentsEs : intentsEn;
-    $('#intent-grid').innerHTML = intents.map(([n,title,model,body]) => `<article class="intent-card"><span class="number">${n}</span><h3>${title}</h3><p>${body}</p><code class="model-name" data-recipe-id="${model}" tabindex="0" role="button" aria-haspopup="dialog">${model}</code></article>`).join('');
+    $('#intent-grid').innerHTML = intents.map(([n,title,model,body]) => `<article class="intent-card"><span class="number">${n}</span><h3>${title}</h3><p>${body}</p><code class="model-name" data-recipe-id="${model}" tabindex="0" role="button" aria-haspopup="dialog" aria-label="${c.openModel}: ${model}">${model}</code></article>`).join('');
     const map = modelMap();
     $('#overview-ranking').innerHTML = state.data.rankings.quality.slice(0, 5).map((id, index) => {
-      const m = map.get(id); return `<tr><td data-label="${c.cols.rank}">${index + 1}</td><td data-label="${c.cols.model}"><span class="model-name" data-recipe-id="${m.id}" tabindex="0" role="button" aria-haspopup="dialog">${m.id}</span><span class="model-role">${m.role}</span></td><td data-label="${c.cols.quality}">${metric(m,'quality')}</td><td data-label="${c.cols.decode}">${metric(m,'decode_tps','')}</td><td data-label="${c.cols.status}">${statusLabel(m.status)}</td></tr>`;
+      const m = map.get(id); return `<tr><td data-label="${c.cols.rank}">${index + 1}</td><td data-label="${c.cols.model}"><span class="model-name" data-recipe-id="${m.id}" tabindex="0" role="button" aria-haspopup="dialog" aria-label="${c.openModel}: ${m.id}">${m.id}</span><span class="model-role">${m.role}</span></td><td data-label="${c.cols.quality}">${metric(m,'quality')}</td><td data-label="${c.cols.decode}">${metric(m,'decode_tps','')}</td><td data-label="${c.cols.status}">${statusLabel(m.status)}</td></tr>`;
     }).join('');
     $('#hardware-line').textContent = `${state.data.hardware.memory} · ${state.data.hardware.gpu} · ${state.data.hardware.backend}`;
   }
@@ -170,7 +173,7 @@
     const c = copy[state.lang];
     $('#result-count').textContent = c.result(models.length);
     $('#rank-explainer').textContent = c.explainers[state.rank];
-    $('#ranking-table-body').innerHTML = models.map((m,index) => `<tr><td data-label="${c.cols.rank}">${index + 1}</td><td data-label="${c.cols.modelRole}"><span class="model-name" data-recipe-id="${m.id}" tabindex="0" role="button" aria-haspopup="dialog">${m.id}</span><span class="model-role">${m.family} · ${m.quant} · ${m.role}</span></td><td data-label="${c.cols.quality}">${formatQuality(m)}</td><td data-label="${c.cols.decode}">${formatRate(m.metrics.decode_tps)}</td><td data-label="${c.cols.prefill}">${formatRate(m.metrics.prefill_tps)}</td><td data-label="${c.cols.context}">${formatContext(m.metrics.context_tokens)}</td><td data-label="${c.cols.status}">${statusLabel(m.status)}</td></tr>`).join('') || `<tr><td colspan="7">${c.empty}</td></tr>`;
+    $('#ranking-table-body').innerHTML = models.map((m,index) => `<tr><td data-label="${c.cols.rank}">${index + 1}</td><td data-label="${c.cols.modelRole}"><span class="model-name" data-recipe-id="${m.id}" tabindex="0" role="button" aria-haspopup="dialog" aria-label="${c.openModel}: ${m.id}">${m.id}</span><span class="model-role">${m.family} · ${m.quant} · ${m.role}</span></td><td data-label="${c.cols.quality}">${formatQuality(m)}</td><td data-label="${c.cols.decode}">${formatRate(m.metrics.decode_tps)}</td><td data-label="${c.cols.prefill}">${formatRate(m.metrics.prefill_tps)}</td><td data-label="${c.cols.context}">${formatContext(m.metrics.context_tokens)}</td><td data-label="${c.cols.status}">${statusLabel(m.status)}</td></tr>`).join('') || `<tr><td colspan="7">${c.empty}</td></tr>`;
   }
 
   function renderEvidence() {
@@ -250,11 +253,26 @@
   window.setLanguage = setLanguage;
   document.addEventListener('fjson:langchange', event => setLanguage(event.detail && event.detail.lang));
 
-  function openRecipeDialog(id) {
+  const compactHeroQuery = window.matchMedia('(max-width:768px)');
+  let compactHero = null;
+  function syncHeroDisclosure() {
+    const next = compactHeroQuery.matches;
+    if (next === compactHero) return;
+    compactHero = next;
+    $$('.hero-more, .verdict-more').forEach(node => { node.open = !next; });
+  }
+  syncHeroDisclosure();
+  if (compactHeroQuery.addEventListener) compactHeroQuery.addEventListener('change', syncHeroDisclosure);
+
+  function openRecipeDialog(id, trigger) {
     const dialog = $('#recipe-dialog');
     if (!dialog) return;
+    recipeReturnFocus = trigger || (document.activeElement && document.activeElement.closest('[data-recipe-id]')) || document.activeElement;
     const aliases = state.recipes && state.recipes.aliases ? state.recipes.aliases : {};
     const resolvedId = aliases[id] || id;
+    const detailModel = modelMap().get(id) || modelMap().get(resolvedId);
+    $('#recipe-role-block').hidden = !detailModel;
+    $('#recipe-dialog-role').textContent = detailModel ? `${detailModel.family} · ${detailModel.quant} · ${detailModel.role}` : '';
     const recipe = state.recipes && state.recipes.recipes ? state.recipes.recipes[resolvedId] : null;
     if (!recipe) {
       const map = modelMap();
@@ -303,36 +321,55 @@
       const target = event.target.closest('[data-recipe-id]');
       if (!target) return;
       event.preventDefault();
-      openRecipeDialog(target.dataset.recipeId);
+      openRecipeDialog(target.dataset.recipeId, target);
     });
     document.addEventListener('keydown', event => {
       if (event.key !== 'Enter' && event.key !== ' ') return;
       const target = event.target.closest('[data-recipe-id]');
       if (!target) return;
       event.preventDefault();
-      openRecipeDialog(target.dataset.recipeId);
+      openRecipeDialog(target.dataset.recipeId, target);
     });
+    const dialog = $('#recipe-dialog');
+    if (dialog) {
+      dialog.addEventListener('close', () => {
+        if (recipeReturnFocus && recipeReturnFocus.isConnected) recipeReturnFocus.focus({ preventScroll: true });
+        recipeReturnFocus = null;
+      });
+    }
     $$('.recipe-copy').forEach(button => {
       button.addEventListener('click', async () => {
         const codeEl = document.getElementById(button.dataset.target);
         if (!codeEl) return;
         const text = codeEl.textContent || '';
-        try {
-          await navigator.clipboard.writeText(text);
-        } catch (err) {
+        let copied = false;
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch (err) {}
+        }
+        if (!copied) {
           const ta = document.createElement('textarea');
           ta.value = text;
           ta.setAttribute('readonly', '');
-          ta.style.position = 'absolute';
-          ta.style.left = '-9999px';
-          document.body.appendChild(ta);
+          ta.style.position = 'fixed';
+          ta.style.top = '0';
+          ta.style.left = '0';
+          ta.style.opacity = '0';
+          // A modal makes the rest of the document inert. Keep the selection
+          // inside its top layer so copy cannot report success with stale bytes.
+          (button.closest('dialog') || document.body).appendChild(ta);
+          ta.focus();
           ta.select();
-          document.execCommand('copy');
+          try { copied = document.execCommand('copy'); } catch (err) {}
           ta.remove();
+          button.focus({ preventScroll: true });
         }
-        const original = button.textContent;
-        button.textContent = '✓';
-        button.classList.add('copied');
+        const original = button.dataset.originalLabel || button.textContent;
+        button.dataset.originalLabel = original;
+        button.textContent = copied ? '✓' : '×';
+        button.classList.toggle('copied', copied);
         setTimeout(() => { button.textContent = original; button.classList.remove('copied'); }, 1400);
       });
     });
