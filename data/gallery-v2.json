@@ -8,7 +8,7 @@
     "backend": "Vulkan · TurboQuant"
   },
   "summary": {
-    "models": 26,
+    "models": 29,
     "verified_models": 25,
     "bench_runs": 96,
     "visual_artifacts": 64
@@ -19,7 +19,7 @@
       "family": "Qwen3.6",
       "quant": "Q6",
       "status": "certified",
-      "role": "local champion",
+      "role": "protected default · router-resident · TurboQuant · Mesa 26.2.1 isolated",
       "metrics": {
         "quality": 1.0,
         "passes": "4/4",
@@ -417,8 +417,8 @@
       "id": "qwen38-flash-next-ud-iq3-xxs",
       "family": "Qwen3.8 Flash-Next",
       "quant": "UD-IQ3_XXS + MTP Q8_0",
-      "status": "candidate",
-      "role": "MoE expert-cache lane · 64K on-demand (sustained residency 2026-11-24) · 128K deep benchmark · 48-slot profile · non-default",
+      "status": "certified",
+      "role": "certified on-demand Flash-Next · 64K custody · reasoning budget 4096 · 128K benchmark-only · non-default",
       "metrics": {
         "quality": 1.0,
         "passes": "3/3",
@@ -510,6 +510,63 @@
         "miniv-consolidation-20260820",
         "miniv-historical-closure-20260821"
       ]
+    },
+    {
+      "id": "qwen4-35b-a3b-ud-q4-k-xl",
+      "family": "Qwen4",
+      "quant": "UD-Q4_K_XL + MTP",
+      "status": "certified",
+      "role": "on-demand standalone agent · 131K · reasoning 4096 + MTP2 · non-default",
+      "metrics": {
+        "quality": null,
+        "passes": "13/13",
+        "decode_tps": 63.48,
+        "prefill_tps": 390.55,
+        "mtp_pct": null,
+        "runtime_s": null,
+        "context_tokens": 131072
+      },
+      "evidence": [
+        "qwen4-inkling-wave-20261205"
+      ]
+    },
+    {
+      "id": "inkling-2-mini-ud-q4-k-xl-dspark",
+      "family": "Inkling 2",
+      "quant": "UD-Q4_K_XL + DSpark Q8_0",
+      "status": "certified",
+      "role": "on-demand standalone chat · DSpark n-max 2 · 131K configured (64K admission) · non-default",
+      "metrics": {
+        "quality": null,
+        "passes": "13/13",
+        "decode_tps": 37.3,
+        "prefill_tps": 73.0,
+        "mtp_pct": 73,
+        "runtime_s": null,
+        "context_tokens": 131072
+      },
+      "evidence": [
+        "qwen4-inkling-wave-20261205"
+      ]
+    },
+    {
+      "id": "qwen4-35b-a3b-fast",
+      "family": "Qwen4",
+      "quant": "UD-Q4_K_XL + MTP",
+      "status": "candidate",
+      "role": "staged candidate · batch 4096/1024 · 13/13 · human QA pending · non-default",
+      "metrics": {
+        "quality": null,
+        "passes": "13/13",
+        "decode_tps": null,
+        "prefill_tps": 422.63,
+        "mtp_pct": null,
+        "runtime_s": null,
+        "context_tokens": null
+      },
+      "evidence": [
+        "qwen4-inkling-wave-20261205"
+      ]
     }
   ],
   "rankings": {
@@ -539,7 +596,10 @@
       "gemma4-e4b-q4-mtp",
       "qwen38-27b-q4-fast",
       "qwen38-27b-q4",
-      "qwen38-27b-q6"
+      "qwen38-27b-q6",
+      "qwen4-35b-a3b-ud-q4-k-xl",
+      "inkling-2-mini-ud-q4-k-xl-dspark",
+      "qwen4-35b-a3b-fast"
     ],
     "decode": [
       "qwopus36-35b-a3b-q6-mtp",
@@ -567,7 +627,10 @@
       "gemma4-e4b-q4-mtp",
       "qwen38-27b-q4-fast",
       "qwen38-27b-q4",
-      "qwen38-27b-q6"
+      "qwen38-27b-q6",
+      "qwen4-35b-a3b-ud-q4-k-xl",
+      "inkling-2-mini-ud-q4-k-xl-dspark",
+      "qwen4-35b-a3b-fast"
     ],
     "prefill": [
       "ornith1-9b-q8",
@@ -595,7 +658,10 @@
       "gemma4-e4b-q4-mtp",
       "qwen38-27b-q4-fast",
       "qwen38-27b-q4",
-      "qwen38-27b-q6"
+      "qwen38-27b-q6",
+      "qwen4-35b-a3b-ud-q4-k-xl",
+      "inkling-2-mini-ud-q4-k-xl-dspark",
+      "qwen4-35b-a3b-fast"
     ],
     "context": [
       "qwopus36-35b-a3b-q6-mtp",
@@ -623,7 +689,10 @@
       "qwopus36-27b-v2-q8",
       "qwen3-coder-next-q4",
       "qwen38-27b-q6",
-      "gemma4-e4b-q4-mtp"
+      "gemma4-e4b-q4-mtp",
+      "qwen4-35b-a3b-ud-q4-k-xl",
+      "inkling-2-mini-ud-q4-k-xl-dspark",
+      "qwen4-35b-a3b-fast"
     ]
   },
   "evidence": [
@@ -769,10 +838,13 @@
   "methodology": {
     "quality": "Deterministic task gates; no LLM-as-judge.",
     "speed": "Prefill and decode reported separately from native timings.",
-    "status": "Candidate is never presented as production before complete gates."
+    "status": "Candidate is never presented as production before complete gates.",
+    "quality_battery_note": "quality stays null for lanes measured with the 13-case case-v1 battery instead of Bench v2.2; passes records the battery actually run.",
+    "speed_note": "Qwen4 and Inkling speed figures come from the 13-case battery and a 121k-122k-token needle; they are indicative and not directly comparable with Bench v2.2 short-prompt timings.",
+    "default_note": "Architect metrics remain the historical Bench v2.2 row; the Mesa 26.2.1 canary (2026-09-01) measured a different runtime revision and is published in latest.architect, not merged into the ranked row."
   },
   "latest": {
-    "status": "CURRENT_FLASH_NEXT_OBSERVED",
+    "status": "CURRENT_ARCHITECT_DEFAULT_QWEN4_INKLING_ON_DEMAND",
     "default": "architect-35b-q6",
     "flash_next": {
       "model": "qwen38-flash-next-ud-iq3-xxs",
@@ -816,6 +888,70 @@
       "companion": "Inkling-2-Mini Q4_K_XL with DSpark: 13/13, decode 29.5 to 37.3 tok/s (+26.5%)",
       "artifact": "STAR FORGE 32,433 B, authoritative QA PASS, human QA pending",
       "page": "qwen4-inkling-wave-20261205/index.html",
+      "measured": "2026-12-05",
+      "status": "CERTIFIED_ON_DEMAND_STANDALONE_AGENT_QWEN4",
+      "activation": "ENABLED_ON_DEMAND",
+      "prefill_tps": 390.55,
+      "prefill_tokens": 121249,
+      "acceptance_range": "0.58-0.82",
+      "production_battery": "18/18 on 2026-12-05",
+      "spec_wins": "t1 7/7 hidden + 10/10 public; t2 4/8 to 8/8 in 2 rounds"
+    },
+    "architect": {
+      "model": "qwopus36-35b-a3b-q6-mtp",
+      "role": "protected default · router-resident · TurboQuant",
+      "runtime": "Mesa 26.2.1 isolated, promoted 2026-09-01",
+      "mesa_uplift": {
+        "prefill_pct": 7.68,
+        "decode_pct": 4.09,
+        "prefill_before_tps": 384.6,
+        "prefill_after_tps": 414.13,
+        "decode_before_tps": 51.66,
+        "decode_after_tps": 53.78,
+        "exact_outputs": "3/3",
+        "measured": "2026-09-01",
+        "note": "Different runtime revision from the ranked Bench v2.2 row; not merged into its metrics."
+      },
+      "router_battery": {
+        "passed": 12,
+        "total": 13,
+        "failed_case": "doc_qa_report",
+        "seconds": 159,
+        "generated_tokens": 8748,
+        "weighted_decode_tps": 76.51,
+        "measured": "2026-12-04",
+        "note": "Different runtime from Qwen4; speed is indicative only."
+      }
+    },
+    "inkling": {
+      "model": "inkling-2-mini-ud-q4-k-xl-dspark",
+      "status": "CERTIFIED_ON_DEMAND_STANDALONE_CHAT_DSPARK",
+      "activation": "ENABLED_ON_DEMAND",
+      "battery": "13/13 in both arms",
+      "decode": "29.5 to 37.3 tok/s (+26.5%)",
+      "acceptance": 0.73,
+      "needle": "5/5 at 122,427 tokens",
+      "depth_sweep_tps": [
+        44.5,
+        45.9,
+        46.3,
+        43.3,
+        45.2
+      ],
+      "depth_sweep_note": "One sample per point.",
+      "lifecycle": "16/16; alias ready in 77 s",
+      "smoke": "2/2; cold start about 70 s",
+      "consumers": "available in production harnesses since 2026-12-05",
+      "measured": "2026-12-05"
+    },
+    "qwen4_fast": {
+      "model": "qwen4-35b-a3b-fast",
+      "status": "STAGED_NOT_CERTIFIED",
+      "prefill": "390.55 to 422.63 tok/s (+8.21%) at 121,249 tokens",
+      "total_time": "315.27 to 291.47 s (-7.55%)",
+      "vram_gib": "29.79 to 30.71",
+      "battery": "13/13",
+      "qa": "technical and functional PASS; human QA pending",
       "measured": "2026-12-05"
     }
   }
