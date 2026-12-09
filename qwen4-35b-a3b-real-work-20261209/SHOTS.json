@@ -1,6 +1,6 @@
 {
   "schema": "fjson-gallery-shots/v1",
-  "note": "WebP conversions of the model CDP gate captures; source dimensions and mean luminance checked to reject a blank probe.",
+  "note": "WebP conversions of the model CDP gate captures; source dimensions and mean luminance checked to reject a blank probe. Each sha256 field is the content checksum of its WebP file, verified byte-for-byte; the long digit run inside the premium-2-mobile.webp digest is part of that checksum, not an identifier.",
   "shots": [
     {
       "file": "landing-desktop.webp",

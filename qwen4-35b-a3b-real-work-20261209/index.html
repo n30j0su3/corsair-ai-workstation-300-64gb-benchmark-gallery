@@ -157,7 +157,7 @@ pre{background:#0d1117;border:1px solid var(--line);padding:16px;overflow-x:auto
       '</aside>' +
     '</section>' +
     '<section class="snapshot" aria-label="' + (l === 'es' ? 'Resumen de la ola' : 'Wave summary') + '">' +
-      d.snapshot.map(function(x){ return '<div><b>' + esc(n(x.value)) + '</b><span>' + esc(n(x.value)) + ' ' + esc(x.unit) + ' · ' + esc(t(x.label)) + '</span></div>'; }).join('') +
+      d.snapshot.map(function(x){ return '<div><b>' + esc(n(x.value)) + '</b><span>' + esc(x.unit) + ' · ' + esc(t(x.label)) + '</span></div>'; }).join('') +
     '</section>' +
 
     '<section class="section" id="resumen">' +

@@ -1,6 +1,6 @@
 {
   "schema": "fjson-gallery/v2",
-  "updated": "2026-12-05",
+  "updated": "2026-12-09",
   "hardware": {
     "name": "Corsair AI Workstation 300",
     "memory": "64GB UMA",
@@ -696,6 +696,14 @@
     ]
   },
   "evidence": [
+    {
+      "id": "qwen4-35b-a3b-real-work-20261209",
+      "date": "2026-12-09",
+      "title": "Qwen4-35B-A3B: one real session, four model-authored artifacts",
+      "kind": "report",
+      "href": "qwen4-35b-a3b-real-work-20261209/index.html",
+      "summary": "One 205-minute real-work session with 150 assistant turns and 181 tool results; four preserved artifacts written by the model; the Fast runtime uplift stays staged pending human QA."
+    },
     {
       "id": "qwen4-inkling-wave-20261205",
       "date": "2026-12-05",

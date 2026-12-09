@@ -146,6 +146,17 @@ def test_page_data_and_nav_entry_exist_and_wave_is_distinct():
     assert inkling < new_wave < best_real, "the new wave goes right after 2026-12-05"
 
 
+def test_wave_is_registered_where_the_2026_12_05_wave_is_registered():
+    gallery = _gallery()
+    entry = next(e for e in gallery["evidence"] if e["id"] == WAVE_ID)
+    assert entry["href"] == WAVE_ID + "/index.html" and entry["date"] == "2026-12-09"
+    assert (ROOT / entry["href"]).is_file()
+    assert gallery["updated"] >= "2026-12-09"
+    assert WAVE_ID in (ROOT / "index.html").read_text(encoding="utf-8")
+    assert "(%s/index.html)" % WAVE_ID in (ROOT / "README.md").read_text(encoding="utf-8")
+    assert WAVE_ID in NAV.read_text(encoding="utf-8")
+
+
 def test_every_numeric_leaf_in_the_dataset_traces_to_a_source_row():
     known = _sheet_numbers()
     sheet_ids = {row["id"] for row in _sheet()["rows"]}
