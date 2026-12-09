@@ -952,7 +952,29 @@
       "vram_gib": "29.79 to 30.71",
       "battery": "13/13",
       "qa": "technical and functional PASS; human QA pending",
-      "measured": "2026-12-05"
+      "measured": "2026-12-05",
+      "uplift_2026_12_09": {
+        "recipe": "registered b12973 + shard 1 original → b13018 + MTP shard 2026-12-07",
+        "long_prefill": {
+          "tokens": 119951,
+          "before_s": 272.3,
+          "after_s": 263.91,
+          "delta_pct": -3.08
+        },
+        "decode_2048": {
+          "tokens": 2048,
+          "before_tps": 58.4,
+          "after_tps": 64.04,
+          "delta_pct": 9.66
+        },
+        "cold_start_decode_tps": [
+          61.31,
+          62.77
+        ],
+        "staged": true,
+        "human_qa": "pending",
+        "measured": "2026-12-09"
+      }
     }
   }
 }

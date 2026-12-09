@@ -1,0 +1,714 @@
+{
+  "schema": "fjson-gallery-campaign/v1",
+  "id": "qwen4-35b-a3b-real-work-20261209",
+  "published_at": "2026-12-09",
+  "title": {
+    "es": "Qwen4-35B-A3B: una sesión real y cuatro artefactos escritos por el modelo",
+    "en": "Qwen4-35B-A3B: one real session and four model-authored artifacts"
+  },
+  "description": {
+    "es": "Registro de una sesión real de 205 min con Qwen4-35B-A3B, cuatro páginas web de un solo archivo escritas por el modelo y la actualización de runtime y pesos de la lane Fast, todavía en staging.",
+    "en": "Record of one real 205 min session with Qwen4-35B-A3B, four single-file web pages written by the model and the Fast lane runtime and weights update, still staged."
+  },
+  "hardware": {
+    "name": "Corsair AI Workstation 300",
+    "memory": "64GB UMA",
+    "gpu": "Radeon 8050S",
+    "backend": "Vulkan · TurboQuant",
+    "memory_gb": 64
+  },
+  "status": {
+    "base_code": "CERTIFIED_ON_DEMAND_STANDALONE_AGENT_QWEN4",
+    "base": {
+      "es": "certificada en el registro del propietario",
+      "en": "certified in the owner's registry"
+    },
+    "fast_code": "STAGED_NOT_CERTIFIED",
+    "fast": {
+      "es": "en staging; QA humana pendiente",
+      "en": "staged; human QA pending"
+    },
+    "default_model": "architect-35b-q6",
+    "note": {
+      "es": "Publicar esta ola no certifica la lane Fast. El default protegido (architect-35b-q6) no cambia y ningún ranking se reordena.",
+      "en": "Publishing this wave does not certify the Fast lane. The protected default (architect-35b-q6) is unchanged and no ranking is reordered."
+    }
+  },
+  "snapshot": [
+    {
+      "value": 205,
+      "unit": "min",
+      "label": {
+        "es": "minutos de sesión",
+        "en": "minutes of session"
+      }
+    },
+    {
+      "value": 150,
+      "unit": "turns",
+      "label": {
+        "es": "turnos del asistente",
+        "en": "assistant turns"
+      }
+    },
+    {
+      "value": 181,
+      "unit": "results",
+      "label": {
+        "es": "resultados de herramienta",
+        "en": "tool results"
+      }
+    },
+    {
+      "value": 4,
+      "unit": "files",
+      "label": {
+        "es": "artefactos conservados",
+        "en": "preserved artifacts"
+      }
+    }
+  ],
+  "session": {
+    "intro": {
+      "es": "Una sesión, un día, un operador. No es un benchmark: es el registro de trabajo real que produjo los cuatro artefactos de esta página.",
+      "en": "One session, one day, one operator. This is not a benchmark: it is the record of the real work that produced the four artifacts on this page."
+    },
+    "facts": [
+      {
+        "label": {
+          "es": "Ventana",
+          "en": "Window"
+        },
+        "value": {
+          "es": "15:47:39Z → 19:12:43Z",
+          "en": "15:47:39Z → 19:12:43Z"
+        }
+      },
+      {
+        "label": {
+          "es": "Lanes",
+          "en": "Lanes"
+        },
+        "value": {
+          "es": "qwen4-35b-a3b-fast (63 turnos) → qwen4-35b-a3b (87 turnos)",
+          "en": "qwen4-35b-a3b-fast (63 turns) → qwen4-35b-a3b (87 turns)"
+        }
+      },
+      {
+        "label": {
+          "es": "Mensajes",
+          "en": "Messages"
+        },
+        "value": {
+          "es": "5 del usuario · 150 del asistente (145 toolUse · 5 stop)",
+          "en": "5 from the user · 150 from the assistant (145 toolUse · 5 stop)"
+        }
+      },
+      {
+        "label": {
+          "es": "Herramientas",
+          "en": "Tools"
+        },
+        "value": "181 · bash 67 · read 46 · edit 37 · write 25 · local_librarian_query 4 · codemode 2"
+      },
+      {
+        "label": {
+          "es": "Errores",
+          "en": "Errors"
+        },
+        "value": {
+          "es": "0 mensajes abort/error; 8 resultados isError (4.4 %) y ninguno de infraestructura según el journal",
+          "en": "0 abort/error messages; 8 isError tool results (4.4 %) and none of them infrastructure according to the journal"
+        }
+      },
+      {
+        "label": {
+          "es": "Compactaciones",
+          "en": "Compactions"
+        },
+        "value": {
+          "es": "2, a 115,919 y 114,895 tokens; resúmenes de 5,692 y 6,871 tokens",
+          "en": "2, at 115,919 and 114,895 tokens; summaries of 5,692 and 6,871 tokens"
+        }
+      },
+      {
+        "label": {
+          "es": "Tokens",
+          "en": "Tokens"
+        },
+        "value": {
+          "es": "143,853 generados en turnos + 12,563 en compactaciones; contexto máximo observado 115,841",
+          "en": "143,853 generated in turns + 12,563 in compactions; maximum observed context 115,841"
+        }
+      },
+      {
+        "label": {
+          "es": "Latencia por turno",
+          "en": "Turn latency"
+        },
+        "value": {
+          "es": "mediana 12.7 s en Fast (p90 43.2) · 10.4 s en base (p90 66.7)",
+          "en": "median 12.7 s on Fast (p90 43.2) · 10.4 s on base (p90 66.7)"
+        }
+      },
+      {
+        "label": {
+          "es": "Decode a contexto largo",
+          "en": "Long-context decode"
+        },
+        "value": {
+          "es": "43–59 tok/s entre 58,000 y 115,841 tokens",
+          "en": "43–59 tok/s between 58,000 and 115,841 tokens"
+        }
+      }
+    ]
+  },
+  "waiting": {
+    "title": {
+      "es": "Dónde se va el tiempo de espera",
+      "en": "Where the waiting time goes"
+    },
+    "intro": {
+      "es": "Medido en el journal de la sesión, no estimado. Las pausas largas son prefill real y cambios de lane, no bloqueos del host.",
+      "en": "Measured in the session journal, not estimated. The long pauses are real prefill and lane switches, not host stalls."
+    },
+    "items": [
+      {
+        "value": {
+          "es": "766 tok/s",
+          "en": "766 tok/s"
+        },
+        "label": {
+          "es": "prefill al inicio de un prompt",
+          "en": "prefill at the start of a prompt"
+        }
+      },
+      {
+        "value": {
+          "es": "~380 tok/s",
+          "en": "~380 tok/s"
+        },
+        "label": {
+          "es": "promedio en 57,792 tokens: 151.7 s",
+          "en": "average over 57,792 tokens: 151.7 s"
+        }
+      },
+      {
+        "value": {
+          "es": "160 s",
+          "en": "160 s"
+        },
+        "label": {
+          "es": "Architect → Fast: 92 s de preflight + 68 s de carga",
+          "en": "Architect → Fast: 92 s preflight + 68 s load"
+        }
+      },
+      {
+        "value": {
+          "es": "232 s",
+          "en": "232 s"
+        },
+        "label": {
+          "es": "Fast → base, con una carga intermedia de Architect de 68 s",
+          "en": "Fast → base, including an intermediate 68 s Architect load"
+        }
+      },
+      {
+        "value": {
+          "es": "152 s",
+          "en": "152 s"
+        },
+        "label": {
+          "es": "re-prefill completo de la conversación en el primer prompt tras el cambio, a ~58,000 tokens",
+          "en": "full conversation re-prefill on the first prompt after the switch, at ~58,000 tokens"
+        }
+      },
+      {
+        "value": {
+          "es": "~6 min",
+          "en": "~6 min"
+        },
+        "label": {
+          "es": "coste total de ese cambio de lane",
+          "en": "total cost of that lane switch"
+        }
+      },
+      {
+        "value": {
+          "es": "~2.3 min",
+          "en": "~2.3 min"
+        },
+        "label": {
+          "es": "generar el resumen de compactación (5,692–6,871 tokens)",
+          "en": "generate the compaction summary (5,692–6,871 tokens)"
+        }
+      },
+      {
+        "value": {
+          "es": "75–85 s",
+          "en": "75–85 s"
+        },
+        "label": {
+          "es": "re-prefill de 30,000–34,000 tokens tras cada compactación",
+          "en": "re-prefill of 30,000–34,000 tokens after each compaction"
+        }
+      },
+      {
+        "value": {
+          "es": "~4 min",
+          "en": "~4 min"
+        },
+        "label": {
+          "es": "ciclo completo de compactación",
+          "en": "full compaction cycle"
+        }
+      },
+      {
+        "value": {
+          "es": "12 de 12",
+          "en": "12 of 12"
+        },
+        "label": {
+          "es": "turnos con caché superviviente tras pausas de 63–142 s",
+          "en": "turns with surviving cache after 63–142 s gaps"
+        }
+      }
+    ],
+    "cache_note": {
+      "es": "La retención de caché entre pausas de inactividad se verificó en esta sesión: 12 de 12 turnos tras huecos de 63–142 s. Es una observación de una sesión, no una garantía de soak largo.",
+      "en": "Cache retention across idle gaps was verified in this session: 12 of 12 turns after gaps of 63–142 s. It is one session's observation, not a long-soak guarantee."
+    }
+  },
+  "throughput": {
+    "base": {
+      "lane": "qwen4-35b-a3b",
+      "runtime": "llama.cpp b12973 · Vulkan",
+      "battery": "13/13",
+      "prefill_tps": 390.55,
+      "prefill_tokens": 121249,
+      "decode_tps": 63.48,
+      "load_ready_s": 104,
+      "vram_gib": 26.31,
+      "status": "certified"
+    },
+    "fast": {
+      "lane": "qwen4-35b-a3b-fast",
+      "runtime_before": "b12973 + shard 1 original",
+      "runtime_after": "b13018 + shard 1 MTP 2026-12-07",
+      "status": "STAGED_NOT_CERTIFIED",
+      "long_a": {
+        "tokens": 119951,
+        "before_s": 272.3,
+        "after_s": 263.91,
+        "delta_pct": -3.08
+      },
+      "long_b": {
+        "tokens": 111951,
+        "before_s": 245.92,
+        "after_s": 238.3,
+        "delta_pct": -3.1
+      },
+      "revisit_a": {
+        "tokens": 119951,
+        "before_s": 270.56,
+        "after_s": 262.52,
+        "delta_pct": -2.97
+      },
+      "continuation": {
+        "steps": 8,
+        "tokens_min": 19,
+        "tokens_max": 46,
+        "delta_min_pct": -13.0,
+        "delta_max_pct": -8.9
+      },
+      "decode_2048": {
+        "tokens": 2048,
+        "before_tps": 58.4,
+        "after_tps": 64.04,
+        "delta_pct": 9.66,
+        "before_acceptance_pct": 58.3,
+        "after_acceptance_pct": 68.8
+      },
+      "decode_700": {
+        "tokens": 700,
+        "before_min_tps": 54.16,
+        "before_max_tps": 54.71,
+        "after_g1_tps": 56.02,
+        "after_g2_tps": 56.76,
+        "after_g3_tps": 53.82,
+        "before_acceptance_min_pct": 49.6,
+        "before_acceptance_max_pct": 49.8,
+        "after_acceptance_g1_pct": 52.3,
+        "after_acceptance_g2_pct": 54.0,
+        "after_acceptance_g3_pct": 48.5
+      },
+      "free_code": {
+        "tokens_700": 700,
+        "before_700_tps": 67.5,
+        "after_700_tps": 73.8,
+        "tokens_1024": 1024,
+        "before_1024_tps": 63.3,
+        "after_1024_tps": 67.5
+      },
+      "vram": {
+        "before_gib": 31.38,
+        "after_gib": 31.25
+      },
+      "swap": {
+        "before_mib": 583,
+        "after_mib": -103
+      },
+      "battery": {
+        "cases": 13,
+        "registered_run1": "13/13",
+        "candidate_run1": "13/13, 12/13",
+        "q2b_cases": 104,
+        "q2b_failures": 7,
+        "quality_before": "67/70",
+        "quality_after": "68/70",
+        "quality_total": 70,
+        "natural_lines": 60
+      },
+      "coldstart": {
+        "utc": "2026-12-09T13:20:34Z",
+        "ready_event_s": 172.66,
+        "ready_field_s": 241.3,
+        "decode_1_tps": 61.31,
+        "decode_2_tps": 62.77,
+        "acceptance_1_pct": 66.6,
+        "acceptance_2_pct": 66.7,
+        "violations": 0,
+        "gap_min_pct": 1.9,
+        "gap_max_pct": 4.3
+      }
+    },
+    "notes": [
+      {
+        "es": "El canario midió una variable: runtime + pesos. La receta de 47 flags, el contexto 131072, MTP2 y --cache-ram 0 no cambiaron.",
+        "en": "The canary changed one variable: runtime + weights. The 47-flag recipe, 131072 context, MTP2 and --cache-ram 0 did not change."
+      },
+      {
+        "es": "El decode del arranque en frío aplicado (61.31 y 62.77 tok/s) está 1.9–4.3 % por debajo de la muestra del brazo candidato del canario (63.5–64.1). Fueron las primeras corridas tras una carga en frío y un reset de GPU; no está atribuido.",
+        "en": "The applied cold-start decode (61.31 and 62.77 tok/s) is 1.9–4.3 % below the canary candidate arm sample (63.5–64.1). These were the first runs after a cold load and a GPU reset; the gap is unattributed."
+      }
+    ]
+  },
+  "artifacts": [
+    {
+      "id": "landing",
+      "step": "v1",
+      "label": {
+        "es": "v1 · landing 2D",
+        "en": "v1 · 2D landing"
+      },
+      "authored_title": "Qwen4-35B-A3B — IA local de clase frontier · MiniV",
+      "bytes": 37041,
+      "visible_chars": 5074,
+      "sha256_original": "03b1a2ab2a9a2a800096a7d73601e61fcfb7f60f8be42520da4bc31ac1fea359",
+      "sha16_original": "03b1a2ab2a9a2a80",
+      "sha256_published": "e84f69af98c464e736eafb7ff23506f6b5899b99afc0e6cff71f61de79eb1a1c",
+      "sha16_published": "e84f69af98c464e7",
+      "shot": "shots/landing-desktop.webp",
+      "shot_mobile": "shots/landing-mobile.webp",
+      "href": "artifacts/qwen4-35b-a3b-landing.html",
+      "note": {
+        "es": "Primera versión; el modelo la conservó al construir la v2.",
+        "en": "First version; the model preserved it when building v2."
+      }
+    },
+    {
+      "id": "premium-2",
+      "step": "v2",
+      "label": {
+        "es": "v2 · router MoE 3D",
+        "en": "v2 · 3D MoE router"
+      },
+      "authored_title": "Qwen4-35B-A3B · PREMIUM 2.0 — El router MoE, visualizado en local",
+      "bytes": 742993,
+      "visible_chars": 3914,
+      "sha256_original": "595de15ef009a1299f403fb86e1e54f631e155e674bf355fdcf2515c1fa1a99b",
+      "sha16_original": "595de15ef009a129",
+      "sha256_published": "ce597dd0345a82f949750b2e3aa95909235f95ecf0d8b3e0101d07115fe68ae4",
+      "sha16_published": "ce597dd0345a82f9",
+      "shot": "shots/premium-2-desktop.webp",
+      "shot_mobile": "shots/premium-2-mobile.webp",
+      "href": "artifacts/qwen4-35b-a3b-premium-2.html",
+      "note": {
+        "es": "Segunda versión: escena 3D del router y sandbox HUD etiquetado como simulación.",
+        "en": "Second version: 3D router scene and HUD sandbox labelled as a simulation."
+      }
+    },
+    {
+      "id": "premium-3",
+      "step": "v3",
+      "label": {
+        "es": "v3 · laboratorio comparativo",
+        "en": "v3 · comparison lab"
+      },
+      "authored_title": "Qwen4-35B-A3B · PREMIUM 3.0 — Router MoE en local · Lab vs Opus 4.6/4.8",
+      "bytes": 753532,
+      "visible_chars": 6352,
+      "sha256_original": "fabc4944c43aa658df2087c7ba3a17d6472e26f2eaf12321c400ad8828a03577",
+      "sha16_original": "fabc4944c43aa658",
+      "sha256_published": "aa91cb4008a91e99a45635cdb13f01930da55bccf2997a5c9620e05e5af429c5",
+      "sha16_published": "aa91cb4008a91e99",
+      "shot": "shots/premium-3-desktop.webp",
+      "shot_mobile": "shots/premium-3-mobile.webp",
+      "href": "artifacts/qwen4-35b-a3b-premium-3.html",
+      "note": {
+        "es": "Tercera versión: comparación con cifras públicas de Opus 4.6/4.8, citadas como de terceros.",
+        "en": "Third version: comparison with public Opus 4.6/4.8 figures, cited as third-party data."
+      }
+    },
+    {
+      "id": "final-2027",
+      "step": "final",
+      "label": {
+        "es": "final · consolidación 2027",
+        "en": "final · 2027 consolidation"
+      },
+      "authored_title": "Qwen4-35B-A3B · FINAL 2027 — el frontier local vs Opus 5",
+      "bytes": 756065,
+      "visible_chars": 7334,
+      "sha256_original": "9307bf231a00c799c26fca131c0ae216e5e396658af81d639c32a832ec424280",
+      "sha16_original": "9307bf231a00c799",
+      "sha256_published": "d5ee3e9f56c3320d45ab9842a35af37c7042091e3afc01760925323e07407fa3",
+      "sha16_published": "d5ee3e9f56c3320d",
+      "shot": "shots/final-2027-desktop.webp",
+      "shot_mobile": "shots/final-2027-mobile.webp",
+      "href": "artifacts/qwen4-35b-a3b-final-2027.html",
+      "note": {
+        "es": "Consolidación final. Sello QA del modelo miniv-artifact-qa/v3.2: PASS, 0 errores de consola, 0 excepciones, 7,693 caracteres visibles.",
+        "en": "Final consolidation. Model QA seal miniv-artifact-qa/v3.2: PASS, 0 console errors, 0 exceptions, 7,693 visible characters."
+      }
+    }
+  ],
+  "artifact_qa": {
+    "seal_schema": "miniv-artifact-qa/v3.2",
+    "visible_chars": 7693,
+    "console_errors": 0,
+    "exceptions": 0,
+    "nonblack_center_pct": 42.96,
+    "fps_swiftshader": [
+      48,
+      39,
+      27
+    ],
+    "note": {
+      "es": "El sello es del modelo sobre la versión final y se conserva como evidencia. El padre verificó los hashes de los cuatro archivos y su ejecución en navegador; no hizo revisión de código línea a línea.",
+      "en": "The seal is the model's own, on the final version, and is kept as evidence. The parent verified the hashes of all four files and their browser execution; it did not review the code line by line."
+    },
+    "caveat": {
+      "es": "Los FPS son de un rasterizador software (SwiftShader) y no miden la GPU. Los acentos violeta/rosa de los artefactos son del modelo y no se cambiaron.",
+      "en": "The FPS figures come from a software rasterizer (SwiftShader) and do not measure the GPU. The violet/pink accents in the artifacts are the model's and were not changed."
+    }
+  },
+  "simulation": {
+    "title": {
+      "es": "Qué es simulación y qué es medición",
+      "en": "What is simulated and what is measured"
+    },
+    "items": [
+      {
+        "title": {
+          "es": "Router 3D",
+          "en": "3D router"
+        },
+        "body": {
+          "es": "El router de 64 expertos es una simulación etiquetada: hash determinista por token (mulberry32), no logits del modelo. Ninguna cifra de esa escena mide inferencia.",
+          "en": "The 64-expert router is a labelled simulation: deterministic per-token hash (mulberry32), not model logits. No figure in that scene measures inference."
+        }
+      },
+      {
+        "title": {
+          "es": "Benchmarks de terceros",
+          "en": "Third-party benchmarks"
+        },
+        "body": {
+          "es": "Las cifras de BenchAlign, GPQA, SWE-bench, Terminal-Bench, Opus 4.6/4.8/5 y Qwen4 que aparecen dentro de los artefactos son citas públicas de sus fabricantes. No son mediciones locales y esta galería no las reproduce como propias.",
+          "en": "The BenchAlign, GPQA, SWE-bench, Terminal-Bench, Opus 4.6/4.8/5 and Qwen4 figures inside the artifacts are public quotations from their vendors. They are not local measurements and this gallery does not reproduce them as its own."
+        }
+      },
+      {
+        "title": {
+          "es": "Cifras locales",
+          "en": "Local figures"
+        },
+        "body": {
+          "es": "Las cifras locales de esta página vienen solo de los receipts de la galería, de la sesión revisada y del canario P1f. Cada una tiene archivo y línea en la hoja de fuentes.",
+          "en": "The local figures on this page come only from the gallery receipts, the reviewed session and the P1f canary. Each one has a file and line in the source sheet."
+        }
+      }
+    ]
+  },
+  "sanitization": {
+    "title": {
+      "es": "Qué se cambió para publicar",
+      "en": "What was changed for publication"
+    },
+    "summary": {
+      "es": "Los cuatro artefactos se publican saneados: idénticos byte a byte salvo un reemplazo declarado en v1 y tres en cada una de las otras tres versiones, 10 en total. Solo cambian la dirección de loopback y el puerto de la lane.",
+      "en": "The four artifacts are published sanitized: byte-identical except one declared replacement in v1 and three in each of the other three versions, 10 in total. Only the loopback address and the lane port change."
+    },
+    "files": [
+      {
+        "file": "qwen4-35b-a3b-landing.html",
+        "replacements": 1,
+        "rules": [
+          {
+            "from": "http://<loopback>:<lane-port>",
+            "to": "http://<lane-local>"
+          }
+        ]
+      },
+      {
+        "file": "qwen4-35b-a3b-premium-2.html",
+        "replacements": 3,
+        "rules": [
+          {
+            "from": "<loopback>:<lane-port>",
+            "to": "<lane-local>"
+          },
+          {
+            "from": "lane qwen4 · <lane-port>",
+            "to": "lane qwen4 · local"
+          },
+          {
+            "from": "miniv-qwen4 · <lane-port>.",
+            "to": "miniv-qwen4 · local."
+          }
+        ]
+      },
+      {
+        "file": "qwen4-35b-a3b-premium-3.html",
+        "replacements": 3,
+        "rules": [
+          {
+            "from": "<loopback>:<lane-port>",
+            "to": "<lane-local>"
+          },
+          {
+            "from": "lane qwen4 · <lane-port>",
+            "to": "lane qwen4 · local"
+          },
+          {
+            "from": "miniv-qwen4 · <lane-port>.",
+            "to": "miniv-qwen4 · local."
+          }
+        ]
+      },
+      {
+        "file": "qwen4-35b-a3b-final-2027.html",
+        "replacements": 3,
+        "rules": [
+          {
+            "from": "<loopback>:<lane-port>",
+            "to": "<lane-local>"
+          },
+          {
+            "from": "lane qwen4 · <lane-port>",
+            "to": "lane qwen4 · local"
+          },
+          {
+            "from": "miniv-qwen4 · <lane-port>.",
+            "to": "miniv-qwen4 · local."
+          }
+        ]
+      }
+    ],
+    "total": 10,
+    "external_refs": 0,
+    "library_runs": 17,
+    "note": {
+      "es": "Los cuatro archivos publicados conservan 0 referencias externas. Las 17 corridas largas de dígitos de cada archivo grande son constantes del bundle de three.js, byte-idénticas entre original y copia publicada; están listadas como falsos positivos revisados en SANITIZATION.json.",
+      "en": "The four published files keep 0 external references. The 17 long digit runs in each large file are constants of the bundled three.js library, byte-identical between original and published copy; they are listed as reviewed false positives in SANITIZATION.json."
+    },
+    "language_note": {
+      "es": "Los artefactos siguen en español porque son evidencia escrita por el modelo. Esta página que los presenta es bilingüe.",
+      "en": "The artifacts remain in Spanish because they are model-authored evidence. This page that presents them is bilingual."
+    }
+  },
+  "limits": {
+    "title": {
+      "es": "Lo que esta ola no afirma",
+      "en": "What this wave does not claim"
+    },
+    "scope": [
+      {
+        "es": "Una sesión, un día, un operador. Las cifras de sesión describen esa sesión, no una media ni un benchmark.",
+        "en": "One session, one day, one operator. The session figures describe that session, not an average or a benchmark."
+      },
+      {
+        "es": "La lane base qwen4-35b-a3b está certificada en el registro del propietario; la lane Fast sigue STAGED_NOT_CERTIFIED.",
+        "en": "The base lane qwen4-35b-a3b is certified in the owner's registry; the Fast lane remains STAGED_NOT_CERTIFIED."
+      },
+      {
+        "es": "La mejora de Fast se midió en un canario A/B serial con una corrida completa por brazo; la parte de velocidad no tiene réplicas y el decode de 2048 tokens es N=1 por brazo.",
+        "en": "The Fast improvement was measured in a serial A/B canary with one full run per arm; the speed part has no replicates and the 2048-token decode is N=1 per arm."
+      },
+      {
+        "es": "La retención de caché se verificó en esta sesión; no es una garantía de soak largo.",
+        "en": "Cache retention was verified in this session; it is not a long-soak guarantee."
+      },
+      {
+        "es": "La QA humana de Fast y de los artefactos sigue pendiente. La revisión del padre cubrió hashes, integridad y ejecución, no una auditoría línea a línea.",
+        "en": "Human QA of Fast and of the artifacts is still pending. The parent review covered hashes, integrity and execution, not a line-by-line audit."
+      }
+    ],
+    "not_claimed": [
+      {
+        "es": "No se certifica la lane Fast por publicar esta ola.",
+        "en": "This wave does not certify the Fast lane."
+      },
+      {
+        "es": "No se atribuyen benchmarks de terceros a MiniV.",
+        "en": "Third-party benchmarks are not attributed to MiniV."
+      },
+      {
+        "es": "No se afirma que la simulación 3D use logits del modelo.",
+        "en": "The page does not claim that the 3D simulation uses model logits."
+      },
+      {
+        "es": "No se reordenan rankings ni se cambia el default protegido architect-35b-q6.",
+        "en": "No ranking is reordered and the protected default architect-35b-q6 is unchanged."
+      },
+      {
+        "es": "No se edita el texto del modelo más allá del reemplazo declarado de dirección y puerto.",
+        "en": "The model's text is not edited beyond the declared address and port replacement."
+      }
+    ]
+  },
+  "reproducibility": {
+    "title": {
+      "es": "Receta aplicada",
+      "en": "Applied recipe"
+    },
+    "intro": {
+      "es": "La receta aplicada conserva el conjunto de flags de la receta Fast publicada. Cambian el runtime y el shard MTP. No se publican hosts ni puertos; la lane se arranca bajo el selector de custodia oficial.",
+      "en": "The applied recipe keeps the flag set of the published Fast recipe. The runtime and the MTP shard change. No hosts or ports are published; the lane starts under the official custody selector."
+    },
+    "runtime": "llama.cpp b13018 · Vulkan",
+    "runtime_commit": "c053e54d6",
+    "weights": "Qwen4-35B-A3B UD-Q4_K_XL + MTP shard 2026-12-07",
+    "context_tokens": 131072,
+    "batch": 4096,
+    "ubatch": 1024,
+    "spec_draft_n_max": 2,
+    "reasoning_budget": 4096,
+    "cache_ram": 0,
+    "memory_max_gib": 11,
+    "flags": 47,
+    "command": "llama-server -m Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf -ngl 999 --fit off -fa on --jinja --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU --spec-type draft-mtp --spec-draft-n-max 2 -t 7 -b 4096 -ub 1024 -c 131072 --alias qwen4-35b-a3b-fast --metrics --slots --mmproj mmproj-BF16.gguf --reasoning on --reasoning-budget 4096 --reasoning-budget-message 'Now stop thinking and produce the final deliverable. Be concrete and complete.' --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0",
+    "note": {
+      "es": "La receta de data/model-recipes-v1.json sigue documentando la revisión registrada b12973. Esta ola no la reescribe: publica el delta aplicado y la medición que lo acompaña. Los flags --host y --port se omiten de este bloque.",
+      "en": "The data/model-recipes-v1.json recipe still documents the registered b12973 revision. This wave does not rewrite it: it publishes the applied delta and the measurement behind it. The --host and --port flags are omitted from this block."
+    }
+  },
+  "links": {
+    "gallery": "../index.html",
+    "source_sheet": "SOURCE-SHEET.json",
+    "sanitization": "SANITIZATION.json",
+    "sums": "SHA256SUMS",
+    "shots_log": "SHOTS.json"
+  }
+}

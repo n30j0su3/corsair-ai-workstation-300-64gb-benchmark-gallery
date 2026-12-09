@@ -1,0 +1,78 @@
+{
+  "schema": "fjson-gallery-shots/v1",
+  "note": "WebP conversions of the model CDP gate captures; source dimensions and mean luminance checked to reject a blank probe.",
+  "shots": [
+    {
+      "file": "landing-desktop.webp",
+      "source": "shots-qwen4-landing/q4-desktop-hero.png",
+      "width": 1600,
+      "height": 900,
+      "mean_luminance": 29.1,
+      "bytes": 46236,
+      "sha256": "7e602aef77257cf800bdd1fd2e4f44d4830375cff1d363746995635740c4ff83"
+    },
+    {
+      "file": "landing-mobile.webp",
+      "source": "shots-qwen4-landing/q4-mobile-hero.png",
+      "width": 480,
+      "height": 800,
+      "mean_luminance": 22.6,
+      "bytes": 27532,
+      "sha256": "7478960a8695504b195e53d714a717bf407ddff1b87d2bf3d90b75a0d4fdca74"
+    },
+    {
+      "file": "premium-2-desktop.webp",
+      "source": "shots-premium2/p2-desk-hero2.png",
+      "width": 1600,
+      "height": 900,
+      "mean_luminance": 13.5,
+      "bytes": 51088,
+      "sha256": "34f120ebfec8bef55651869e94a7208766706f0d4d30847e2303eadca1accc86"
+    },
+    {
+      "file": "premium-2-mobile.webp",
+      "source": "shots-premium2/p2-mob-hero2.png",
+      "width": 480,
+      "height": 800,
+      "mean_luminance": 22.5,
+      "bytes": 31750,
+      "sha256": "6beeb7704e8def11246753367905663ae40b39bb8a43f0ad3ffe49767316c85d"
+    },
+    {
+      "file": "premium-3-desktop.webp",
+      "source": "shots-premium3/p3-lab-top.png",
+      "width": 1600,
+      "height": 900,
+      "mean_luminance": 16.2,
+      "bytes": 75826,
+      "sha256": "cc0a5969f447cee7f2b4cea3b6b59586da6739faff87dde1055fad662bb791a6"
+    },
+    {
+      "file": "premium-3-mobile.webp",
+      "source": "shots-premium3/p3-mob-hero.png",
+      "width": 480,
+      "height": 800,
+      "mean_luminance": 23.1,
+      "bytes": 31444,
+      "sha256": "64a498ccdc7c599a57492bc808dcc74dfd5d389e95f383accfa8a8ac7d4db550"
+    },
+    {
+      "file": "final-2027-desktop.webp",
+      "source": "shots-final-2027/hero.png",
+      "width": 1600,
+      "height": 900,
+      "mean_luminance": 13.7,
+      "bytes": 55684,
+      "sha256": "da853cd1959302fd2cb488444bfd1eb4bf6f5fd302f8ed24a3f05072f97ee683"
+    },
+    {
+      "file": "final-2027-mobile.webp",
+      "source": "shots-final-2027/mob-hero.png",
+      "width": 480,
+      "height": 800,
+      "mean_luminance": 25.2,
+      "bytes": 32330,
+      "sha256": "30bdf15efbb7e022e2f5a04bdc9eab27837cf1bc45f881bf41297ef27b081824"
+    }
+  ]
+}

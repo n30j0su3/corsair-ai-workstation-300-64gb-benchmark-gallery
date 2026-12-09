@@ -23,6 +23,7 @@
     { href: prefix + 'index.html',                                  icon: '🏠', labelEn: 'Gallery',       labelEs: 'Galería',      id: 'home' },
     { href: prefix + 'flash-next-expert-cache-20260912/index.html', icon: '◈', labelEn: 'Flash-Next',    labelEs: 'Flash-Next',   id: 'flash-next' },
     { href: prefix + 'qwen4-inkling-wave-20261205/index.html',      icon: '◐', labelEn: 'Qwen4+Inkling', labelEs: 'Qwen4+Inkling', id: 'qwen4-inkling' },
+    { href: prefix + 'qwen4-35b-a3b-real-work-20261209/index.html', icon: '◑', labelEn: 'Qwen4 Real Work', labelEs: 'Qwen4 Trabajo Real', id: 'qwen4-real-work' },
     { href: prefix + 'best-real-bench/index.html',                  icon: '🚀', labelEn: 'Best-Real',     labelEs: 'Best-Real',    id: 'best-real' },
     { href: prefix + 'context-ladder-20260710/index.html',          icon: '🧭', labelEn: '120K Ladder',   labelEs: 'Ladder 120K',  id: 'context-ladder' },
     { href: prefix + 'dflash-bench/index.html',                     icon: '⚡', labelEn: 'DFlash',        labelEs: 'DFlash',       id: 'dflash' },

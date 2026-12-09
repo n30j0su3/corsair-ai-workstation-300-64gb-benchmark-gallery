@@ -1,0 +1,439 @@
+{
+  "schema": "fjson-gallery-sanitization/v1",
+  "published_at": "2026-12-09",
+  "files": [
+    {
+      "file": "qwen4-35b-a3b-landing.html",
+      "bytes_original": 37041,
+      "bytes_published": 37039,
+      "sha256_original": "03b1a2ab2a9a2a800096a7d73601e61fcfb7f60f8be42520da4bc31ac1fea359",
+      "sha256_published": "e84f69af98c464e736eafb7ff23506f6b5899b99afc0e6cff71f61de79eb1a1c",
+      "sha256_16_original": "03b1a2ab2a9a2a80",
+      "sha256_16_published": "e84f69af98c464e7",
+      "replacements": [
+        {
+          "rule": "lane-local-url",
+          "original": "http://<loopback>:<lane-port>",
+          "published": "http://<lane-local>",
+          "count": 1,
+          "context": "lane live link"
+        }
+      ],
+      "declared_occurrences": [
+        {
+          "rule": "lane-local-url",
+          "line": 594,
+          "column": 43
+        }
+      ],
+      "forbidden_token_hits": 0,
+      "external_references": 0,
+      "long_digit_runs": [],
+      "long_digit_runs_identical": true
+    },
+    {
+      "file": "qwen4-35b-a3b-premium-2.html",
+      "bytes_original": 742993,
+      "bytes_published": 742993,
+      "sha256_original": "595de15ef009a1299f403fb86e1e54f631e155e674bf355fdcf2515c1fa1a99b",
+      "sha256_published": "ce597dd0345a82f949750b2e3aa95909235f95ecf0d8b3e0101d07115fe68ae4",
+      "sha256_16_original": "595de15ef009a129",
+      "sha256_16_published": "ce597dd0345a82f9",
+      "replacements": [
+        {
+          "rule": "lane-live-line",
+          "original": "<loopback>:<lane-port>",
+          "published": "<lane-local>",
+          "count": 1,
+          "context": "lane live line"
+        },
+        {
+          "rule": "lane-chip",
+          "original": "lane qwen4 · <lane-port>",
+          "published": "lane qwen4 · local",
+          "count": 1,
+          "context": "lane status chip"
+        },
+        {
+          "rule": "provider-footnote",
+          "original": "miniv-qwen4 · <lane-port>.",
+          "published": "miniv-qwen4 · local.",
+          "count": 1,
+          "context": "provider footnote"
+        }
+      ],
+      "declared_occurrences": [
+        {
+          "rule": "lane-live-line",
+          "line": 4569,
+          "column": 36
+        },
+        {
+          "rule": "lane-chip",
+          "line": 170,
+          "column": 32
+        },
+        {
+          "rule": "provider-footnote",
+          "line": 256,
+          "column": 187
+        }
+      ],
+      "forbidden_token_hits": 0,
+      "external_references": 0,
+      "long_digit_runs": [
+        {
+          "value": "10000000000000001",
+          "count": 2,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "016493938717834257",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "016493938717834573",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "0482516061458583",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "0767994186031903",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "0951212405381588",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "11060664309660294",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "11060664309660323",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "1271005818144368",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "14132976349843826",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "1413297634984383",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "15915494309189535",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "2519364065950405",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "3183098861837907",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "5707963267948966",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "7071067811865476",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        }
+      ],
+      "long_digit_runs_identical": true
+    },
+    {
+      "file": "qwen4-35b-a3b-premium-3.html",
+      "bytes_original": 753532,
+      "bytes_published": 753532,
+      "sha256_original": "fabc4944c43aa658df2087c7ba3a17d6472e26f2eaf12321c400ad8828a03577",
+      "sha256_published": "aa91cb4008a91e99a45635cdb13f01930da55bccf2997a5c9620e05e5af429c5",
+      "sha256_16_original": "fabc4944c43aa658",
+      "sha256_16_published": "aa91cb4008a91e99",
+      "replacements": [
+        {
+          "rule": "lane-live-line",
+          "original": "<loopback>:<lane-port>",
+          "published": "<lane-local>",
+          "count": 1,
+          "context": "lane live line"
+        },
+        {
+          "rule": "lane-chip",
+          "original": "lane qwen4 · <lane-port>",
+          "published": "lane qwen4 · local",
+          "count": 1,
+          "context": "lane status chip"
+        },
+        {
+          "rule": "provider-footnote",
+          "original": "miniv-qwen4 · <lane-port>.",
+          "published": "miniv-qwen4 · local.",
+          "count": 1,
+          "context": "provider footnote"
+        }
+      ],
+      "declared_occurrences": [
+        {
+          "rule": "lane-live-line",
+          "line": 4684,
+          "column": 36
+        },
+        {
+          "rule": "lane-chip",
+          "line": 214,
+          "column": 32
+        },
+        {
+          "rule": "provider-footnote",
+          "line": 301,
+          "column": 187
+        }
+      ],
+      "forbidden_token_hits": 0,
+      "external_references": 0,
+      "long_digit_runs": [
+        {
+          "value": "10000000000000001",
+          "count": 2,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "016493938717834257",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "016493938717834573",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "0482516061458583",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "0767994186031903",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "0951212405381588",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "11060664309660294",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "11060664309660323",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "1271005818144368",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "14132976349843826",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "1413297634984383",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "15915494309189535",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "2519364065950405",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "3183098861837907",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "5707963267948966",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "7071067811865476",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        }
+      ],
+      "long_digit_runs_identical": true
+    },
+    {
+      "file": "qwen4-35b-a3b-final-2027.html",
+      "bytes_original": 756065,
+      "bytes_published": 756065,
+      "sha256_original": "9307bf231a00c799c26fca131c0ae216e5e396658af81d639c32a832ec424280",
+      "sha256_published": "d5ee3e9f56c3320d45ab9842a35af37c7042091e3afc01760925323e07407fa3",
+      "sha256_16_original": "9307bf231a00c799",
+      "sha256_16_published": "d5ee3e9f56c3320d",
+      "replacements": [
+        {
+          "rule": "lane-live-line",
+          "original": "<loopback>:<lane-port>",
+          "published": "<lane-local>",
+          "count": 1,
+          "context": "lane live line"
+        },
+        {
+          "rule": "lane-chip",
+          "original": "lane qwen4 · <lane-port>",
+          "published": "lane qwen4 · local",
+          "count": 1,
+          "context": "lane status chip"
+        },
+        {
+          "rule": "provider-footnote",
+          "original": "miniv-qwen4 · <lane-port>.",
+          "published": "miniv-qwen4 · local.",
+          "count": 1,
+          "context": "provider footnote"
+        }
+      ],
+      "declared_occurrences": [
+        {
+          "rule": "lane-live-line",
+          "line": 4706,
+          "column": 36
+        },
+        {
+          "rule": "lane-chip",
+          "line": 214,
+          "column": 32
+        },
+        {
+          "rule": "provider-footnote",
+          "line": 303,
+          "column": 187
+        }
+      ],
+      "forbidden_token_hits": 0,
+      "external_references": 0,
+      "long_digit_runs": [
+        {
+          "value": "10000000000000001",
+          "count": 2,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "016493938717834257",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "016493938717834573",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "0482516061458583",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "0767994186031903",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "0951212405381588",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "11060664309660294",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "11060664309660323",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "1271005818144368",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "14132976349843826",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "1413297634984383",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "15915494309189535",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "2519364065950405",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "3183098861837907",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "5707963267948966",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        },
+        {
+          "value": "7071067811865476",
+          "count": 1,
+          "classification": "bundled three.js library numeric constant; byte-identical in original and published copy, reviewed false positive"
+        }
+      ],
+      "long_digit_runs_identical": true
+    }
+  ],
+  "rights": "Publisher-owned redaction of a loopback address and a local lane port. The model-authored text, layout and scripts are otherwise unchanged.",
+  "proof": "Each published file was rebuilt from its original with only the declared replacements and is byte-equal to that rebuild. Exact literals are held in the publisher's private evidence directory; this public declaration uses placeholders so the redaction record does not republish the address or port."
+}
