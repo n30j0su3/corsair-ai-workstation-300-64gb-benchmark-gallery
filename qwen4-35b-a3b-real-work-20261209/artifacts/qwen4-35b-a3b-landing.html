@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qwen4-35B-A3B — IA local de clase frontier · MiniV</title>
+<meta name="description" content="Qwen4-35B-A3B: 35B MoE con 3B activos, 128K de contexto, visión y MTP corriendo 100% en local sobre MiniV.">
+<style>
+:root{
+  --bg:#05060b; --bg2:#0a0c16; --panel:rgba(255,255,255,.04);
+  --line:rgba(255,255,255,.09); --txt:#eef0f8; --mut:#9aa1b8;
+  --v:#8b5cf6; --c:#22d3ee; --m:#f472b6; --a:#fbbf24; --g:#34d399;
+  --grad:linear-gradient(100deg,#8b5cf6 0%,#22d3ee 45%,#f472b6 90%);
+  --r:20px; --mono:ui-monospace,"SF Mono","Cascadia Code",Menlo,Consolas,monospace;
+  --sans:ui-sans-serif,-apple-system,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(139,92,246,.45)}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{line-height:1.05;letter-spacing:-.03em}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--c);margin-bottom:14px}
+.sec-title{font-size:clamp(30px,4.6vw,54px);font-weight:800;margin-bottom:14px}
+.sec-sub{color:var(--mut);font-size:clamp(15px,1.6vw,18px);max-width:640px;line-height:1.6}
+.grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+section{position:relative;padding:110px 0}
+/* ---------- overlays ---------- */
+.noise{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E")}
+.spot{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(560px circle at var(--mx,50%) var(--my,20%),rgba(139,92,246,.07),transparent 65%)}
+.grid-bg{position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+  background-size:64px 64px;mask-image:radial-gradient(ellipse 90% 70% at 50% 30%,#000 30%,transparent 75%)}
+/* ---------- nav ---------- */
+nav{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:26px;
+  padding:10px 12px 10px 20px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(8,10,18,.55);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  box-shadow:0 10px 40px rgba(0,0,0,.45);max-width:calc(100vw - 28px)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;letter-spacing:-.01em;white-space:nowrap}
+.logo .dot{width:22px;height:22px;border-radius:7px;background:var(--grad);box-shadow:0 0 18px rgba(139,92,246,.8);animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.12);filter:brightness(1.35)}}
+.nav-links{display:flex;gap:22px;font-size:13.5px;color:var(--mut)}
+.nav-links a{transition:color .2s}
+.nav-links a:hover{color:var(--txt)}
+.kbd{font-family:var(--mono);font-size:11px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--mut);cursor:pointer;transition:.2s}
+.kbd:hover{color:var(--txt);border-color:rgba(139,92,246,.6)}
+/* ---------- hero ---------- */
+.hero{min-height:100svh;display:flex;align-items:center;justify-content:center;text-align:center;padding:140px 0 80px;overflow:hidden}
+#fx{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.aurora{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;z-index:0;pointer-events:none}
+.a1{width:52vw;height:52vw;background:radial-gradient(circle,#8b5cf6,transparent 65%);top:-18%;left:-12%;animation:drift1 16s ease-in-out infinite alternate}
+.a2{width:44vw;height:44vw;background:radial-gradient(circle,#22d3ee,transparent 65%);bottom:-14%;right:-10%;animation:drift2 19s ease-in-out infinite alternate}
+.a3{width:34vw;height:34vw;background:radial-gradient(circle,#f472b6,transparent 65%);top:34%;right:22%;opacity:.3;animation:drift1 23s ease-in-out infinite alternate-reverse}
+@keyframes drift1{to{transform:translate(9vw,7vh) scale(1.15)}}
+@keyframes drift2{to{transform:translate(-8vw,-6vh) scale(1.1)}}
+.hero-inner{position:relative;z-index:2;max-width:980px;padding:0 24px}
+.chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:30px}
+.chip{font-family:var(--mono);font-size:12px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(255,255,255,.04);backdrop-filter:blur(8px);color:var(--mut);transition:.25s}
+.chip:hover{color:var(--txt);border-color:rgba(34,211,238,.55);box-shadow:0 0 20px rgba(34,211,238,.15);transform:translateY(-2px)}
+.chip b{color:var(--c);font-weight:600}
+.hero h1{font-size:clamp(52px,10vw,124px);font-weight:900;letter-spacing:-.045em}
+.hero h1 .l2{display:block;font-size:clamp(20px,3vw,34px);font-weight:600;letter-spacing:.02em;color:var(--mut);margin-top:18px}
+#scramble{font-family:var(--mono);color:var(--c);font-size:clamp(15px,2vw,21px);margin-top:26px;min-height:1.5em;letter-spacing:.04em}
+.hero p.lead{color:var(--mut);font-size:clamp(15px,1.8vw,19px);line-height:1.65;max-width:640px;margin:20px auto 0}
+.cta{display:flex;gap:16px;justify-content:center;margin-top:40px;flex-wrap:wrap}
+.btn{position:relative;display:inline-flex;align-items:center;gap:10px;padding:15px 30px;border-radius:14px;font-weight:700;font-size:15px;
+  border:1px solid transparent;cursor:pointer;transition:.25s;font-family:var(--sans)}
+.btn-primary{background:var(--grad);color:#0a0a14;box-shadow:0 8px 34px rgba(139,92,246,.4)}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 14px 44px rgba(139,92,246,.55)}
+.btn-ghost{border-color:var(--line);background:rgba(255,255,255,.04);color:var(--txt);backdrop-filter:blur(8px)}
+.btn-ghost:hover{border-color:rgba(34,211,238,.6);transform:translateY(-3px)}
+.scroll-hint{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);z-index:2;color:var(--mut);font-family:var(--mono);font-size:11px;letter-spacing:.3em;text-transform:uppercase;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateX(-50%) translateY(0);opacity:.55}50%{transform:translateX(-50%) translateY(8px);opacity:1}}
+/* ---------- marquee ---------- */
+.marquee{border-block:1px solid var(--line);padding:16px 0;overflow:hidden;background:rgba(255,255,255,.02);position:relative;z-index:2}
+.marquee .track{display:flex;gap:56px;width:max-content;animation:scrollx 26s linear infinite;font-family:var(--mono);font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);white-space:nowrap}
+.marquee .track span b{color:var(--v);font-weight:600}
+@keyframes scrollx{to{transform:translateX(-50%)}}
+/* ---------- stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.stat{background:var(--bg2);padding:34px 26px;text-align:center;transition:background .3s}
+.stat:hover{background:#0e1120}
+.stat .num{font-size:clamp(30px,4vw,46px);font-weight:900;letter-spacing:-.03em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat .lbl{color:var(--mut);font-size:13px;margin-top:8px;font-family:var(--mono);letter-spacing:.06em}
+/* ---------- bento ---------- */
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:18px;margin-top:52px}
+.card{position:relative;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:30px;overflow:hidden;
+  backdrop-filter:blur(10px);transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .35s,box-shadow .35s;transform-style:preserve-3d}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(420px circle at var(--cx,50%) var(--cy,0%),rgba(139,92,246,.14),transparent 60%);opacity:0;transition:opacity .4s;pointer-events:none}
+.card:hover{border-color:rgba(139,92,246,.45);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.card:hover::before{opacity:1}
+.card h3{font-size:20px;font-weight:800;margin:14px 0 10px}
+.card p{color:var(--mut);font-size:14.5px;line-height:1.65}
+.card .ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:linear-gradient(135deg,rgba(139,92,246,.25),rgba(34,211,238,.18));border:1px solid var(--line)}
+.c6{grid-column:span 6}.c4{grid-column:span 4}.c8{grid-column:span 8}.c12{grid-column:span 12}
+.card.hl{background:linear-gradient(160deg,rgba(139,92,246,.16),rgba(34,211,238,.08) 55%,transparent);border-color:rgba(139,92,246,.35)}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.tag{font-family:var(--mono);font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+/* ---------- compare ---------- */
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:52px}
+.pane{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:34px;position:relative;overflow:hidden}
+.pane.win{border-color:rgba(52,211,153,.4);background:linear-gradient(180deg,rgba(52,211,153,.07),transparent 60%)}
+.pane h3{font-size:22px;font-weight:800;display:flex;align-items:center;gap:12px}
+.pane .pill{font-family:var(--mono);font-size:10.5px;padding:4px 10px;border-radius:999px;letter-spacing:.1em}
+.pill.local{background:rgba(52,211,153,.15);color:var(--g);border:1px solid rgba(52,211,153,.4)}
+.pill.cloud{background:rgba(244,114,182,.12);color:var(--m);border:1px solid rgba(244,114,182,.35)}
+.rows{margin-top:22px;display:flex;flex-direction:column;gap:0}
+.row{display:flex;justify-content:space-between;gap:14px;padding:13px 2px;border-bottom:1px dashed var(--line);font-size:14px}
+.row:last-child{border-bottom:none}
+.row .k{color:var(--mut)}
+.row .v{font-weight:700;font-family:var(--mono);font-size:13px;text-align:right}
+.row .v.good{color:var(--g)}.row .v.bad{color:var(--m)}.row .v.neu{color:var(--c)}
+.note{margin-top:26px;font-size:12.5px;color:var(--mut);border-left:2px solid rgba(251,191,36,.5);padding-left:14px;line-height:1.6}
+/* ---------- timeline ---------- */
+.timeline{margin-top:60px;position:relative;padding-left:34px}
+.timeline::before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:2px;background:linear-gradient(180deg,var(--v),var(--c),var(--m))}
+.tl-item{position:relative;padding:0 0 46px 22px}
+.tl-item::before{content:"";position:absolute;left:-31px;top:4px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--v);box-shadow:0 0 16px rgba(139,92,246,.7)}
+.tl-item .yr{font-family:var(--mono);font-size:13px;color:var(--c);letter-spacing:.2em}
+.tl-item h3{font-size:21px;margin:8px 0 8px}
+.tl-item p{color:var(--mut);font-size:14.5px;line-height:1.65;max-width:620px}
+/* ---------- terminal ---------- */
+.term{margin-top:52px;border-radius:16px;border:1px solid var(--line);background:#07090f;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.term-bar{display:flex;align-items:center;gap:8px;padding:13px 18px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.03)}
+.term-bar i{width:12px;height:12px;border-radius:50%;display:block}
+.term-bar .t{margin-left:12px;font-family:var(--mono);font-size:12px;color:var(--mut)}
+.term-body{padding:24px;font-family:var(--mono);font-size:13.5px;line-height:1.9;min-height:230px;color:#c9d1e4}
+.term-body .p{color:var(--g)}
+.term-body .c{color:var(--c)}
+.term-body .dim{color:#5b6478}
+.term-body .cursor{display:inline-block;width:9px;height:17px;background:var(--c);vertical-align:-3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+/* ---------- palette ---------- */
+.pal-overlay{position:fixed;inset:0;z-index:80;background:rgba(3,4,9,.7);backdrop-filter:blur(6px);display:none;align-items:flex-start;justify-content:center;padding-top:16vh}
+.pal-overlay.open{display:flex}
+.pal{width:min(560px,92vw);border-radius:16px;border:1px solid rgba(139,92,246,.4);background:#0b0e1a;box-shadow:0 40px 120px rgba(0,0,0,.8);overflow:hidden}
+.pal input{width:100%;padding:18px 22px;background:transparent;border:none;outline:none;color:var(--txt);font-size:16px;font-family:var(--sans);border-bottom:1px solid var(--line)}
+.pal ul{list-style:none;max-height:320px;overflow:auto}
+.pal li{padding:13px 22px;font-size:14.5px;cursor:pointer;display:flex;justify-content:space-between;color:var(--mut)}
+.pal li span{font-family:var(--mono);font-size:11px;opacity:.6}
+.pal li.on,.pal li:hover{background:rgba(139,92,246,.14);color:var(--txt)}
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--line);padding:56px 0 40px;background:linear-gradient(180deg,transparent,rgba(139,92,246,.05))}
+.foot{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:center;color:var(--mut);font-size:13px}
+/* ---------- reveal ---------- */
+.reveal{opacity:0;transform:translateY(34px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.reveal.d1{transition-delay:.1s}.reveal.d2{transition-delay:.2s}.reveal.d3{transition-delay:.3s}
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .nav-links{display:none}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .c6,.c4,.c8{grid-column:span 12}
+  .cmp{grid-template-columns:1fr}
+  section{padding:80px 0}
+}
+@media(max-width:520px){
+  .stats{grid-template-columns:1fr}
+  .term-body{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div class="spot" id="spot"></div>
+
+<nav>
+  <a class="logo" href="#top"><span class="dot"></span>MiniV<span style="color:var(--mut);font-weight:500">·local</span></a>
+  <div class="nav-links">
+    <a href="#anatomia">Anatomía</a>
+    <a href="#equivalencia">Equivalencia</a>
+    <a href="#historia">2024→2026</a>
+    <a href="#lanzar">Lanzarlo</a>
+  </div>
+  <button class="kbd" id="palBtn">⌘K</button>
+</nav>
+
+<header class="hero" id="top">
+  <div class="aurora a1"></div><div class="aurora a2"></div><div class="aurora a3"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="grid-bg"></div>
+  <div class="hero-inner">
+    <div class="chips">
+      <span class="chip"><b>MoE</b> 35B total</span>
+      <span class="chip"><b>A3B</b> activos</span>
+      <span class="chip"><b>128K</b> contexto</span>
+      <span class="chip"><b>Visión</b> nativa</span>
+      <span class="chip"><b>MTP</b> decodificación</span>
+      <span class="chip">100% <b>local</b> · MiniV</span>
+    </div>
+    <h1>QWEN4 <span class="grad-text">35B·A3B</span>
+      <span class="l2">El modelo frontier ya no necesita la nube.</span>
+    </h1>
+    <div id="scramble" aria-label="Inferencia de clase frontier en tu propio hardware"></div>
+    <p class="lead">Treinta y cinco billones de parámetros. Tres activos por token. Cero bytes saliendo de casa.
+      Qwen4-35B-A3B corre en MiniV con visión, MTP y 128K de contexto — y compite de tú a tú con la élite cerrada.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="#equivalencia">Ver la equivalencia ↓</a>
+      <a class="btn btn-ghost" href="#lanzar">Lanzarlo en local</a>
+    </div>
+  </div>
+  <div class="scroll-hint">scroll ▾</div>
+</header>
+
+<div class="marquee" aria-hidden="true">
+  <div class="track" id="mq">
+    <span>IA local <b>///</b> privacidad por diseño <b>///</b> MoE 3B activos <b>///</b> 128K contexto <b>///</b> visión + MTP <b>///</b> sin telemetría <b>///</b> costo marginal cero <b>///</b> agentic coding <b>///</b> clase frontier <b>///</b></span>
+    <span>IA local <b>///</b> privacidad por diseño <b>///</b> MoE 3B activos <b>///</b> 128K contexto <b>///</b> visión + MTP <b>///</b> sin telemetría <b>///</b> costo marginal cero <b>///</b> agentic coding <b>///</b> clase frontier <b>///</b></span>
+  </div>
+</div>
+<section id="numeros">
+  <div class="wrap">
+    <div class="stats reveal">
+      <div class="stat"><div class="num" data-count="35" data-suffix="B">0</div><div class="lbl">parámetros totales (MoE)</div></div>
+      <div class="stat"><div class="num" data-count="3" data-suffix="B">0</div><div class="lbl">activos por token · A3B</div></div>
+      <div class="stat"><div class="num" data-count="128" data-suffix="K">0</div><div class="lbl">ventana de contexto</div></div>
+      <div class="stat"><div class="num" data-count="0" data-suffix="">0</div><div class="lbl">bytes enviados a la nube</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="anatomia">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">// anatomía del modelo</div>
+      <h2 class="sec-title">Potencia de frontier,<br><span class="grad-text">coste de 3B activos</span></h2>
+      <p class="sec-sub">Una mezcla de expertos (MoE) despierta solo ~3B de parámetros por token.
+        Velocidad de modelo pequeño, capacidad de modelo grande — en un solo servidor local.</p>
+    </div>
+    <div class="bento">
+      <div class="card c8 hl tilt reveal">
+        <div class="ico">⚡</div>
+        <h3>Arquitectura MoE · 3B activos</h3>
+        <p>Decenas de expertos especialistas; un router elige pocos por token. El resultado se comporta como
+          un denso de 35B pero consume el ancho de banda computacional de un 3B: respuestas rápidas sin quemar la GPU.</p>
+        <div class="tags"><span class="tag">sparse routing</span><span class="tag">shared experts</span><span class="tag">A3B</span></div>
+      </div>
+      <div class="card c4 tilt reveal d1">
+        <div class="ico">👁️</div>
+        <h3>Visión nativa</h3>
+        <p>Lee capturas, diagramas, UIs y documentos directamente en el prompt. Multimodal sin modelos secundarios.</p>
+      </div>
+      <div class="card c4 tilt reveal">
+        <div class="ico">🚀</div>
+        <h3>MTP — Multi-Token Prediction</h3>
+        <p>Multi-Token Prediction acelera la decodificación: el modelo propone varios tokens y los verifica en un paso.</p>
+      </div>
+      <div class="card c4 tilt reveal d1">
+        <div class="ico">🧠</div>
+        <h3>128K de contexto</h3>
+        <p>Repos completos, PDFs largos y trazas de agente enteros en memoria. Sin truncar, sin resumir a ciegas.</p>
+      </div>
+      <div class="card c4 tilt reveal d2">
+        <div class="ico">🔒</div>
+        <h3>Privacidad por diseño</h3>
+        <p>Tu código, tus documentos y tus prompts nunca salen del hardware. Sin cuentas, sin rate limits, sin registro.</p>
+      </div>
+      <div class="card c12 tilt reveal">
+        <div class="ico">🤖</div>
+        <h3>Pensado para agentes — la lane de MiniV</h3>
+        <p>En MiniV, Qwen4-35B-A3B es una lane dedicada (<span style="font-family:var(--mono);color:var(--c)">miniv-qwen4</span>, 131072 tokens de contexto) con custodia exclusiva:
+          el router libera al modelo por defecto, la lane reside solo mientras la ocupa y se restaura automáticamente al cerrar.
+          Tool calling, exact-output y flujos agénticos son su habitat natural — el mismo contrato que usan los lanes de producción.</p>
+        <div class="tags"><span class="tag">tool calling</span><span class="tag">custody exclusiva</span><span class="tag">agent-world</span><span class="tag">131072 ctx</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="equivalencia">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">// la pregunta del millón</div>
+      <h2 class="sec-title">¿Clase <span class="grad-text">Opus 4.6 / 4.8</span><br>en tu propio silicio?</h2>
+      <p class="sec-sub">La tesis de 2026: los abiertos ya no persiguen al frontier — lo alcanzan en el caso de uso
+        que importa (código, agentes, contexto largo) mientras eliminan la nube de la ecuación.</p>
+    </div>
+    <div class="cmp">
+      <div class="pane win reveal">
+        <h3>Qwen4-35B-A3B <span class="pill local">LOCAL · MiniV</span></h3>
+        <div class="rows">
+          <div class="row"><span class="k">Parámetros</span><span class="v neu">35B MoE · 3B activos</span></div>
+          <div class="row"><span class="k">Contexto</span><span class="v good">131 072 tokens</span></div>
+          <div class="row"><span class="k">Visión</span><span class="v good">nativa</span></div>
+          <div class="row"><span class="k">MTP</span><span class="v good">sí · decodificación acelerada</span></div>
+          <div class="row"><span class="k">Coste por token</span><span class="v good">$0 · margen cero</span></div>
+          <div class="row"><span class="k">Privacidad</span><span class="v good">offline total</span></div>
+          <div class="row"><span class="k">Rate limits / cola</span><span class="v good">no hay</span></div>
+          <div class="row"><span class="k">Disponibilidad</span><span class="v good">24/7 sin depender de nadie</span></div>
+        </div>
+      </div>
+      <div class="pane reveal d1">
+        <h3>Frontier cerrado <span class="pill cloud">NUBE · Opus 4.6/4.8</span></h3>
+        <div class="rows">
+          <div class="row"><span class="k">Parámetros</span><span class="v">no publicados</span></div>
+          <div class="row"><span class="k">Contexto</span><span class="v neu">grande · variables por plan</span></div>
+          <div class="row"><span class="k">Calidad bruta</span><span class="v neu">referente del sector</span></div>
+          <div class="row"><span class="k">Coste por token</span><span class="v bad">premium · por suscripción</span></div>
+          <div class="row"><span class="k">Privacidad</span><span class="v bad">tus datos pasan por terceros</span></div>
+          <div class="row"><span class="k">Rate limits</span><span class="v bad">throttling y colas</span></div>
+          <div class="row"><span class="k">Vendor lock-in</span><span class="v bad">API, precios y políticas</span></div>
+          <div class="row"><span class="k">Dependencia</span><span class="v bad">sin red, sin modelo</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="note reveal">⚠️ Honestidad técnica: las baterías locales de MiniV sitúan a Qwen4-35B-A3B en la liga de
+      razonamiento/código del frontier para tareas agénticas y de contexto largo; las cifras de los modelos cerrados no son
+      auditables. Esta página compara <b>propiedades verificables del lane local</b> contra <b>declaraciones públicas</b> —
+      no inventa benchmarks. El "salto" real es económico y de privacidad: capacidad de clase frontier a coste marginal cero.</p>
+  </div>
+</section>
+
+<section id="historia">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">// 2024 → 2026</div>
+      <h2 class="sec-title">La curva más vertical<br><span class="grad-text">de la IA</span></h2>
+    </div>
+    <div class="timeline">
+      <div class="tl-item reveal"><div class="yr">2024</div><h3>Los abiertos despegan</h3>
+        <p>La brecha calidad abierta/cerrada se reduce a meses. Nace la ola "local-first": modelos que corren en una GPU de consumo y comunidades enteras de fine-tuning.</p></div>
+      <div class="tl-item reveal"><div class="yr">2025</div><h3>La IA se vuelve agente</h3>
+        <p>Tool calling, MCP y coding agents convierten al modelo en orquestador. El contexto largo y la visión dejan de ser extras; el hardware local empieza a competir en tareas reales de desarrollo.</p></div>
+      <div class="tl-item reveal d1"><div class="yr">2026</div><h3>Qwen4-35B-A3B y la paridad práctica</h3>
+        <p>MoE con 3B activos + 128K + visión + MTP en un solo lane local. En MiniV convive con lanes de producción bajo custodia exclusiva: el frontier deja de ser un servicio y pasa a ser una propiedad.</p></div>
+      <div class="tl-item reveal d2"><div class="yr">→</div><h3>Lo que sigue</h3>
+        <p>Distilación, cuantización y memorias persistentes locales. El siguiente salto no será "un modelo mejor en la nube", sino tu pila completa —modelo, agente y memoria— sin salir de casa.</p></div>
+    </div>
+  </div>
+</section>
+<section id="lanzar">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">// lanzarlo</div>
+      <h2 class="sec-title">Un comando.<br><span class="grad-text">Tu frontier privado.</span></h2>
+      <p class="sec-sub">Así arranca el lane en MiniV: custodia exclusiva, contexto de 131 072 tokens,
+        visión y MTP. Al cerrar, el lane se libera y el modelo por defecto se restaura solo.</p>
+    </div>
+    <div class="term reveal d1">
+      <div class="term-bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="t">mini@local — zsh</span></div>
+      <div class="term-body" id="term"></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap" style="text-align:center">
+    <div class="card c12 reveal" style="padding:60px 30px;background:linear-gradient(160deg,rgba(139,92,246,.18),rgba(34,211,238,.08) 60%,transparent)">
+      <h2 class="sec-title" style="margin-bottom:10px">El futuro ya <span class="grad-text">no paga suscripción</span></h2>
+      <p class="sec-sub" style="margin:0 auto 34px">Qwen4-35B-A3B demuestra que la capacidad frontier es una propiedad local:
+        privada, gratuita por token y tuya para siempre.</p>
+      <div class="cta"><a class="btn btn-primary" href="#top">Volver al inicio ↑</a></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div>© 2026 · Pieza demostrativa de frontend — tema: <b style="color:var(--txt)">Qwen4-35B-A3B</b> en MiniV (local-first).</div>
+    <div style="font-family:var(--mono);font-size:11.5px">HTML autocontenido · sin CDN · sin tracking · QA: miniv-artifact-qa v3.2</div>
+  </div>
+</footer>
+
+<div class="pal-overlay" id="palOverlay">
+  <div class="pal" role="dialog" aria-label="Paleta de comandos">
+    <input id="palInput" type="text" placeholder="Escribe para saltar a una sección…" autocomplete="off">
+    <ul id="palList"></ul>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============ 1. Canvas: red neuronal de partículas ============ */
+(function(){
+  const cv = document.getElementById("fx");
+  const ctx = cv.getContext("2d");
+  let W = 0, H = 0, dpr = 1;
+  const NODES = [];
+  const mouse = { x: -9999, y: -9999 };
+  const COLORS = ["139,92,246", "34,211,238", "244,114,182"];
+
+  function resize(){
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const r = cv.parentElement.getBoundingClientRect();
+    W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function seed(){
+    NODES.length = 0;
+    const n = Math.max(46, Math.min(96, Math.round(W * H / 16000)));
+    for (let i = 0; i < n; i++){
+      NODES.push({
+        x: Math.random() * W, y: Math.random() * H,
+        vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35,
+        r: 1 + Math.random() * 2.2,
+        c: COLORS[(Math.random() * COLORS.length) | 0],
+        ph: Math.random() * Math.PI * 2
+      });
+    }
+  }
+  resize(); seed(); seed();
+  window.addEventListener("resize", function(){ resize(); seed(); });
+  window.addEventListener("pointermove", function(e){
+    const r = cv.getBoundingClientRect();
+    mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
+  });
+
+  const stats = window.__stats = { fps: 0, t: 0, frame: 0, nodes: NODES.length, quality: 1 };
+  let last = performance.now(), acc = 0, frames = 0, t0 = last;
+
+  function loop(now){
+    const dt = Math.min(now - last, 50); last = now;
+    acc += dt; frames++;
+    if (acc >= 500){
+      stats.fps = Math.round(frames * 1000 / acc);
+      acc = 0; frames = 0;
+    }
+    stats.frame++; stats.t = +((now - t0) / 1000).toFixed(2); stats.nodes = NODES.length;
+
+    ctx.clearRect(0, 0, W, H);
+    const LINK = Math.min(150, W * .12);
+    for (let i = 0; i < NODES.length; i++){
+      const p = NODES[i];
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < -20) p.x = W + 20; else if (p.x > W + 20) p.x = -20;
+      if (p.y < -20) p.y = H + 20; else if (p.y > H + 20) p.y = -20;
+      const dx = p.x - mouse.x, dy = p.y - mouse.y;
+      const dm = Math.hypot(dx, dy);
+      if (dm < 130 && dm > 0.01){ p.x += dx / dm * .6; p.y += dy / dm * .6; }
+      const tw = .55 + .45 * Math.sin(now * .0016 + p.ph);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * tw + .4, 0, 6.2832);
+      ctx.fillStyle = "rgba(" + p.c + "," + (.5 * tw).toFixed(3) + ")";
+      ctx.fill();
+    }
+    ctx.lineWidth = 1;
+    for (let i = 0; i < NODES.length; i++){
+      for (let j = i + 1; j < NODES.length; j++){
+        const a = NODES[i], b = NODES[j];
+        const dx = a.x - b.x, dy = a.y - b.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < LINK * LINK){
+          const al = (1 - Math.sqrt(d2) / LINK) * .16;
+          ctx.strokeStyle = "rgba(139,92,246," + al.toFixed(3) + ")";
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+      const mdx = NODES[i].x - mouse.x, mdy = NODES[i].y - mouse.y;
+      const md = Math.hypot(mdx, mdy);
+      if (md < 190){
+        ctx.strokeStyle = "rgba(34,211,238," + ((1 - md / 190) * .3).toFixed(3) + ")";
+        ctx.beginPath(); ctx.moveTo(NODES[i].x, NODES[i].y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+      }
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+
+/* ============ 2. Scramble decode ============ */
+(function(){
+  const el = document.getElementById("scramble");
+  const target = "inferencia de clase frontier en tu propio hardware";
+  const glyphs = "▓▒░<>/\\{}[]#*+-=ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  let frame = 0;
+  const queue = target.split("").map(function(ch, i){
+    return { ch: ch, start: Math.max(0, i * 2 - 8 + ((Math.random() * 14) | 0)), end: 0 };
+  });
+  queue.forEach(function(q){ q.end = q.start + 10 + ((Math.random() * 10) | 0); });
+  function tick(){
+    let out = "", done = 0;
+    for (let i = 0; i < queue.length; i++){
+      const q = queue[i];
+      if (frame >= q.end){ out += q.ch; done++; }
+      else if (frame >= q.start){ out += q.ch === " " ? " " : glyphs[(Math.random() * glyphs.length) | 0]; }
+      else out += "&nbsp;";
+    }
+    el.innerHTML = out;
+    if (done < queue.length){ frame++; requestAnimationFrame(tick); }
+  }
+  tick();
+})();
+
+/* ============ 3. Reveal on scroll ============ */
+(function(){
+  const io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); }
+    });
+  }, { threshold: .12 });
+  document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+})();
+
+/* ============ 4. Counters ============ */
+(function(){
+  const io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      const el = e.target, end = +el.dataset.count, sfx = el.dataset.suffix || "";
+      const t0 = performance.now(), dur = 1600;
+      function step(now){
+        const p = Math.min((now - t0) / dur, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(end * eased) + sfx;
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }, { threshold: .5 });
+  document.querySelectorAll("[data-count]").forEach(function(el){ io.observe(el); });
+})();
+/* ============ 5. Tilt 3D + glow en cards ============ */
+(function(){
+  document.querySelectorAll(".tilt").forEach(function(card){
+    card.addEventListener("pointermove", function(e){
+      const r = card.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      card.style.setProperty("--cx", (px * 100).toFixed(1) + "%");
+      card.style.setProperty("--cy", (py * 100).toFixed(1) + "%");
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      card.style.transform = "perspective(900px) rotateX(" + ((.5 - py) * 5).toFixed(2) + "deg) rotateY(" + ((px - .5) * 6).toFixed(2) + "deg) translateY(-3px)";
+    });
+    card.addEventListener("pointerleave", function(){ card.style.transform = ""; });
+  });
+})();
+
+/* ============ 6. Spotlight cursor ============ */
+(function(){
+  const spot = document.getElementById("spot");
+  window.addEventListener("pointermove", function(e){
+    spot.style.setProperty("--mx", (e.clientX / window.innerWidth * 100).toFixed(1) + "%");
+    spot.style.setProperty("--my", (e.clientY / window.innerHeight * 100).toFixed(1) + "%");
+  });
+})();
+
+/* ============ 7. Command palette (⌘K) ============ */
+(function(){
+  const ov = document.getElementById("palOverlay");
+  const inp = document.getElementById("palInput");
+  const list = document.getElementById("palList");
+  const items = [
+    { t: "Inicio — hero", s: "#top" },
+    { t: "Números del modelo", s: "#numeros" },
+    { t: "Anatomía MoE · A3B", s: "#anatomia" },
+    { t: "Equivalencia con Opus 4.6/4.8", s: "#equivalencia" },
+    { t: "Historia 2024 → 2026", s: "#historia" },
+    { t: "Lanzar el lane local", s: "#lanzar" }
+  ];
+  let sel = 0;
+  function render(f){
+    list.innerHTML = "";
+    items.filter(function(i){ return i.t.toLowerCase().indexOf(f.toLowerCase()) > -1; }).forEach(function(i, idx){
+      const li = document.createElement("li");
+      if (idx === sel) li.className = "on";
+      li.textContent = i.t;
+      const tag = document.createElement("span"); tag.textContent = i.s;
+      li.appendChild(tag);
+      li.addEventListener("click", function(){ go(i.s); });
+      list.appendChild(li);
+    });
+  }
+  function go(s){ close(); const el = document.querySelector(s); if (el) el.scrollIntoView({ behavior: "smooth" }); }
+  function open(){ ov.classList.add("open"); inp.value = ""; sel = 0; render(""); setTimeout(function(){ inp.focus(); }, 30); }
+  function close(){ ov.classList.remove("open"); }
+  document.getElementById("palBtn").addEventListener("click", open);
+  ov.addEventListener("click", function(e){ if (e.target === ov) close(); });
+  inp.addEventListener("input", function(){ sel = 0; render(inp.value); });
+  window.addEventListener("keydown", function(e){
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k"){ e.preventDefault(); ov.classList.contains("open") ? close() : open(); return; }
+    if (!ov.classList.contains("open")) return;
+    const lis = list.querySelectorAll("li");
+    if (e.key === "Escape") close();
+    else if (e.key === "ArrowDown"){ sel = Math.min(sel + 1, lis.length - 1); render(inp.value); }
+    else if (e.key === "ArrowUp"){ sel = Math.max(sel - 1, 0); render(inp.value); }
+    else if (e.key === "Enter"){ const li = lis[sel]; if (li) li.click(); }
+  });
+})();
+
+/* ============ 8. Terminal con tipeo ============ */
+(function(){
+  const el = document.getElementById("term");
+  const lines = [
+    { h: '<span class="p">mini@local</span> <span class="c">~</span> $ miniv-start-lane qwen4', t: 40 },
+    { h: '<span class="dim">▸ cargando Qwen4-35B-A3B · Q4_K_M · 131072 ctx · visión · MTP</span>', t: 300 },
+    { h: '<span class="dim">▸ custodia exclusiva adquirida (router en pausa)</span>', t: 250 },
+    { h: '<span class="dim">▸ lane live → http://<lane-local> · provider miniv-qwen4</span>', t: 250 },
+    { h: '<span class="p">mini@local</span> <span class="c">~</span> $ pi --model qwen4-35b-a3b "auditá este repo y proponé un plan"', t: 40 },
+    { h: '<span class="dim">● leyendo 128K de contexto… analizando… ✦ 100% local, 0 bytes salen de casa</span>', t: 300 },
+    { h: '<span class="dim">● plan listo en 4.2 s · al cerrar: lane liberada + architect restaurado</span>', t: 250 }
+  ];
+  let started = false;
+  function play(){
+    if (started) return; started = true;
+    el.innerHTML = "";
+    let i = 0;
+    function next(){
+      if (i >= lines.length){ el.innerHTML += '<div><span class="p">mini@local</span> <span class="c">~</span> $ <span class="cursor"></span></div>'; return; }
+      const div = document.createElement("div");
+      div.innerHTML = lines[i].h;
+      el.appendChild(div);
+      const wait = lines[i].t;
+      i++;
+      setTimeout(next, wait + 500);
+    }
+    next();
+  }
+  const io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ play(); io.disconnect(); } }); }, { threshold: .3 });
+  io.observe(el);
+})();
+</script>
+</body>
+</html>

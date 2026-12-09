@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreakingJSON · Qwen4-35B-A3B · sesión real de trabajo · 2026-12-09</title>
+<meta name="description" content="Evidencia medida de una sesión real de 205 minutos con Qwen4-35B-A3B en la Corsair AI Workstation 300, cuatro artefactos escritos por el modelo y el uplift de la lane Fast todavía en staging.">
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#080b0d;--panel:#101519;--raise:#151c21;--ink:#f4f7f7;--muted:#91a0a7;--line:#263238;--a:#59e4d1;--b:#ffad66;--good:#b8ef72;--warn:#ffd166}
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}
+a{color:var(--a)}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.wrap{width:min(1180px,calc(100% - 40px));margin:auto}
+.top{padding:22px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;align-items:center;font:700 10px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.top a{text-decoration:none;color:var(--a)}
+.hero{padding:78px 0 58px;border-bottom:3px solid var(--b);display:grid;grid-template-columns:1.5fr .8fr;gap:48px;align-items:end}
+.eyebrow{font:700 10px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--a)}
+h1{font-size:clamp(40px,6.2vw,82px);line-height:.94;letter-spacing:-.055em;margin:16px 0 20px}#app h1{hyphens:manual}
+h1 em{font-style:normal;color:var(--b)}
+.lede{font-size:18px;color:#a7bdc6;max-width:720px;margin:0}
+.verdict{border-left:3px solid var(--warn);padding-left:20px}
+.verdict b{display:block;font-size:24px;line-height:1.15;margin:8px 0 10px}
+.verdict p{margin:0;color:#c3d0d5;font-size:14px}
+.badge{display:inline-block;font:700 9px/1.4 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;border-left:2px solid currentColor;padding-left:7px;color:var(--good)}
+.badge-pending{color:var(--warn)}
+.badge-neutral{color:var(--a)}
+.snapshot{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:36px 0 0}
+.snapshot div{background:var(--panel);padding:20px}
+.snapshot b{display:block;font-size:30px;line-height:1;letter-spacing:-.03em}
+.snapshot span{display:block;margin-top:7px;font:700 10px/1.3 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.section{padding:62px 0;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(30px,4.6vw,52px);line-height:.98;letter-spacing:-.045em;margin:10px 0 8px}
+h3{line-height:1.1}
+.section>p.intro{color:var(--muted);max-width:780px;margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+.grid.three{grid-template-columns:repeat(3,1fr)}
+.card{background:var(--panel);padding:26px}
+.card h3{font-size:22px;margin:6px 0 8px}
+.card p{color:#c3d0d5;font-size:14px}
+.sub{color:var(--muted);font:700 10px/1.4 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:22px}
+.kv div{background:var(--panel);padding:16px 18px}
+.kv dt{color:var(--muted);font:700 9px/1.4 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;margin:0 0 5px}
+.kv dd{margin:0;font-size:15px}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:18px}
+.metric b{display:block;font-size:30px;line-height:1;letter-spacing:-.04em}
+.metric span{display:block;margin-top:5px;font:700 10px/1.35 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.table-scroll{overflow-x:auto;margin-top:22px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:680px}
+caption{text-align:left;color:var(--muted);font:700 10px/1.4 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;padding-bottom:10px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 10px/1.3 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:var(--raise)}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{border-left:3px solid var(--a);background:var(--panel);padding:16px 18px;margin-top:22px;color:#c3d0d5;font-size:14px}
+.note.warn{border-color:var(--warn)}
+.note b{color:var(--ink)}
+.artifact{border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column}
+.artifact .shot{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#0d1117;border-bottom:1px solid var(--line)}
+.artifact .body{padding:22px;display:flex;flex-direction:column;gap:12px;flex:1}
+.artifact h3{margin:0;font-size:21px}
+.hash{display:block;font-size:11px;color:var(--muted);overflow-wrap:anywhere;word-break:break-all}
+.hash b{color:var(--ink);font-weight:700}
+.artifact .open{margin-top:auto;font-weight:700;color:var(--b);text-decoration:none}
+.artifact .open:hover{text-decoration:underline}
+.list{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:24px}
+.list>div{background:var(--panel);padding:24px}
+.list h3{margin:0 0 10px;font-size:18px}
+.list ul{margin:0;padding-left:18px;color:#c3d0d5;font-size:14px}
+.list li{margin-bottom:8px}
+pre{background:#0d1117;border:1px solid var(--line);padding:16px;overflow-x:auto;font-size:12px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.foot{padding:34px 0;color:var(--muted);font:700 10px/1.4 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;display:flex;justify-content:space-between;gap:16px}
+@media(max-width:900px){.hero{grid-template-columns:1fr;gap:28px}.snapshot{grid-template-columns:repeat(2,1fr)}.grid,.grid.three,.kv{grid-template-columns:1fr}.list{grid-template-columns:1fr}}
+@media(max-width:620px){.wrap{width:calc(100% - 28px)}.metrics{grid-template-columns:1fr}table{font-size:13px}th,td{padding:9px 8px}.top a{min-height:44px;display:inline-flex;align-items:center}.foot{flex-wrap:wrap;gap:8px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a href="../" data-en="← Gallery index">← Índice de la galería</a>
+  <span data-en="FreakingJSON · MiniV · public evidence">FreakingJSON · MiniV · evidencia pública</span>
+</header>
+<main id="app">
+  <noscript><p data-en="This page renders its evidence from data.json; enable JavaScript to view it.">Esta página renderiza su evidencia desde <code>data.json</code>; activa JavaScript para verla.</p></noscript>
+  <p data-en="Loading measured evidence…">Cargando evidencia medida…</p>
+</main>
+<footer class="foot">
+  <span data-en="No cloud inference · no synthetic ranking · missing gates remain pending.">Sin inferencia en la nube · sin ranking sintético · las puertas pendientes siguen pendientes.</span>
+  <span>2026-12-09</span>
+</footer>
+</div>
+<script>
+(function(){
+  // Security boundary: data.json is same-origin, version-controlled evidence; every interpolated string passes through esc().
+  var esc = function(v){ return String(v == null ? '—' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  var n = function(v, d){ var x = Number(v); return isFinite(x) ? x.toLocaleString('en-US', {minimumFractionDigits: d || 0, maximumFractionDigits: d || 0}) : '—'; };
+  var pct = function(v){ var x = Number(v); return (x > 0 ? '+' : '') + x.toFixed(2).replace(/\.?0+$/, '') + '%'; };
+  var lang = function(){ return (document.documentElement.lang || 'es') === 'en' ? 'en' : 'es'; };
+  var t = function(v){ if(v && typeof v === 'object' && ('es' in v || 'en' in v)) return v[lang()] || v.es || v.en; return v; };
+  var badge = function(code, label){ return '<span class="badge ' + (code === 'STAGED_NOT_CERTIFIED' ? 'badge-pending' : 'badge-neutral') + '">' + esc(label) + '</span>'; };
+  var cached = null;
+
+  function render(d){
+    var l = lang();
+    var hw = d.hardware, s = d.session, w = d.waiting, th = d.throughput, base = th.base, fast = th.fast;
+    var fastBadge = badge(d.status.fast_code, t(d.status.fast));
+
+    var facts = s.facts.map(function(f){
+      return '<div><dt>' + esc(t(f.label)) + '</dt><dd>' + esc(t(f.value)) + '</dd></div>';
+    }).join('');
+
+    var wait = w.items.map(function(it){
+      return '<div class="metric"><b>' + esc(t(it.value)) + '</b><span>' + esc(t(it.label)) + '</span></div>';
+    }).join('');
+
+    var arts = d.artifacts.map(function(a){
+      return '<article class="artifact">' +
+        '<img class="shot" src=\'' + esc(a.shot) + '\' width="1600" height="900" loading="lazy" alt="' + esc(a.label[l]) + ' · ' + esc(a.step) + '">' +
+        '<div class="body">' +
+          '<p class="sub">' + esc(a.step) + ' · ' + esc(n(a.bytes)) + ' B · ' + esc(n(a.visible_chars)) + ' ' + (l === 'es' ? 'caracteres visibles' : 'visible characters') + '</p>' +
+          '<h3>' + esc(a.authored_title) + '</h3>' +
+          '<p>' + esc(t(a.note)) + '</p>' +
+          '<code class="hash"><b>sha256</b> ' + esc(a.sha256_published) + '</code>' +
+          '<code class="hash"><b>original</b> ' + esc(a.sha256_original) + '</code>' +
+          '<a class="open" href=\'' + esc(a.href) + '\' target="_blank" rel="noopener">' + (l === 'es' ? 'Abrir artefacto saneado →' : 'Open sanitized artifact →') + '</a>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+
+    var sanFiles = d.sanitization.files.map(function(f){
+      return '<tr><td>' + esc(f.file) + '</td><td class="num">' + esc(n(f.replacements)) + '</td><td>' +
+        f.rules.map(function(r){ return esc(r.from) + ' → ' + esc(r.to); }).join(' · ') + '</td></tr>';
+    }).join('');
+
+    var sim = d.simulation.items.map(function(it){
+      return '<article class="card"><h3>' + esc(t(it.title)) + '</h3><p>' + esc(t(it.body)) + '</p></article>';
+    }).join('');
+
+    var scope = d.limits.scope.map(function(x){ return '<li>' + esc(t(x)) + '</li>'; }).join('');
+    var notClaimed = d.limits.not_claimed.map(function(x){ return '<li>' + esc(t(x)) + '</li>'; }).join('');
+
+    var qa = d.artifact_qa;
+
+    document.getElementById('app').innerHTML =
+    '<section class="hero">' +
+      '<div>' +
+        '<p class="eyebrow">Qwen4-35B-A3B · ' + (l === 'es' ? 'sesión real de trabajo' : 'real-work session') + ' · ' + esc(d.published_at) + '</p>' +
+        '<h1>' + esc(t(d.title)) + '</h1>' +
+        '<p class="lede">' + esc(t(d.description)) + '</p>' +
+      '</div>' +
+      '<aside class="verdict">' +
+        '<p class="eyebrow">' + (l === 'es' ? 'Estado de la lane' : 'Lane status') + '</p>' +
+        '<b>' + fastBadge + '</b>' +
+        '<p>' + esc(t(d.status.note)) + '</p>' +
+      '</aside>' +
+    '</section>' +
+    '<section class="snapshot" aria-label="' + (l === 'es' ? 'Resumen de la ola' : 'Wave summary') + '">' +
+      d.snapshot.map(function(x){ return '<div><b>' + esc(n(x.value)) + '</b><span>' + esc(x.unit) + ' · ' + esc(t(x.label)) + '</span></div>'; }).join('') +
+    '</section>' +
+
+    '<section class="section" id="resumen">' +
+      '<p class="eyebrow">01 / ' + (l === 'es' ? 'Qué se ejecutó' : 'What ran') + '</p>' +
+      '<h2>' + esc(hw.name) + ' · ' + esc(hw.memory) + '</h2>' +
+      '<p class="intro">' + esc(hw.gpu) + ' · ' + esc(hw.backend) + '. ' + (l === 'es' ? 'La lane base corre bajo demanda y con custodia exclusiva; el default protegido no cambia.' : 'The base lane runs on demand under exclusive custody; the protected default does not change.') + '</p>' +
+      '<div class="kv">' +
+        '<div><dt>' + (l === 'es' ? 'Equipo' : 'Workstation') + '</dt><dd>' + esc(hw.name) + ' · ' + esc(hw.memory) + '</dd></div>' +
+        '<div><dt>GPU</dt><dd>' + esc(hw.gpu) + '</dd></div>' +
+        '<div><dt>' + (l === 'es' ? 'Runtime base' : 'Base runtime') + '</dt><dd>' + esc(base.runtime) + '</dd></div>' +
+        '<div><dt>' + (l === 'es' ? 'Runtime Fast antes → después' : 'Fast runtime before → after') + '</dt><dd>' + esc(fast.runtime_before) + ' → ' + esc(fast.runtime_after) + '</dd></div>' +
+        '<div><dt>' + (l === 'es' ? 'Estado base' : 'Base status') + '</dt><dd>' + badge(d.status.base_code, t(d.status.base)) + '</dd></div>' +
+        '<div><dt>' + (l === 'es' ? 'Estado Fast' : 'Fast status') + '</dt><dd>' + fastBadge + ' · ' + esc(d.status.fast_code) + '</dd></div>' +
+      '</div>' +
+    '</section>' +
+
+    '<section class="section" id="sesion">' +
+      '<p class="eyebrow">02 / ' + (l === 'es' ? 'La sesión' : 'The session') + '</p>' +
+      '<h2>' + (l === 'es' ? 'Una sesión, un día, un operador.' : 'One session, one day, one operator.') + '</h2>' +
+      '<p class="intro">' + esc(t(s.intro)) + '</p>' +
+      '<div class="kv">' + facts + '</div>' +
+      '<h3 style="margin-top:38px">' + esc(t(w.title)) + '</h3>' +
+      '<p class="intro">' + esc(t(w.intro)) + '</p>' +
+      '<div class="grid three">' + wait + '</div>' +
+      '<div class="note">' + esc(t(w.cache_note)) + '</div>' +
+    '</section>' +
+
+    '<section class="section" id="throughput">' +
+      '<p class="eyebrow">03 / ' + (l === 'es' ? 'Rendimiento medido' : 'Measured throughput') + '</p>' +
+      '<h2>' + (l === 'es' ? 'Antes y después del uplift.' : 'Before and after the uplift.') + '</h2>' +
+      '<p class="intro">' + (l === 'es' ? 'La lane base está certificada en el registro del propietario. La lane Fast sigue en staging: cada cifra de Fast es un candidato pendiente de QA humana.' : 'The base lane is certified in the owner\'s registry. The Fast lane remains staged: every Fast figure is a candidate pending human QA.') + '</p>' +
+      '<div class="table-scroll"><table class="fjson-card-table">' +
+        '<caption>' + (l === 'es' ? 'Misma batería de 13 casos · valores con su recibo en la hoja de fuentes' : 'Same 13-case battery · values backed by the source sheet') + '</caption>' +
+        '<thead><tr><th>' + (l === 'es' ? 'Medida' : 'Measure') + '</th><th>Qwen4-35B-A3B</th><th>Fast · ' + (l === 'es' ? 'antes → después' : 'before → after') + '</th><th>' + (l === 'es' ? 'Lectura' : 'Reading') + '</th></tr></thead><tbody>' +
+        '<tr><td>Prefill</td><td class="num">' + esc(n(base.prefill_tps, 2)) + ' tok/s @ ' + esc(n(base.prefill_tokens)) + '</td><td class="num">' + esc(n(fast.long_a.before_s, 2)) + ' → ' + esc(n(fast.long_a.after_s, 2)) + ' s</td><td>' + esc(n(fast.long_a.tokens)) + ' tokens · ' + esc(pct(fast.long_a.delta_pct)) + '</td></tr>' +
+        '<tr><td>Prefill · segundo tramo</td><td class="num">—</td><td class="num">' + esc(n(fast.long_b.before_s, 2)) + ' → ' + esc(n(fast.long_b.after_s, 2)) + ' s</td><td>' + esc(n(fast.long_b.tokens)) + ' tokens · ' + esc(pct(fast.long_b.delta_pct)) + '</td></tr>' +
+        '<tr><td>Decode @ 2,048</td><td class="num">' + esc(n(base.decode_tps, 2)) + ' tok/s</td><td class="num">' + esc(n(fast.decode_2048.before_tps, 2)) + ' → ' + esc(n(fast.decode_2048.after_tps, 2)) + ' tok/s</td><td>' + esc(pct(fast.decode_2048.delta_pct)) + ' · N=1 ' + (l === 'es' ? 'por brazo' : 'per arm') + '</td></tr>' +
+        '<tr><td>Decode @ 700</td><td class="num">—</td><td class="num">' + esc(n(fast.decode_700.before_min_tps, 2)) + '–' + esc(n(fast.decode_700.before_max_tps, 2)) + ' → ' + esc(n(fast.decode_700.after_g1_tps, 2)) + ' / ' + esc(n(fast.decode_700.after_g2_tps, 2)) + ' / ' + esc(n(fast.decode_700.after_g3_tps, 2)) + '</td><td>' + (l === 'es' ? 'tres réplicas del brazo candidato' : 'three candidate-arm replicas') + '</td></tr>' +
+        '<tr><td>' + (l === 'es' ? 'Código libre' : 'Free code') + '</td><td class="num">—</td><td class="num">' + esc(n(fast.free_code.before_700_tps, 1)) + ' → ' + esc(n(fast.free_code.after_700_tps, 1)) + ' · ' + esc(n(fast.free_code.before_1024_tps, 1)) + ' → ' + esc(n(fast.free_code.after_1024_tps, 1)) + ' tok/s</td><td>@ 700 · @ 1,024 tokens</td></tr>' +
+        '<tr><td>' + (l === 'es' ? 'Carga real' : 'Real load') + '</td><td class="num">' + esc(n(base.load_ready_s)) + ' s · ' + esc(n(base.vram_gib, 2)) + ' GiB</td><td class="num">' + esc(n(fast.vram.before_gib, 2)) + ' → ' + esc(n(fast.vram.after_gib, 2)) + ' GiB</td><td>' + (l === 'es' ? 'VRAM en carga' : 'VRAM under load') + '</td></tr>' +
+        '<tr><td>Swap</td><td class="num">—</td><td class="num">' + esc(n(fast.swap.before_mib)) + ' → ' + esc(n(fast.swap.after_mib)) + ' MiB</td><td>' + (l === 'es' ? 'delta del host' : 'host delta') + '</td></tr>' +
+        '<tr><td>' + (l === 'es' ? 'Batería' : 'Battery') + '</td><td class="num">' + esc(base.battery) + '</td><td class="num">' + esc(fast.battery.registered_run1) + ' → ' + esc(fast.battery.candidate_run1) + '</td><td>' + (l === 'es' ? 'registrado → candidato' : 'registered → candidate') + '</td></tr>' +
+        '<tr><td>' + (l === 'es' ? 'Q2B · calidad ES' : 'Q2B · ES quality') + '</td><td class="num">—</td><td class="num">' + esc(fast.battery.quality_before) + ' → ' + esc(fast.battery.quality_after) + ' / ' + esc(n(fast.battery.quality_total)) + '</td><td>' + esc(n(fast.battery.q2b_cases)) + ' ' + (l === 'es' ? 'casos ·' : 'cases ·') + ' ' + esc(n(fast.battery.q2b_failures)) + ' ' + (l === 'es' ? 'fallos' : 'failures') + '</td></tr>' +
+        '<tr><td>' + (l === 'es' ? 'Arranque en frío aplicado' : 'Applied cold start') + '</td><td class="num">—</td><td class="num">' + esc(n(fast.coldstart.decode_1_tps, 2)) + ' · ' + esc(n(fast.coldstart.decode_2_tps, 2)) + ' tok/s</td><td>' + esc(fast.coldstart.utc) + ' · ' + esc(n(fast.coldstart.violations)) + ' ' + (l === 'es' ? 'violaciones' : 'violations') + '</td></tr>' +
+        '</tbody></table></div>' +
+      th.notes.map(function(x){ return '<div class="note">' + esc(t(x)) + '</div>'; }).join('') +
+      '<p style="margin-top:22px"><a href="SOURCE-SHEET.json">' + (l === 'es' ? 'Hoja de fuentes: una fila por cifra, con archivo y línea →' : 'Source sheet: one row per figure, with file and line →') + '</a></p>' +
+    '</section>' +
+
+    '<section class="section" id="artefactos">' +
+      '<p class="eyebrow">04 / ' + (l === 'es' ? 'Artefactos' : 'Artifacts') + '</p>' +
+      '<h2>' + (l === 'es' ? 'Cuatro versiones conservadas.' : 'Four preserved versions.') + '</h2>' +
+      '<p class="intro">' + (l === 'es' ? 'Cuatro páginas de un solo archivo escritas por el modelo durante la sesión, en orden: v1 landing, v2, v3 y la consolidación final. Se publican saneadas; el texto sigue en español porque es evidencia escrita por el modelo.' : 'Four single-file pages written by the model during the session, in order: v1 landing, v2, v3 and the final consolidation. They are published sanitized; the text remains in Spanish because it is model-authored evidence.') + '</p>' +
+      '<div class="grid">' + arts + '</div>' +
+      '<div class="note"><b>' + esc(qa.seal_schema) + '</b> · ' + esc(t(qa.note)) + '</div>' +
+      '<div class="note warn">' + esc(t(qa.caveat)) + '</div>' +
+    '</section>' +
+
+    '<section class="section" id="simulacion">' +
+      '<p class="eyebrow">05 / ' + (l === 'es' ? 'Simulación y medición' : 'Simulation and measurement') + '</p>' +
+      '<h2>' + esc(t(d.simulation.title)) + '</h2>' +
+      '<div class="grid three">' + sim + '</div>' +
+    '</section>' +
+
+    '<section class="section" id="publicacion">' +
+      '<p class="eyebrow">06 / ' + (l === 'es' ? 'Publicación' : 'Publication') + '</p>' +
+      '<h2>' + esc(t(d.sanitization.title)) + '</h2>' +
+      '<p class="intro">' + esc(t(d.sanitization.summary)) + '</p>' +
+      '<div class="table-scroll"><table class="fjson-card-table">' +
+        '<caption>' + (l === 'es' ? 'Reemplazos declarados por archivo' : 'Declared replacements by file') + '</caption>' +
+        '<thead><tr><th>' + (l === 'es' ? 'Archivo' : 'File') + '</th><th>' + (l === 'es' ? 'Reemplazos' : 'Replacements') + '</th><th>' + (l === 'es' ? 'Regla' : 'Rule') + '</th></tr></thead><tbody>' + sanFiles + '</tbody></table></div>' +
+      '<div class="kv">' +
+        '<div><dt>' + (l === 'es' ? 'Reemplazos totales' : 'Total replacements') + '</dt><dd>' + esc(n(d.sanitization.total)) + '</dd></div>' +
+        '<div><dt>' + (l === 'es' ? 'Referencias externas' : 'External references') + '</dt><dd>' + esc(n(d.sanitization.external_refs)) + '</dd></div>' +
+        '<div><dt>' + (l === 'es' ? 'Constantes de librería revisadas' : 'Reviewed library constants') + '</dt><dd>' + esc(n(d.sanitization.library_runs)) + '</dd></div>' +
+        '<div><dt>' + (l === 'es' ? 'Idioma de los artefactos' : 'Artifact language') + '</dt><dd>' + esc(t(d.sanitization.language_note)) + '</dd></div>' +
+      '</div>' +
+      '<div class="note">' + esc(t(d.sanitization.note)) + '</div>' +
+    '</section>' +
+
+    '<section class="section" id="limites">' +
+      '<p class="eyebrow">07 / ' + (l === 'es' ? 'Límites' : 'Limits') + '</p>' +
+      '<h2>' + esc(t(d.limits.title)) + '</h2>' +
+      '<div class="list">' +
+        '<div><h3>' + (l === 'es' ? 'Alcance' : 'Scope') + '</h3><ul>' + scope + '</ul></div>' +
+        '<div><h3>' + (l === 'es' ? 'No reclamado' : 'Not claimed') + '</h3><ul>' + notClaimed + '</ul></div>' +
+      '</div>' +
+    '</section>' +
+
+    '<section class="section" id="receta">' +
+      '<p class="eyebrow">08 / ' + (l === 'es' ? 'Reproducibilidad' : 'Reproducibility') + '</p>' +
+      '<h2>' + esc(t(d.reproducibility.title)) + '</h2>' +
+      '<p class="intro">' + esc(t(d.reproducibility.intro)) + '</p>' +
+      '<div class="kv">' +
+        '<div><dt>Runtime</dt><dd>' + esc(d.reproducibility.runtime) + ' · ' + esc(d.reproducibility.runtime_commit) + '</dd></div>' +
+        '<div><dt>' + (l === 'es' ? 'Pesos' : 'Weights') + '</dt><dd>' + esc(d.reproducibility.weights) + '</dd></div>' +
+        '<div><dt>Contexto</dt><dd>' + esc(n(d.reproducibility.context_tokens)) + ' · batch ' + esc(n(d.reproducibility.batch)) + ' · ubatch ' + esc(n(d.reproducibility.ubatch)) + '</dd></div>' +
+        '<div><dt>MTP</dt><dd>n-max ' + esc(n(d.reproducibility.spec_draft_n_max)) + ' · reasoning budget ' + esc(n(d.reproducibility.reasoning_budget)) + '</dd></div>' +
+        '<div><dt>' + (l === 'es' ? 'Memoria' : 'Memory') + '</dt><dd>--cache-ram ' + esc(n(d.reproducibility.cache_ram)) + ' · MemoryMax ' + esc(n(d.reproducibility.memory_max_gib)) + ' GiB</dd></div>' +
+        '<div><dt>Flags</dt><dd>' + esc(n(d.reproducibility.flags)) + '</dd></div>' +
+      '</div>' +
+      '<pre><code>' + esc(d.reproducibility.command) + '</code></pre>' +
+      '<div class="note">' + esc(t(d.reproducibility.note)) + '</div>' +
+      '<p style="margin-top:22px"><a href="../index.html">' + (l === 'es' ? 'Volver al índice actual de la galería →' : 'Back to the current gallery index →') + '</a></p>' +
+    '</section>';
+
+    labelCards();
+    document.title = 'FreakingJSON · ' + t(d.title) + ' · ' + d.published_at;
+  }
+
+  // The gallery's shared phone layout hides <thead> and prints each cell's column name from data-label.
+  function labelCards(){
+    document.querySelectorAll('#app table').forEach(function(table){
+      var head = table.tHead && table.tHead.rows[0] ? table.tHead.rows[0].cells : [];
+      var labels = Array.prototype.map.call(head, function(c){ return c.textContent; });
+      Array.prototype.forEach.call(table.tBodies, function(body){
+        Array.prototype.forEach.call(body.rows, function(tr){
+          Array.prototype.forEach.call(tr.cells, function(td, i){ if(labels[i]) td.setAttribute('data-label', labels[i]); });
+        });
+      });
+    });
+  }
+
+  function load(){
+    fetch('data.json').then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function(d){
+      cached = d; render(d);
+    }).catch(function(e){
+      document.getElementById('app').innerHTML = '<p>' + (lang() === 'es' ? 'Cargando evidencia medida… Error: ' : 'Loading measured evidence… Error: ') + esc(e.message) + '. ' + (lang() === 'es' ? 'Abre esta página desde la galería publicada.' : 'Open this page from the published gallery.') + '</p>';
+    });
+  }
+
+  document.addEventListener('fjson:langchange', function(event){
+    var next = event && event.detail && event.detail.lang;
+    if(next === 'en' || next === 'es') document.documentElement.lang = next;
+    if(cached) render(cached);
+  });
+  load();
+})();
+</script>
+<script src="../shared/nav.js" defer></script>
+</body>
+</html>

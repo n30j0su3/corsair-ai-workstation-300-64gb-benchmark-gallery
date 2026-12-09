@@ -34,6 +34,13 @@ This repository publishes interactive benchmark evidence from a **Corsair AI Wor
 - [Read the Qwen4 + Inkling wave](qwen4-inkling-wave-20261205/index.html)
 - [Inspect the structured wave data](qwen4-inkling-wave-20261205/data.json)
 
+### Qwen4-35B-A3B real-work session (2026-12-09)
+
+One 205-minute session on one day with one operator: 150 assistant turns, 181 tool results, 0 abort/error messages, and four preserved artifacts written by the model. The measured Fast runtime uplift (decode 58.40 → 64.04 tok/s at 2,048 tokens) is staged; publishing the wave does not certify that lane.
+
+- [Read the Qwen4 real-work session](qwen4-35b-a3b-real-work-20261209/index.html)
+- [Inspect the structured wave data](qwen4-35b-a3b-real-work-20261209/data.json)
+
 ### Qwen3.8 Flash-Next + MoE Expert Cache
 
 | Lens | Published observation |
@@ -63,6 +70,7 @@ This repository publishes interactive benchmark evidence from a **Corsair AI Wor
 
 | Report | Date | Scope |
 |---|---|---|
+| [Qwen4-35B-A3B real-work session](qwen4-35b-a3b-real-work-20261209/index.html) | 2026-12-09 | One 205-minute session, 150 assistant turns, four model-authored artifacts; Fast uplift staged pending human QA |
 | [Qwen4-35B-A3B + Inkling-2-Mini DSpark](qwen4-inkling-wave-20261205/index.html) | 2026-12-05 | Two on-demand lanes: Qwen4 battery 13/13 and 121,249-token needle; Inkling DSpark +26.5% decode; supervised 3D artifact |
 | [Flash-Next Expert Cache](flash-next-expert-cache-20260912/index.html) | 2026-09-12 | Current decode, prefill, context ladder and public boundaries |
 | [How Flash-Next and 27B are run here](flash-next-execution-20261124/index.html) | 2026-11-24/25 | Executive summary SPA written by Flash-Next itself (EC64 recipe, sustained residency, guards, own authoring metrics, launch commands) |

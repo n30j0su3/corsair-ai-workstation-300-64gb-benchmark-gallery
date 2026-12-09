@@ -1,6 +1,6 @@
 {
   "schema": "fjson-gallery/v2",
-  "updated": "2026-12-05",
+  "updated": "2026-12-09",
   "hardware": {
     "name": "Corsair AI Workstation 300",
     "memory": "64GB UMA",
@@ -697,6 +697,14 @@
   },
   "evidence": [
     {
+      "id": "qwen4-35b-a3b-real-work-20261209",
+      "date": "2026-12-09",
+      "title": "Qwen4-35B-A3B: one real session, four model-authored artifacts",
+      "kind": "report",
+      "href": "qwen4-35b-a3b-real-work-20261209/index.html",
+      "summary": "One 205-minute real-work session with 150 assistant turns and 181 tool results; four preserved artifacts written by the model; the Fast runtime uplift stays staged pending human QA."
+    },
+    {
       "id": "qwen4-inkling-wave-20261205",
       "date": "2026-12-05",
       "title": "Qwen4-35B-A3B + Inkling-2-Mini DSpark",
@@ -952,7 +960,29 @@
       "vram_gib": "29.79 to 30.71",
       "battery": "13/13",
       "qa": "technical and functional PASS; human QA pending",
-      "measured": "2026-12-05"
+      "measured": "2026-12-05",
+      "uplift_2026_12_09": {
+        "recipe": "registered b12973 + shard 1 original → b13018 + MTP shard 2026-12-07",
+        "long_prefill": {
+          "tokens": 119951,
+          "before_s": 272.3,
+          "after_s": 263.91,
+          "delta_pct": -3.08
+        },
+        "decode_2048": {
+          "tokens": 2048,
+          "before_tps": 58.4,
+          "after_tps": 64.04,
+          "delta_pct": 9.66
+        },
+        "cold_start_decode_tps": [
+          61.31,
+          62.77
+        ],
+        "staged": true,
+        "human_qa": "pending",
+        "measured": "2026-12-09"
+      }
     }
   }
 }
