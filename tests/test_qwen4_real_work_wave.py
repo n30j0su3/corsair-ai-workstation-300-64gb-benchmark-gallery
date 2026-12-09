@@ -288,3 +288,11 @@ def test_fast_uplift_is_registered_and_models_rows_are_byte_equal_to_origin_main
     assert _raw_models(current_text) == _raw_models(baseline), "models[] rows changed"
     assert json.loads(current_text)["models"] == json.loads(baseline)["models"]
     assert json.loads(current_text)["latest"]["default"] == "architect-35b-q6"
+
+
+def test_mobile_cards_carry_column_labels_and_headline_is_not_auto_hyphenated():
+    """The shared phone layout hides <thead> and prints each cell's column name from data-label."""
+    html = WAVE_PAGE.read_text(encoding="utf-8")
+    assert "setAttribute('data-label'" in html
+    assert re.search(r"^\s*labelCards\(\);$", html, re.M)
+    assert re.search(r"#app h1\{hyphens:manual\}", html)
