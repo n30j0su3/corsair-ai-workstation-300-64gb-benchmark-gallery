@@ -1,6 +1,6 @@
 {
   "schema": "fjson-gallery/v2",
-  "updated": "2026-12-09",
+  "updated": "2026-12-10",
   "hardware": {
     "name": "Corsair AI Workstation 300",
     "memory": "64GB UMA",
@@ -553,8 +553,8 @@
       "id": "qwen4-35b-a3b-fast",
       "family": "Qwen4",
       "quant": "UD-Q4_K_XL + MTP",
-      "status": "candidate",
-      "role": "staged candidate · batch 4096/1024 · 13/13 · human QA pending · non-default",
+      "status": "certified",
+      "role": "owner-accepted real-work agent · historical benchmark metrics retained · non-default",
       "metrics": {
         "quality": null,
         "passes": "13/13",
@@ -566,7 +566,11 @@
       },
       "evidence": [
         "qwen4-inkling-wave-20261205"
-      ]
+      ],
+      "role_i18n": {
+        "es": "agente aceptado por trabajo real · métricas históricas conservadas · no es default",
+        "en": "owner-accepted real-work agent · historical benchmark metrics retained · non-default"
+      }
     }
   ],
   "rankings": {
@@ -815,6 +819,14 @@
       "kind": "REPORT",
       "href": "flash-next-expert-cache-20260912/index.html",
       "summary": "Qwen3.8 Flash-Next UD-IQ3_XXS lane at 48 MoE-cache slots: 32K/32=32.27 tok/s, 64K/32=34.84, 128K/32=35.76, 128K/48 range 36.33–37.92; 24.2× decode vs 1.57 baseline; exact content 3/3 at every rung."
+    },
+    {
+      "id": "qwen4-native-context-20261210",
+      "date": "2026-12-10",
+      "title": "Qwen4 Fast acceptance and native context closure",
+      "kind": "report",
+      "href": "qwen4-native-context-20261210/index.html",
+      "summary": "Raw capacity observed; native work not completed after controller aborts. Fast owner acceptance stands; ctx stays staged. Pithagoras integration is not Telegram/UI QA."
     }
   ],
   "artifacts": [
@@ -849,7 +861,8 @@
     "status": "Candidate is never presented as production before complete gates.",
     "quality_battery_note": "quality stays null for lanes measured with the 13-case case-v1 battery instead of Bench v2.2; passes records the battery actually run.",
     "speed_note": "Qwen4 and Inkling speed figures come from the 13-case battery and a 121k-122k-token needle; they are indicative and not directly comparable with Bench v2.2 short-prompt timings.",
-    "default_note": "Architect metrics remain the historical Bench v2.2 row; the Mesa 26.2.1 canary (2026-09-01) measured a different runtime revision and is published in latest.architect, not merged into the ranked row."
+    "default_note": "Architect metrics remain the historical Bench v2.2 row; the Mesa 26.2.1 canary (2026-09-01) measured a different runtime revision and is published in latest.architect, not merged into the ranked row.",
+    "ctx_scope_note": "The current context audit uses a different private corpus, not Bench v2.2. Server allocation, raw API tokens and observed native conversation depth are separate; no context champion or quality score is inferred."
   },
   "latest": {
     "status": "CURRENT_ARCHITECT_DEFAULT_QWEN4_INKLING_ON_DEMAND",
@@ -884,6 +897,11 @@
         "measured": "2026-11-24/25",
         "sha256": "0e380590ab734f36abb833f566e2a8ac4fbf8384f1d4625e65b515c656276838",
         "published_sha256": "56a3a06749d4f681faabc708d6736022b1f27f3c83534e21eca4bc652abc3326"
+      },
+      "current_2026_12_10": {
+        "status": "STAGED_NOT_CERTIFIED",
+        "watchdog": "1536 MiB stop / 2560 MiB diagnostics; provisional",
+        "page": "qwen4-native-context-20261210/index.html"
       }
     },
     "qwen4_inkling": {
@@ -954,12 +972,12 @@
     },
     "qwen4_fast": {
       "model": "qwen4-35b-a3b-fast",
-      "status": "STAGED_NOT_CERTIFIED",
+      "status": "CERTIFIED_ON_DEMAND_AGENT_FAST",
       "prefill": "390.55 to 422.63 tok/s (+8.21%) at 121,249 tokens",
       "total_time": "315.27 to 291.47 s (-7.55%)",
       "vram_gib": "29.79 to 30.71",
       "battery": "13/13",
-      "qa": "technical and functional PASS; human QA pending",
+      "qa": "owner acceptance recorded 2026-12-10; artifact-specific visual QA remains separate",
       "measured": "2026-12-05",
       "uplift_2026_12_09": {
         "recipe": "registered b12973 + shard 1 original → b13018 + MTP shard 2026-12-07",
@@ -982,6 +1000,65 @@
         "staged": true,
         "human_qa": "pending",
         "measured": "2026-12-09"
+      },
+      "acceptance_2026_12_10": {
+        "scope": "same registered recipe, owner accepted real work; not approval of every artifact",
+        "page": "qwen4-native-context-20261210/index.html"
+      }
+    },
+    "ctx_native_closure": {
+      "page": "qwen4-native-context-20261210/index.html",
+      "status": {
+        "fast": "CERTIFIED_ON_DEMAND_AGENT_FAST",
+        "ctx": "STAGED_NOT_CERTIFIED",
+        "flash_r6": "STAGED_NOT_CERTIFIED",
+        "default_model": "architect-35b-q6",
+        "pithagoras": "NATIVE_CONTROLLER_GATE_PASS",
+        "telegram_ui_qa": "PENDING_N30"
+      },
+      "allocation": {
+        "server_context": 262144,
+        "pi_context": 196608
+      },
+      "raw": {
+        "prompt_tokens": 198911,
+        "output_tokens": 9190,
+        "prefill_tps": 334.2,
+        "decode_tps": 46.62,
+        "vram_peak_gib": 34.77,
+        "cgroup_peak_gib": 11.0,
+        "min_available_mib": 10588.21,
+        "cgroup_swap_bytes": 0,
+        "oom_events": 0,
+        "task_status": "STRICT_SCHEMA_FAIL",
+        "scope": "one raw API request, not native agent depth or a quality benchmark"
+      },
+      "native": {
+        "status": "FAIL_CONTROLLER_ABORT",
+        "attempts": 2,
+        "completed_tasks": 0,
+        "oom_events": 0,
+        "cgroup_swap_bytes": 0,
+        "vram_peak_gib": 34.63,
+        "min_available_mib": 10618.52,
+        "scope": {
+          "es": "Dos intentos contenidos y no aprobados: el controlador convirtió errores locales de archivos en abortos. Sin tarea nativa completa ni certificación de ctx. La estabilidad de recursos no prueba calidad.",
+          "en": "Two contained, unaccepted attempts: the controller turned local file errors into aborts. No completed native task or ctx certification. Resource stability does not prove quality."
+        },
+        "causes": {
+          "es": [
+            "Ruta incorrecta del recibo bloqueada; el controlador no permitió corregirla.",
+            "Lectura de un archivo de progreso aún inexistente; abortada por el controlador."
+          ],
+          "en": [
+            "Incorrect receipt path blocked; controller did not permit correction.",
+            "Read of a progress file that did not yet exist; controller aborted."
+          ]
+        },
+        "input_max_tokens": 152647,
+        "tool_calls": 4,
+        "tool_errors": 2,
+        "recovered_tool_errors": 0
       }
     }
   }

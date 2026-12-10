@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreakingJSON · Qwen4 · contexto nativo y límites</title><meta name="description" content="Fast aceptada por trabajo real. Memoria, calidad, contexto nativo y QA humana separados con evidencia trazable."><link rel="icon" href="data:,"><style>
+:root{--bg:#080b0d;--panel:#101519;--raise:#151c21;--ink:#f4f7f7;--muted:#91a0a7;--line:#263238;--a:#59e4d1;--b:#ffad66;--good:#b8ef72;--warn:#ffd166}
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}
+a{color:var(--a)}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.wrap{width:min(1180px,calc(100% - 40px));margin:auto}
+.top{padding:22px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;align-items:center;font:700 10px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.top a{text-decoration:none;color:var(--a)}
+.hero{padding:78px 0 58px;border-bottom:3px solid var(--b);display:grid;grid-template-columns:1.5fr .8fr;gap:48px;align-items:end}
+.eyebrow{font:700 10px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--a)}
+h1{font-size:clamp(40px,6.2vw,82px);line-height:.94;letter-spacing:-.055em;margin:16px 0 20px}#app h1{hyphens:manual}
+h1 em{font-style:normal;color:var(--b)}
+.lede{font-size:18px;color:#a7bdc6;max-width:720px;margin:0}
+.verdict{border-left:3px solid var(--warn);padding-left:20px}
+.verdict b{display:block;font-size:24px;line-height:1.15;margin:8px 0 10px}
+.verdict p{margin:0;color:#c3d0d5;font-size:14px}
+.badge{display:inline-block;font:700 9px/1.4 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;border-left:2px solid currentColor;padding-left:7px;color:var(--good)}
+.badge-pending{color:var(--warn)}
+.badge-neutral{color:var(--a)}
+.snapshot{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:36px 0 0}
+.snapshot div{background:var(--panel);padding:20px}
+.snapshot b{display:block;font-size:30px;line-height:1;letter-spacing:-.03em}
+.snapshot span{display:block;margin-top:7px;font:700 10px/1.3 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.section{padding:62px 0;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(30px,4.6vw,52px);line-height:.98;letter-spacing:-.045em;margin:10px 0 8px}
+h3{line-height:1.1}
+.section>p.intro{color:var(--muted);max-width:780px;margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+.grid.three{grid-template-columns:repeat(3,1fr)}
+.card{background:var(--panel);padding:26px}
+.card h3{font-size:22px;margin:6px 0 8px}
+.card p{color:#c3d0d5;font-size:14px}
+.sub{color:var(--muted);font:700 10px/1.4 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:22px}
+.kv div{background:var(--panel);padding:16px 18px}
+.kv dt{color:var(--muted);font:700 9px/1.4 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;margin:0 0 5px}
+.kv dd{margin:0;font-size:15px}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:18px}
+.metric b{display:block;font-size:30px;line-height:1;letter-spacing:-.04em}
+.metric span{display:block;margin-top:5px;font:700 10px/1.35 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.table-scroll{overflow-x:auto;margin-top:22px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:680px}
+caption{text-align:left;color:var(--muted);font:700 10px/1.4 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;padding-bottom:10px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 10px/1.3 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:var(--raise)}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{border-left:3px solid var(--a);background:var(--panel);padding:16px 18px;margin-top:22px;color:#c3d0d5;font-size:14px}
+.note.warn{border-color:var(--warn)}
+.note b{color:var(--ink)}
+.artifact{border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column}
+.artifact .shot{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#0d1117;border-bottom:1px solid var(--line)}
+.artifact .body{padding:22px;display:flex;flex-direction:column;gap:12px;flex:1}
+.artifact h3{margin:0;font-size:21px}
+.hash{display:block;font-size:11px;color:var(--muted);overflow-wrap:anywhere;word-break:break-all}
+.hash b{color:var(--ink);font-weight:700}
+.artifact .open{margin-top:auto;font-weight:700;color:var(--b);text-decoration:none}
+.artifact .open:hover{text-decoration:underline}
+.list{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:24px}
+.list>div{background:var(--panel);padding:24px}
+.list h3{margin:0 0 10px;font-size:18px}
+.list ul{margin:0;padding-left:18px;color:#c3d0d5;font-size:14px}
+.list li{margin-bottom:8px}
+pre{background:#0d1117;border:1px solid var(--line);padding:16px;overflow-x:auto;font-size:12px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.foot{padding:34px 0;color:var(--muted);font:700 10px/1.4 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;display:flex;justify-content:space-between;gap:16px}
+@media(max-width:900px){.hero{grid-template-columns:1fr;gap:28px}.snapshot{grid-template-columns:repeat(2,1fr)}.grid,.grid.three,.kv{grid-template-columns:1fr}.list{grid-template-columns:1fr}}
+@media(max-width:620px){.wrap{width:calc(100% - 28px)}.metrics{grid-template-columns:1fr}table{font-size:13px}th,td{padding:9px 8px}.top a{min-height:44px;display:inline-flex;align-items:center}.foot{flex-wrap:wrap;gap:8px}}
+@media(max-width:480px){#app .snapshot{grid-template-columns:repeat(2,minmax(0,1fr))}#app .snapshot div{min-width:0}#app .snapshot b{font-size:clamp(22px,6vw,30px)}}
+</style></head><body>
+<div class="wrap"><header class="top"><a href="../" data-en="← Gallery index">← Índice de la galería</a><span data-en="FreakingJSON · scoped evidence">FreakingJSON · evidencia por alcance</span></header>
+<main id="app"><p data-en="Loading measured evidence…">Cargando evidencia medida…</p><noscript>JavaScript · data.json</noscript></main>
+<footer class="foot"><span data-en="Original failures retained · no automatic promotion">Fallos originales conservados · sin promoción automática</span><span>2026-12-10</span></footer></div>
+<script>
+(function(){
+'use strict';var cached;
+function esc(v){return String(v==null?'—':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function lang(){return document.documentElement.lang==='en'?'en':'es';}
+function L(es,en){return lang()==='es'?es:en;}
+function t(v){return v&&typeof v==='object'?(v[lang()]||v.es||v.en||'—'):v;}
+function num(v,n){return v==null?L('pendiente','pending'):Number(v).toLocaleString(lang()==='es'?'es-CO':'en-US',{maximumFractionDigits:n==null?2:n});}
+function code(v){return '<code class="hash">'+esc(v).replace(/_/g,'_<wbr>')+'</code>';}
+function kv(label,value){return '<div><dt>'+esc(label)+'</dt><dd>'+value+'</dd></div>';}
+function render(d){
+var raw=d.raw,native=d.native;
+var rows=[
+[L('Entrada medida','Measured input'),num(raw.prompt_tokens,0)+' tokens',L('Una petición API; no profundidad Pi','One API request; not Pi depth')],
+[L('Salida medida','Measured output'),num(raw.output_tokens,0)+' tokens',L('Incluye razonamiento','Includes reasoning')],
+['Prefill',num(raw.prefill_tps,2)+' tok/s',L('Esta carga, no ranking','This workload, not a ranking')],
+['Decode',num(raw.decode_tps,2)+' tok/s',L('Esta carga, no ranking','This workload, not a ranking')],
+[L('Pico VRAM','Peak VRAM'),num(raw.vram_peak_gib,2)+' GiB',L('Memoria del acelerador','Accelerator memory')],
+[L('Pico del cgroup','Cgroup peak'),num(raw.cgroup_peak_gib,2)+' GiB',L('No se suma GTT como RAM extra','GTT is not added as extra RAM')],
+[L('MemAvailable mínimo','Minimum MemAvailable'),num(raw.min_available_mib,2)+' MiB',L('Margen observado, no garantía universal','Observed headroom, not a universal guarantee')],
+[L('Swap del cgroup / OOM','Cgroup swap / OOM'),num(raw.cgroup_swap_bytes,0)+' B / '+num(raw.oom_events,0),L('Sin atribuir el swap global a esta lane','Global swap is not attributed to this lane')]
+];
+var nativeRows=[['input_max_tokens',L('Máximo de entrada nativa observado','Observed maximum native input'),'tokens'],['attempts',L('Intentos conservados','Retained attempts'),''],['completed_tasks',L('Tareas completas aceptadas','Accepted complete tasks'),''],['tool_calls',L('Llamadas de herramientas','Tool calls'),''],['tool_errors',L('Errores locales antes del aborto','Local errors before abort'),''],['oom_events',L('Eventos OOM observados','Observed OOM events'),''],['vram_peak_gib',L('Pico VRAM entre ambos intentos','Peak VRAM across both attempts'),'GiB'],['min_available_mib',L('MemAvailable mínimo entre ambos intentos','Minimum MemAvailable across both attempts'),'MiB']].filter(function(x){return native[x[0]]!=null;}).map(function(x){return kv(x[1],esc(num(native[x[0]],x[0].indexOf('tokens')>=0||x[0].indexOf('calls')>=0||x[0].indexOf('errors')>=0?0:2)+' '+x[2]));}).join('');
+document.getElementById('app').innerHTML=
+'<section class="hero"><div><p class="eyebrow">Qwen4 · '+esc(d.published_at)+'</p><h1>'+esc(t(d.title))+'</h1><p class="lede">'+esc(t(d.description))+'</p></div><aside class="verdict"><p class="eyebrow">'+L('Decisión','Decision')+'</p><b>'+L('Fast aceptada. Ctx sin promoción automática.','Fast accepted. No automatic ctx promotion.')+'</b><p>'+L('Architect sigue como modelo por defecto. El resultado técnico no sustituye la prueba humana de Pithagoras.','Architect remains the default. Technical results do not replace the human Pithagoras test.')+'</p></aside></section>'+
+'<section class="snapshot" aria-label="'+L('Medidas y asignación','Measurements and allocation')+'"><div><b>'+esc(num(raw.prompt_tokens,0))+'</b><span>'+L('tokens API observados','observed API tokens')+'</span></div><div><b>'+esc(num(native.input_max_tokens,0))+'</b><span>'+L('tokens nativos observados','observed native tokens')+'</span></div><div><b>'+esc(num(d.allocation.server_context,0))+'</b><span>'+L('asignación del servidor','server allocation')+'</span></div><div><b>'+esc(num(d.allocation.pi_context,0))+'</b><span>'+L('admisión configurada de Pi','configured Pi admission')+'</span></div></section>'+
+'<section class="section" id="estado"><p class="eyebrow">'+L('Estado actual','Current state')+'</p><h2>'+L('Cada alcance, su veredicto.','Each scope has its verdict.')+'</h2><div class="kv">'+kv('Fast',code(d.status.fast))+kv('Qwen4 ctx',code(d.status.ctx))+kv('Flash r6',code(d.status.flash_r6))+kv(L('Modelo por defecto','Default model'),code(d.status.default_model))+kv(L('Controlador de Pithagoras','Pithagoras controller'),code(d.status.pithagoras))+kv('Telegram / UI',code(d.status.telegram_ui_qa))+'</div></section>'+
+'<section class="section" id="capacidad"><p class="eyebrow">'+L('Capacidad observada','Observed capacity')+'</p><h2>'+L('La memoria pasó. La tarea original no.','Memory held. The original task did not pass.')+'</h2><p class="intro">'+L('Una petición grande comprobó fit y ejecución en ese workload; su salida no superó el contrato estricto. No se convierte esa capacidad en una certificación de calidad.','One large request demonstrated fit and execution for that workload; its output failed the strict contract. Capacity is not converted into quality certification.')+'</p><div class="note warn">'+code(raw.task_status)+'</div><div class="table-scroll"><table class="fjson-card-table"><caption>'+L('Petición API original · observación conservada','Original API request · preserved observation')+'</caption><thead><tr><th>'+L('Medida','Measure')+'</th><th>'+L('Valor','Value')+'</th><th>'+L('Alcance','Scope')+'</th></tr></thead><tbody>'+rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+esc(c)+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div></section>'+
+'<section class="section" id="nativo"><p class="eyebrow">'+L('Trabajo nativo','Native work')+'</p><h2>'+L('Herramientas, salida y cierre real.','Tools, output and actual completion.')+'</h2><div class="note">'+code(native.status)+'</div><div class="kv">'+nativeRows+'</div><p class="intro" style="margin-top:22px">'+esc(t(native.note||native.scope))+'</p><ul>'+((native.causes||{})[lang]||[]).map(function(c){return '<li>'+esc(c)+'</li>';}).join('')+'</ul><div class="note warn"><b>'+L('La corrección previa no fue aceptada. ','The prior correction was not accepted. ')+'</b>'+esc(t(d.prior_repair.cause))+' '+L('Máximo de entrada nativa de ese intento: ','That attempt maximum native input: ')+esc(num(d.prior_repair.native_prompt_max_tokens,0))+' tokens.</div></section>'+
+'<section class="section" id="flash"><p class="eyebrow">Flash-Next</p><h2>'+L('Provisional no significa certificado.','Provisional does not mean certified.')+'</h2><p class="intro">'+esc(t(d.flash.scope))+'</p><div class="kv">'+kv(L('Umbral de parada','Stop threshold'),esc(num(d.flash.watchdog_stop_mib,0))+' MiB')+kv(L('Diagnóstico de presión','Pressure diagnostics'),esc(num(d.flash.watchdog_diagnostic_mib,0))+' MiB')+'</div></section>'+
+'<section class="section" id="limites"><p class="eyebrow">'+L('Cómo leer la evidencia','How to read the evidence')+'</p><h2>'+L('Sin mezclar garantías.','Do not mix guarantees.')+'</h2>'+d.notes.map(function(n){return '<div class="note">'+esc(t(n))+'</div>';}).join('')+'</section>'+
+'<section class="section" id="fuentes"><p class="eyebrow">'+L('Trazabilidad y recetas','Traceability and recipes')+'</p><h2>'+L('Cifras con origen. Historial intacto.','Source-backed numbers. History retained.')+'</h2><p><a href="SOURCE-SHEET.json">'+L('Hoja de fuentes numéricas','Numeric source sheet')+'</a> · <a href="data.json">'+L('Datos de esta página','Page data')+'</a> · <a href="../index.html#rankings">'+L('Rankings y recetas actuales','Rankings and current recipes')+'</a> · <a href="../qwen4-35b-a3b-real-work-20261209/index.html">'+L('Sesión histórica de trabajo real','Historical real-work session')+'</a></p><div class="note">'+L('Las recetas copiables actuales conservan el comando histórico por separado. Las revisiones públicas de pesos se cotejaron por hash; cambiar runtime o pesos no transfiere métricas antiguas al comando nuevo.','Current copyable recipes retain the historical command separately. Public weight revisions were checked by hash; changing runtime or weights does not transfer historical metrics to the new command.')+'</div></section>';
+document.querySelectorAll('#app table').forEach(function(table){var labels=Array.from(table.tHead.rows[0].cells).map(function(c){return c.textContent;});Array.from(table.tBodies[0].rows).forEach(function(row){Array.from(row.cells).forEach(function(cell,i){cell.setAttribute('data-label',labels[i]);});});});
+document.title='FreakingJSON · '+t(d.title)+' · '+d.published_at;
+}
+document.addEventListener('fjson:langchange',function(e){if(e.detail&&e.detail.lang)document.documentElement.lang=e.detail.lang;if(cached)render(cached);});
+fetch('data.json').then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(d){cached=d;render(d);}).catch(function(e){document.getElementById('app').textContent=L('No se pudo cargar la evidencia: ','Could not load evidence: ')+e.message;});
+})();
+</script><script src="../shared/nav.js" defer></script></body></html>

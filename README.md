@@ -10,7 +10,16 @@
 
 This repository publishes interactive benchmark evidence from a **Corsair AI Workstation 300** with 64GB unified memory. It keeps quality, decode, prefill and context as separate lenses, dates every operational claim and distinguishes current state from historical snapshots.
 
-## Current evidence · December 5, 2026
+## Current evidence · December 10, 2026
+
+### Fast acceptance and native context: separate the gates
+
+Fast is owner-accepted for real agent work without changing the protected Architect default. The context variant and Flash r6 remain staged. The new report keeps raw API capacity, the preserved strict failure, the rejected short correction and native work distinct. Both new native attempts were contained but aborted by the controller on local file errors; no complete native task was accepted and no ctx quality certification is claimed. Pithagoras controller/gate integration is not Telegram/UI human QA. Historical benchmark metrics and rankings are unchanged.
+
+- [Read the current native-context evidence and limits](qwen4-native-context-20261210/index.html)
+- [Inspect the source-backed dataset](qwen4-native-context-20261210/data.json)
+- Current recipe popups use b13018 and the verified MTP-updated assets, while preserving each historical command and its metric scope separately.
+
 
 ### Qwen4-35B-A3B + Inkling-2-Mini DSpark · December 5, 2026
 
@@ -36,7 +45,7 @@ This repository publishes interactive benchmark evidence from a **Corsair AI Wor
 
 ### Qwen4-35B-A3B real-work session (2026-12-09)
 
-One 205-minute session on one day with one operator: 150 assistant turns, 181 tool results, 0 abort/error messages, and four preserved artifacts written by the model. The measured Fast runtime uplift (decode 58.40 → 64.04 tok/s at 2,048 tokens) is staged; publishing the wave does not certify that lane.
+One 205-minute session on one day with one operator: 150 assistant turns, 181 tool results, 0 abort/error messages, and four preserved artifacts written by the model. At that dated measurement, the Fast runtime uplift (decode 58.40 → 64.04 tok/s at 2,048 tokens) was staged. The separate December 10 owner acceptance is recorded in the current report; this historical wave is not rewritten.
 
 - [Read the Qwen4 real-work session](qwen4-35b-a3b-real-work-20261209/index.html)
 - [Inspect the structured wave data](qwen4-35b-a3b-real-work-20261209/data.json)

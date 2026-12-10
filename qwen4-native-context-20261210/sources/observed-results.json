@@ -1,0 +1,28 @@
+{
+  "measurements": {
+    "allocation.server_context": 262144,
+    "allocation.pi_context": 196608,
+    "raw.prompt_tokens": 198911,
+    "raw.output_tokens": 9190,
+    "raw.prefill_tps": 334.2,
+    "raw.decode_tps": 46.62,
+    "raw.vram_peak_gib": 34.77,
+    "raw.cgroup_peak_gib": 11.0,
+    "raw.min_available_mib": 10588.21,
+    "raw.cgroup_swap_bytes": 0,
+    "raw.oom_events": 0,
+    "prior_repair.native_prompt_max_tokens": 72990,
+    "native.attempts": 2,
+    "native.completed_tasks": 0,
+    "native.oom_events": 0,
+    "native.cgroup_swap_bytes": 0,
+    "native.vram_peak_gib": 34.63,
+    "native.min_available_mib": 10618.52,
+    "native.input_max_tokens": 152647,
+    "native.tool_calls": 4,
+    "native.tool_errors": 2,
+    "native.recovered_tool_errors": 0,
+    "flash.watchdog_stop_mib": 1536,
+    "flash.watchdog_diagnostic_mib": 2560
+  }
+}

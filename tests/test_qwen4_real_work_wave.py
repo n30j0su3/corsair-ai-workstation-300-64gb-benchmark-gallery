@@ -285,8 +285,15 @@ def test_fast_uplift_is_registered_and_models_rows_are_byte_equal_to_origin_main
         ["git", "show", "origin/main:data/gallery-v2.json"],
         cwd=ROOT, check=True, capture_output=True, text=True).stdout
     current_text = GALLERY.read_text(encoding="utf-8")
-    assert _raw_models(current_text) == _raw_models(baseline), "models[] rows changed"
-    assert json.loads(current_text)["models"] == json.loads(baseline)["models"]
+    # Current status may supersede a historical pending label; never rewrite metrics.
+    current_rows = {x["id"]: x for x in json.loads(current_text)["models"]}
+    original_rows = {x["id"]: x for x in json.loads(baseline)["models"]}
+    assert current_rows.keys() == original_rows.keys()
+    for rid in original_rows:
+        assert current_rows[rid]["metrics"] == original_rows[rid]["metrics"]
+        if rid != "qwen4-35b-a3b-fast":
+            assert current_rows[rid] == original_rows[rid]
+    assert current_rows["qwen4-35b-a3b-fast"]["status"] == "certified"
     assert json.loads(current_text)["latest"]["default"] == "architect-35b-q6"
 
 

@@ -1,0 +1,114 @@
+{
+  "schema": "fjson-gallery-campaign/v1",
+  "id": "qwen4-native-context-20261210",
+  "published_at": "2026-12-10",
+  "title": {
+    "es": "Contexto grande. Evidencia precisa.",
+    "en": "Large context. Precise evidence."
+  },
+  "description": {
+    "es": "Fast aceptada por trabajo real. Capacidad, tarea útil, recuperación y QA humana se verifican por separado. Architect conserva el default.",
+    "en": "Fast accepted through real work. Capacity, useful work, recovery and human QA are verified separately. Architect keeps the default."
+  },
+  "status": {
+    "fast": "CERTIFIED_ON_DEMAND_AGENT_FAST",
+    "ctx": "STAGED_NOT_CERTIFIED",
+    "flash_r6": "STAGED_NOT_CERTIFIED",
+    "default_model": "architect-35b-q6",
+    "pithagoras": "NATIVE_CONTROLLER_GATE_PASS",
+    "telegram_ui_qa": "PENDING_N30"
+  },
+  "allocation": {
+    "server_context": 262144,
+    "pi_context": 196608
+  },
+  "raw": {
+    "prompt_tokens": 198911,
+    "output_tokens": 9190,
+    "prefill_tps": 334.2,
+    "decode_tps": 46.62,
+    "vram_peak_gib": 34.77,
+    "cgroup_peak_gib": 11.0,
+    "min_available_mib": 10588.21,
+    "cgroup_swap_bytes": 0,
+    "oom_events": 0,
+    "task_status": "STRICT_SCHEMA_FAIL",
+    "scope": "one raw API request, not native agent depth or a quality benchmark"
+  },
+  "prior_repair": {
+    "accepted": false,
+    "native_prompt_max_tokens": 72990,
+    "cause": {
+      "es": "El canario estricto abortó ante una lectura fuera de rango. Los archivos del modelo y el fallo se conservaron; no fue un crash de GPU.",
+      "en": "The strict canary aborted on an out-of-range read. Model files and failure were retained; it was not a GPU crash."
+    }
+  },
+  "native": {
+    "status": "FAIL_CONTROLLER_ABORT",
+    "attempts": 2,
+    "completed_tasks": 0,
+    "oom_events": 0,
+    "cgroup_swap_bytes": 0,
+    "vram_peak_gib": 34.63,
+    "min_available_mib": 10618.52,
+    "scope": {
+      "es": "Dos intentos contenidos y no aprobados: el controlador convirtió errores locales de archivos en abortos. Sin tarea nativa completa ni certificación de ctx. La estabilidad de recursos no prueba calidad.",
+      "en": "Two contained, unaccepted attempts: the controller turned local file errors into aborts. No completed native task or ctx certification. Resource stability does not prove quality."
+    },
+    "causes": {
+      "es": [
+        "Ruta incorrecta del recibo bloqueada; el controlador no permitió corregirla.",
+        "Lectura de un archivo de progreso aún inexistente; abortada por el controlador."
+      ],
+      "en": [
+        "Incorrect receipt path blocked; controller did not permit correction.",
+        "Read of a progress file that did not yet exist; controller aborted."
+      ]
+    },
+    "input_max_tokens": 152647,
+    "tool_calls": 4,
+    "tool_errors": 2,
+    "recovered_tool_errors": 0
+  },
+  "flash": {
+    "watchdog_stop_mib": 1536,
+    "watchdog_diagnostic_mib": 2560,
+    "watchdog_certified": false,
+    "scope": {
+      "es": "Receta r6 y piloto de memoria provisionales. No se extrapola la aceptación de Fast ni se borra el historial de Flash-Next.",
+      "en": "Recipe r6 and memory pilot remain provisional. Fast acceptance is not transferred and Flash-Next history is not erased."
+    }
+  },
+  "notes": [
+    {
+      "es": "La configuración del servidor no es una profundidad semántica certificada; la petición API y la conversación Pi son pruebas distintas.",
+      "en": "Server allocation is not certified semantic depth; the API request and Pi conversation are different tests."
+    },
+    {
+      "es": "El FAIL original permanece. Una corrección posterior no convierte el primer pase en un éxito.",
+      "en": "The original FAIL remains. A later correction does not turn the first pass into success."
+    },
+    {
+      "es": "GTT usa memoria del host; no se suma como un banco adicional. El KV activo sigue habilitado aunque los snapshots en RAM estén desactivados.",
+      "en": "GTT uses host memory; it is not another capacity pool. Active KV stays enabled even with RAM snapshots disabled."
+    },
+    {
+      "es": "El controlador de Pithagoras pasó adquisición, gate, respuesta y liberación para Fast y ctx. Eso no sustituye una conversación en Telegram ni QA de UI.",
+      "en": "The Pithagoras controller passed acquisition, gate, response and release for Fast and ctx. That does not replace a Telegram conversation or UI QA."
+    },
+    {
+      "es": "No se alteran los rankings ni las métricas históricas de Bench. Esta tarea de corpus privado no usa la escala de calidad de ese benchmark.",
+      "en": "Historical Bench rankings and metrics remain unchanged. This private-corpus task does not use that benchmark quality scale."
+    },
+    {
+      "es": "El corpus operativo permanece privado: esta página publica resultados proyectados y límites, no una reproducción pública de todos los datos de entrada.",
+      "en": "The operational corpus remains private: this page publishes projected results and limits, not a public reproduction of every input."
+    }
+  ],
+  "links": {
+    "source_sheet": "SOURCE-SHEET.json",
+    "previous": "../qwen4-35b-a3b-real-work-20261209/index.html",
+    "recipes": "../data/model-recipes-v1.json",
+    "native_benchmark": "https://github.com/n30j0su3/fjson-local-model-benchmark"
+  }
+}

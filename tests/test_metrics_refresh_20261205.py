@@ -41,7 +41,7 @@ def test_new_lanes_are_indexed_with_their_real_batteries():
         assert model["evidence"] == [WAVE_ID], f"{mid}: evidence must point at the wave"
     assert models[QWEN4]["status"] == "certified"
     assert models[INKLING]["status"] == "certified"
-    assert models[FAST]["status"] == "candidate"
+    assert models[FAST]["status"] == "certified"  # owner acceptance 2026-12-10
 
 
 def test_new_lane_metrics_tie_to_the_wave_dataset():
@@ -132,10 +132,10 @@ def test_latest_blocks_publish_the_new_lanes_with_their_gates():
     assert inkling["lifecycle"] == "16/16; alias ready in 77 s"
 
     fast = latest["qwen4_fast"]
-    assert fast["status"] == "STAGED_NOT_CERTIFIED"
+    assert fast["status"] == "CERTIFIED_ON_DEMAND_AGENT_FAST"
     assert fast["battery"] == "13/13"
     assert "8.21%" in fast["prefill"] and "121,249" in fast["prefill"]
-    assert "human QA pending" in fast["qa"]
+    assert "owner acceptance" in fast["qa"] and "visual QA remains separate" in fast["qa"]
 
 
 def test_methodology_states_what_is_and_is_not_comparable():

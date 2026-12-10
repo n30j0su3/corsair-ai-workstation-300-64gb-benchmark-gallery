@@ -52,7 +52,7 @@ def test_nav_mobile_menu_contract():
     # The old phone rule removed the labels; the dropdown must keep every name.
     assert not re.search(r"\.fjson-tnav-label\s*\{\s*display:none", src)
     items = src[src.index("var navItems = ["): src.index("  ];", src.index("var navItems = ["))]
-    assert len(re.findall(r"\bid:\s*'", items)) == 8
+    assert len(re.findall(r"\bid:\s*'", items)) == 9
 
 
 def test_nav_scopes_box_sizing_and_keeps_desktop_rules_outside_media():
@@ -177,12 +177,12 @@ def test_mobile_nav_is_56px_with_accessible_disclosure(browser, base_url, width)
         assert panel.is_visible()
         assert page.evaluate("document.documentElement.scrollWidth") <= width + 1
         links = panel.locator(".fjson-tnav-link")
-        assert links.count() == 8
+        assert links.count() == 9
         texts = [t.strip() for t in links.all_inner_texts()]
         assert all(texts), texts
         labels = panel.locator(".fjson-tnav-label")
-        assert labels.count() == 8
-        assert all(labels.nth(i).is_visible() for i in range(8))
+        assert labels.count() == 9
+        assert all(labels.nth(i).is_visible() for i in range(9))
         active = panel.locator('.fjson-tnav-link[aria-current="page"]')
         assert active.count() == 1
         assert "Qwen4" in active.inner_text()
@@ -270,8 +270,8 @@ def test_desktop_nav_render_unchanged(browser, base_url):
             assert not page.locator("#fjson-nav-menu-btn").is_visible()
             assert page.locator(".fjson-tnav-title").is_visible()
             labels = page.locator(".fjson-tnav-link .fjson-tnav-label")
-            assert labels.count() == 8
-            assert all(labels.nth(i).is_visible() for i in range(8))
+            assert labels.count() == 9
+            assert all(labels.nth(i).is_visible() for i in range(9))
             assert page.evaluate("document.documentElement.scrollWidth") <= 1281
         finally:
             ctx.close()
