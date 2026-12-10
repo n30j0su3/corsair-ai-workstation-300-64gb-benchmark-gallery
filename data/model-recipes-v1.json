@@ -764,114 +764,120 @@
       }
     },
     "qwen4-35b-a3b-ud-q4-k-xl": {
-      "title": "Qwen4 35B A3B UD-Q4_K_XL · certified on-demand (131K, MTP2, reasoning 4096)",
+      "title": "Qwen4 base · current b13018 + MTP update",
       "model_file": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
       "mmproj": "mmproj-BF16.gguf",
       "draft_model": null,
-      "source": "MiniV · lane qwen4-35b-a3b · lectura 2026-12-05",
+      "source": "Operational snapshot 2026-12-10; historical benchmark command retained",
       "source_sha256": "ff2722bef3ab45e87416bccb594ba44a8c5c6db452b51cb03d3d158d23bd2e27",
       "original_source_revision": "baa46a43ed24a6d0a8f058087cab2cae7f4e84cd",
-      "download_revision": "85a51187d937d87d799be9a10fa30732ee31432c",
-      "source_revision_note": "Public download source updated; the three file SHA-256 values match the measured weights. The original token is preserved here and was not silently repaired.",
-      "command": "llama-server -m Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf -ngl 999 --fit off -fa on --jinja --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU --spec-type draft-mtp --spec-draft-n-max 2 -t 7 -b 2048 -ub 512 -c 131072 --alias qwen4-35b-a3b --metrics --slots --mmproj mmproj-BF16.gguf --reasoning on --reasoning-budget 4096 --reasoning-budget-message 'Now stop thinking and produce the final deliverable. Be concrete and complete.' --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0",
+      "download_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+      "source_revision_note": "Current public revision metadata matches every measured active asset by SHA-256; original_source_revision is historical and is not repaired.",
+      "command": "llama-server -m Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf --cache-ram 0 -ngl 999 --fit off -fa on --jinja --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU --spec-type draft-mtp --spec-draft-n-max 2 -t 7 -b 2048 -ub 512 -c 131072 --alias qwen4-35b-a3b --metrics --slots --mmproj mmproj-BF16.gguf --reasoning on --reasoning-budget 4096 --reasoning-budget-message 'Now stop thinking and produce the final deliverable. Be concrete and complete.' --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0",
       "upstream_equivalent": null,
-      "fork_note": "Requires llama.cpp b12973 for qwen4exp; exact binary sha pinned.",
-      "notes": "CERTIFIED_ON_DEMAND_STANDALONE_AGENT_QWEN4 (non-default; Architect remains the protected router default). Spec: UD-Q4_K_XL + MTP2, 131K context, reasoning budget 4096, BF16 mmproj. Benchmarks are unchanged from the 2026-12-04 certification battery: 13/13, needle 121,249 tokens 5/5, decode ~63 tok/s in the battery. This recipe is a 2026-12-05 live read, not a new measurement.",
-      "runtime": "llama.cpp b12973 (commit 59b716523) · Vulkan · Mesa RADV 26.2.1",
-      "requirements": "Download the two UD-Q4_K_XL shards and mmproj-BF16.gguf from unsloth/Qwen4-35B-A3B-GGUF at public download revision 85a51187d937d87d799be9a10fa30732ee31432c; the recipe assets list carries each basename, SHA-256 and public URL. The audit also preserves original_source_revision baa46a43ed24a6d0a8f058087cab2cae7f4e84cd; that token was format-valid but its public revision API answered 404, so it was not silently repaired or used as a download claim. At the download revision the three file SHA-256 values match the certified local weights. Place the basenames together in the working directory; split GGUF shards must stay together. Use llama-server from llama.cpp b12973 (commit 59b716523) with Vulkan and an isolated Mesa RADV 26.2.1 environment. The measured host used GTT pages 16231920; treat that as a host-specific condition, not a universal requirement. The command starts only llama-server: it does not manage the router service, systemd units or custody. Engram is embedded in the GGUF shards and is demand-paged with --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU; there is no separate Engram/VMAP/sidecar file and no expert-cache profile. Run the command manually only when the GPU and memory are free; on MiniV use the official lane selector/custody and do not launch it alongside the resident router.",
-      "source_url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/85a51187d937d87d799be9a10fa30732ee31432c",
+      "fork_note": "Current command uses llama.cpp b13018 and its adjacent Vulkan libraries, not the historical b12973 command.",
+      "notes": "Current operational recipe; historical benchmark figures belong to historical_command/historical_runtime, not automatically to this revision. CERTIFIED_ON_DEMAND_STANDALONE_AGENT_QWEN4. RAM prompt snapshots disabled; active KV retained. The bare command does not acquire custody.",
+      "runtime": "llama.cpp b13018 (c053e54d6), Vulkan, Mesa RADV26.2.1",
+      "requirements": "Use the exact current assets listed below with official llama.cpp b13018 and its adjacent Vulkan libraries. Keep both shards together. These are MTP-updated weights, not the original historical shard. The measured host uses an isolated Mesa RADV26.2.1 environment. Never sum GTT as additional RAM. Manual launch does not acquire router custody: only run on an otherwise free accelerator with adequate host headroom. Historical benchmark values are not transferred to this command.",
+      "source_url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/3260a77d6f04ad2a5b227b1915b6a1d148140fad",
       "status": "CERTIFIED_ON_DEMAND_STANDALONE_AGENT_QWEN4",
       "assets": [
         {
           "basename": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
-          "sha256": "c70ce391c1a6bb464837e52c5c5648292cb48b7ab38fb01b2238ed0676b97cb8",
-          "source_url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf?download=true"
+          "sha256": "df7f699db92f4950ec820c89925eb40d912ea6a4c3f0388610b37ffe8a9421e6",
+          "source_url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf?download=true"
         },
         {
           "basename": "Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
           "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
-          "source_url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf?download=true"
+          "source_url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf?download=true"
         },
         {
           "basename": "mmproj-BF16.gguf",
           "sha256": "db3ccef727493272bd338ca87a3e186caaf5fe442118de1c561f7e07ac15a70e",
-          "source_url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/mmproj-BF16.gguf?download=true"
+          "source_url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/mmproj-BF16.gguf?download=true"
         }
       ],
-      "requires_remeasure": false,
+      "requires_remeasure": true,
       "i18n": {
         "es": {
-          "title": "Qwen4 35B A3B UD-Q4_K_XL · bajo demanda certificada (131K, MTP2, razonamiento 4096)",
-          "notes": "CERTIFIED_ON_DEMAND_STANDALONE_AGENT_QWEN4 (no default; Architect sigue siendo el default protegido del router). Spec: UD-Q4_K_XL + MTP2, contexto 131K, presupuesto de razonamiento 4096, mmproj BF16. Los benchmarks no cambian respecto de la batería de certificación del 2026-12-04: 13/13, aguja de 121,249 tokens 5/5, decode ~63 tok/s en la batería. Esta receta es una lectura live del 2026-12-05, no una medición nueva.",
-          "source": "MiniV · lane qwen4-35b-a3b · lectura 2026-12-05",
-          "requirements": "Descarga los dos shards UD-Q4_K_XL y mmproj-BF16.gguf de unsloth/Qwen4-35B-A3B-GGUF en la revisión pública de descarga 85a51187d937d87d799be9a10fa30732ee31432c; la lista de assets de la receta incluye cada basename, SHA-256 y URL pública. La auditoría conserva además original_source_revision baa46a43ed24a6d0a8f058087cab2cae7f4e84cd; ese token era válido en formato pero su API de revisión pública respondió 404, así que no se reparó en silencio ni se usó como fuente de descarga. En la revisión de descarga los SHA-256 de los tres archivos coinciden con los pesos locales certificados. Coloca los basenames juntos en el directorio de trabajo; los shards GGUF divididos deben permanecer juntos. Usa llama-server de llama.cpp b12973 (commit 59b716523) con Vulkan y un entorno aislado Mesa RADV 26.2.1. El host medido usó GTT pages 16231920; trátalo como una condición específica del host, no como requisito universal. El comando arranca sólo llama-server: no gestiona el servicio del router, unidades systemd ni custodia. Engram está embebido en los shards GGUF y se lee bajo demanda con --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU; no hay archivo Engram/VMAP/sidecar separado ni perfil de expert-cache. Ejecuta el comando manualmente sólo con GPU y memoria libres; en MiniV usa el selector/custodia oficial de la lane y no lo lances junto al router residente.",
-          "fork_note": "Requiere llama.cpp b12973 (commit 59b716523) para qwen4exp; el binario está fijado por SHA-256 en la auditoría de origen.",
-          "runtime": "llama.cpp b12973 (commit 59b716523) · Vulkan · Mesa RADV 26.2.1"
+          "title": "Qwen4 base · actual b13018 + MTP actualizado",
+          "notes": "Receta operativa actual. Las métricas históricas corresponden a historical_command/historical_runtime, no automáticamente a esta revisión. CERTIFIED_ON_DEMAND_STANDALONE_AGENT_QWEN4. Snapshots de prompt en RAM desactivados; KV activo conservado. El comando no adquiere custodia.",
+          "source": "Snapshot operativo 2026-12-10; comando histórico conservado",
+          "requirements": "Usa los assets actuales exactos de la lista con llama.cpp oficial b13018 y sus bibliotecas Vulkan adyacentes. Mantén juntos ambos shards. Son los pesos con MTP actualizado, no el shard histórico original. El equipo medido usa Mesa RADV26.2.1 aislado. No sumes GTT como RAM adicional. El lanzamiento manual no adquiere custodia del router: sólo ejecútalo con el acelerador libre y margen suficiente en el host. Las métricas históricas no se transfieren a este comando.",
+          "fork_note": "Runtime actual b13018; la receta histórica b12973 permanece separada.",
+          "runtime": "llama.cpp b13018 (c053e54d6), Vulkan, Mesa RADV26.2.1"
         },
         "en": {
-          "title": "Qwen4 35B A3B UD-Q4_K_XL · certified on-demand (131K, MTP2, reasoning 4096)",
-          "notes": "CERTIFIED_ON_DEMAND_STANDALONE_AGENT_QWEN4 (non-default; Architect remains the protected router default). Spec: UD-Q4_K_XL + MTP2, 131K context, reasoning budget 4096, BF16 mmproj. Benchmarks are unchanged from the 2026-12-04 certification battery: 13/13, needle 121,249 tokens 5/5, decode ~63 tok/s in the battery. This recipe is a 2026-12-05 live read, not a new measurement.",
-          "source": "MiniV · lane qwen4-35b-a3b · read 2026-12-05",
-          "requirements": "Download the two UD-Q4_K_XL shards and mmproj-BF16.gguf from unsloth/Qwen4-35B-A3B-GGUF at public download revision 85a51187d937d87d799be9a10fa30732ee31432c; the recipe assets list carries each basename, SHA-256 and public URL. The audit also preserves original_source_revision baa46a43ed24a6d0a8f058087cab2cae7f4e84cd; that token was format-valid but its public revision API answered 404, so it was not silently repaired or used as a download claim. At the download revision the three file SHA-256 values match the certified local weights. Place the basenames together in the working directory; split GGUF shards must stay together. Use llama-server from llama.cpp b12973 (commit 59b716523) with Vulkan and an isolated Mesa RADV 26.2.1 environment. The measured host used GTT pages 16231920; treat that as a host-specific condition, not a universal requirement. The command starts only llama-server: it does not manage the router service, systemd units or custody. Engram is embedded in the GGUF shards and is demand-paged with --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU; there is no separate Engram/VMAP/sidecar file and no expert-cache profile. Run the command manually only when the GPU and memory are free; on MiniV use the official lane selector/custody and do not launch it alongside the resident router.",
-          "fork_note": "Requires llama.cpp b12973 for qwen4exp; exact binary sha pinned.",
-          "runtime": "llama.cpp b12973 (commit 59b716523) · Vulkan · Mesa RADV 26.2.1"
+          "title": "Qwen4 base · current b13018 + MTP update",
+          "notes": "Current operational recipe; historical benchmark figures belong to historical_command/historical_runtime, not automatically to this revision. CERTIFIED_ON_DEMAND_STANDALONE_AGENT_QWEN4. RAM prompt snapshots disabled; active KV retained. The bare command does not acquire custody.",
+          "source": "Operational snapshot 2026-12-10; historical benchmark command retained",
+          "requirements": "Use the exact current assets listed below with official llama.cpp b13018 and its adjacent Vulkan libraries. Keep both shards together. These are MTP-updated weights, not the original historical shard. The measured host uses an isolated Mesa RADV26.2.1 environment. Never sum GTT as additional RAM. Manual launch does not acquire router custody: only run on an otherwise free accelerator with adequate host headroom. Historical benchmark values are not transferred to this command.",
+          "fork_note": "Current runtime b13018; historical b12973 recipe remains separate.",
+          "runtime": "llama.cpp b13018 (c053e54d6), Vulkan, Mesa RADV26.2.1"
         }
-      }
+      },
+      "historical_command": "llama-server -m Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf -ngl 999 --fit off -fa on --jinja --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU --spec-type draft-mtp --spec-draft-n-max 2 -t 7 -b 2048 -ub 512 -c 131072 --alias qwen4-35b-a3b --metrics --slots --mmproj mmproj-BF16.gguf --reasoning on --reasoning-budget 4096 --reasoning-budget-message 'Now stop thinking and produce the final deliverable. Be concrete and complete.' --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0",
+      "historical_runtime": "llama.cpp b12973 (commit 59b716523) · Vulkan · Mesa RADV 26.2.1",
+      "historical_notes": "CERTIFIED_ON_DEMAND_STANDALONE_AGENT_QWEN4 (non-default; Architect remains the protected router default). Spec: UD-Q4_K_XL + MTP2, 131K context, reasoning budget 4096, BF16 mmproj. Benchmarks are unchanged from the 2026-12-04 certification battery: 13/13, needle 121,249 tokens 5/5, decode ~63 tok/s in the battery. This recipe is a 2026-12-05 live read, not a new measurement."
     },
     "qwen4-35b-a3b-fast": {
-      "title": "Qwen4 35B A3B UD-Q4_K_XL · FAST staged candidate (131K, batch 4096/1024, MTP2)",
+      "title": "Qwen4 Fast · current b13018 + MTP update",
       "model_file": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
       "mmproj": "mmproj-BF16.gguf",
       "draft_model": null,
-      "source": "MiniV · lane qwen4-35b-a3b-fast · lectura 2026-12-05",
+      "source": "Operational snapshot 2026-12-10; historical benchmark command retained",
       "source_sha256": "ff2722bef3ab45e87416bccb594ba44a8c5c6db452b51cb03d3d158d23bd2e27",
       "original_source_revision": "baa46a43ed24a6d0a8f058087cab2cae7f4e84cd",
-      "download_revision": "85a51187d937d87d799be9a10fa30732ee31432c",
-      "source_revision_note": "Public download source updated; the three file SHA-256 values match the measured weights. The original token is preserved here and was not silently repaired.",
-      "command": "llama-server -m Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf -ngl 999 --fit off -fa on --jinja --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU --spec-type draft-mtp --spec-draft-n-max 2 -t 7 -b 4096 -ub 1024 -c 131072 --alias qwen4-35b-a3b-fast --metrics --slots --mmproj mmproj-BF16.gguf --reasoning on --reasoning-budget 4096 --reasoning-budget-message 'Now stop thinking and produce the final deliverable. Be concrete and complete.' --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0",
+      "download_revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+      "source_revision_note": "Current public revision metadata matches every measured active asset by SHA-256; original_source_revision is historical and is not repaired.",
+      "command": "llama-server -m Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf --cache-ram 0 -ngl 999 --fit off -fa on --jinja --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU --spec-type draft-mtp --spec-draft-n-max 2 -t 7 -b 4096 -ub 1024 -c 131072 --alias qwen4-35b-a3b-fast --metrics --slots --mmproj mmproj-BF16.gguf --reasoning on --reasoning-budget 4096 --reasoning-budget-message 'Now stop thinking and produce the final deliverable. Be concrete and complete.' --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0",
       "upstream_equivalent": null,
-      "fork_note": "Requires llama.cpp b12973 for qwen4exp; exact binary sha pinned.",
-      "notes": "STAGED_NOT_CERTIFIED. Same weights as Qwen4 base; batch 4096/1024, 131K context, MTP2, reasoning budget 4096. Prefill 422.63 tok/s at 121,249 tokens (+8.21% vs base in the same window); no decode gain demonstrated. Benchmarks are unchanged and this recipe does not promote the lane.",
-      "runtime": "llama.cpp b12973 (commit 59b716523) · Vulkan · Mesa RADV 26.2.1",
-      "requirements": "Download the two UD-Q4_K_XL shards and mmproj-BF16.gguf from unsloth/Qwen4-35B-A3B-GGUF at public download revision 85a51187d937d87d799be9a10fa30732ee31432c; the recipe assets list carries each basename, SHA-256 and public URL. The audit also preserves original_source_revision baa46a43ed24a6d0a8f058087cab2cae7f4e84cd; that token was format-valid but its public revision API answered 404, so it was not silently repaired or used as a download claim. At the download revision the three file SHA-256 values match the certified local weights. Place the basenames together in the working directory; split GGUF shards must stay together. Use llama-server from llama.cpp b12973 (commit 59b716523) with Vulkan and an isolated Mesa RADV 26.2.1 environment. The measured host used GTT pages 16231920; treat that as a host-specific condition, not a universal requirement. This is the staged FAST candidate only: do not promote Fast or present it as certified. The command starts only llama-server: it does not manage the router service, systemd units or custody. Engram is embedded in the GGUF shards and is demand-paged with --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU; there is no separate Engram/VMAP/sidecar file and no expert-cache profile. Run the command manually only when the GPU and memory are free; on MiniV use the official lane selector/custody and do not launch it alongside the resident router.",
-      "source_url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/85a51187d937d87d799be9a10fa30732ee31432c",
-      "status": "STAGED_NOT_CERTIFIED",
+      "fork_note": "Current command uses llama.cpp b13018 and its adjacent Vulkan libraries, not the historical b12973 command.",
+      "notes": "Current operational recipe; historical benchmark figures belong to historical_command/historical_runtime, not automatically to this revision. CERTIFIED_ON_DEMAND_AGENT_FAST. RAM prompt snapshots disabled; active KV retained. The bare command does not acquire custody.",
+      "runtime": "llama.cpp b13018 (c053e54d6), Vulkan, Mesa RADV26.2.1",
+      "requirements": "Use the exact current assets listed below with official llama.cpp b13018 and its adjacent Vulkan libraries. Keep both shards together. These are MTP-updated weights, not the original historical shard. The measured host uses an isolated Mesa RADV26.2.1 environment. Never sum GTT as additional RAM. Manual launch does not acquire router custody: only run on an otherwise free accelerator with adequate host headroom. Historical benchmark values are not transferred to this command.",
+      "source_url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+      "status": "CERTIFIED_ON_DEMAND_AGENT_FAST",
       "assets": [
         {
           "basename": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
-          "sha256": "c70ce391c1a6bb464837e52c5c5648292cb48b7ab38fb01b2238ed0676b97cb8",
-          "source_url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf?download=true"
+          "sha256": "df7f699db92f4950ec820c89925eb40d912ea6a4c3f0388610b37ffe8a9421e6",
+          "source_url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf?download=true"
         },
         {
           "basename": "Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
           "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
-          "source_url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf?download=true"
+          "source_url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf?download=true"
         },
         {
           "basename": "mmproj-BF16.gguf",
           "sha256": "db3ccef727493272bd338ca87a3e186caaf5fe442118de1c561f7e07ac15a70e",
-          "source_url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/mmproj-BF16.gguf?download=true"
+          "source_url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/mmproj-BF16.gguf?download=true"
         }
       ],
-      "requires_remeasure": false,
+      "requires_remeasure": true,
       "i18n": {
         "es": {
-          "title": "Qwen4 35B A3B UD-Q4_K_XL · candidata FAST en staging (131K, batch 4096/1024, MTP2)",
-          "notes": "STAGED_NOT_CERTIFIED. Mismos pesos que Qwen4 base; batch 4096/1024, contexto 131K, MTP2, presupuesto de razonamiento 4096. Prefill 422.63 tok/s a 121,249 tokens (+8.21% frente a base en la misma ventana); no se demostró mejora de decode. Los benchmarks no cambian y esta receta no promueve la lane.",
-          "source": "MiniV · lane qwen4-35b-a3b-fast · lectura 2026-12-05",
-          "requirements": "Descarga los dos shards UD-Q4_K_XL y mmproj-BF16.gguf de unsloth/Qwen4-35B-A3B-GGUF en la revisión pública de descarga 85a51187d937d87d799be9a10fa30732ee31432c; la lista de assets de la receta incluye cada basename, SHA-256 y URL pública. La auditoría conserva además original_source_revision baa46a43ed24a6d0a8f058087cab2cae7f4e84cd; ese token era válido en formato pero su API de revisión pública respondió 404, así que no se reparó en silencio ni se usó como fuente de descarga. En la revisión de descarga los SHA-256 de los tres archivos coinciden con los pesos locales certificados. Coloca los basenames juntos en el directorio de trabajo; los shards GGUF divididos deben permanecer juntos. Usa llama-server de llama.cpp b12973 (commit 59b716523) con Vulkan y un entorno aislado Mesa RADV 26.2.1. El host medido usó GTT pages 16231920; trátalo como una condición específica del host, no como requisito universal. Esto es sólo la candidata FAST en staging: no promuevas Fast ni la presentes como certificada. El comando arranca sólo llama-server: no gestiona el servicio del router, unidades systemd ni custodia. Engram está embebido en los shards GGUF y se lee bajo demanda con --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU; no hay archivo Engram/VMAP/sidecar separado ni perfil de expert-cache. Ejecuta el comando manualmente sólo con GPU y memoria libres; en MiniV usa el selector/custodia oficial de la lane y no lo lances junto al router residente.",
-          "fork_note": "Requiere llama.cpp b12973 (commit 59b716523) para qwen4exp; el binario está fijado por SHA-256 en la auditoría de origen.",
-          "runtime": "llama.cpp b12973 (commit 59b716523) · Vulkan · Mesa RADV 26.2.1"
+          "title": "Qwen4 Fast · actual b13018 + MTP actualizado",
+          "notes": "Receta operativa actual. Las métricas históricas corresponden a historical_command/historical_runtime, no automáticamente a esta revisión. CERTIFIED_ON_DEMAND_AGENT_FAST. Snapshots de prompt en RAM desactivados; KV activo conservado. El comando no adquiere custodia.",
+          "source": "Snapshot operativo 2026-12-10; comando histórico conservado",
+          "requirements": "Usa los assets actuales exactos de la lista con llama.cpp oficial b13018 y sus bibliotecas Vulkan adyacentes. Mantén juntos ambos shards. Son los pesos con MTP actualizado, no el shard histórico original. El equipo medido usa Mesa RADV26.2.1 aislado. No sumes GTT como RAM adicional. El lanzamiento manual no adquiere custodia del router: sólo ejecútalo con el acelerador libre y margen suficiente en el host. Las métricas históricas no se transfieren a este comando.",
+          "fork_note": "Runtime actual b13018; la receta histórica b12973 permanece separada.",
+          "runtime": "llama.cpp b13018 (c053e54d6), Vulkan, Mesa RADV26.2.1"
         },
         "en": {
-          "title": "Qwen4 35B A3B UD-Q4_K_XL · FAST staged candidate (131K, batch 4096/1024, MTP2)",
-          "notes": "STAGED_NOT_CERTIFIED. Same weights as Qwen4 base; batch 4096/1024, 131K context, MTP2, reasoning budget 4096. Prefill 422.63 tok/s at 121,249 tokens (+8.21% vs base in the same window); no decode gain demonstrated. Benchmarks are unchanged and this recipe does not promote the lane.",
-          "source": "MiniV · lane qwen4-35b-a3b-fast · read 2026-12-05",
-          "requirements": "Download the two UD-Q4_K_XL shards and mmproj-BF16.gguf from unsloth/Qwen4-35B-A3B-GGUF at public download revision 85a51187d937d87d799be9a10fa30732ee31432c; the recipe assets list carries each basename, SHA-256 and public URL. The audit also preserves original_source_revision baa46a43ed24a6d0a8f058087cab2cae7f4e84cd; that token was format-valid but its public revision API answered 404, so it was not silently repaired or used as a download claim. At the download revision the three file SHA-256 values match the certified local weights. Place the basenames together in the working directory; split GGUF shards must stay together. Use llama-server from llama.cpp b12973 (commit 59b716523) with Vulkan and an isolated Mesa RADV 26.2.1 environment. The measured host used GTT pages 16231920; treat that as a host-specific condition, not a universal requirement. This is the staged FAST candidate only: do not promote Fast or present it as certified. The command starts only llama-server: it does not manage the router service, systemd units or custody. Engram is embedded in the GGUF shards and is demand-paged with --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU; there is no separate Engram/VMAP/sidecar file and no expert-cache profile. Run the command manually only when the GPU and memory are free; on MiniV use the official lane selector/custody and do not launch it alongside the resident router.",
-          "fork_note": "Requires llama.cpp b12973 for qwen4exp; exact binary sha pinned.",
-          "runtime": "llama.cpp b12973 (commit 59b716523) · Vulkan · Mesa RADV 26.2.1"
+          "title": "Qwen4 Fast · current b13018 + MTP update",
+          "notes": "Current operational recipe; historical benchmark figures belong to historical_command/historical_runtime, not automatically to this revision. CERTIFIED_ON_DEMAND_AGENT_FAST. RAM prompt snapshots disabled; active KV retained. The bare command does not acquire custody.",
+          "source": "Operational snapshot 2026-12-10; historical benchmark command retained",
+          "requirements": "Use the exact current assets listed below with official llama.cpp b13018 and its adjacent Vulkan libraries. Keep both shards together. These are MTP-updated weights, not the original historical shard. The measured host uses an isolated Mesa RADV26.2.1 environment. Never sum GTT as additional RAM. Manual launch does not acquire router custody: only run on an otherwise free accelerator with adequate host headroom. Historical benchmark values are not transferred to this command.",
+          "fork_note": "Current runtime b13018; historical b12973 recipe remains separate.",
+          "runtime": "llama.cpp b13018 (c053e54d6), Vulkan, Mesa RADV26.2.1"
         }
-      }
+      },
+      "historical_command": "llama-server -m Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf -ngl 999 --fit off -fa on --jinja --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU --spec-type draft-mtp --spec-draft-n-max 2 -t 7 -b 4096 -ub 1024 -c 131072 --alias qwen4-35b-a3b-fast --metrics --slots --mmproj mmproj-BF16.gguf --reasoning on --reasoning-budget 4096 --reasoning-budget-message 'Now stop thinking and produce the final deliverable. Be concrete and complete.' --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0",
+      "historical_runtime": "llama.cpp b12973 (commit 59b716523) · Vulkan · Mesa RADV 26.2.1",
+      "historical_notes": "STAGED_NOT_CERTIFIED. Same weights as Qwen4 base; batch 4096/1024, 131K context, MTP2, reasoning budget 4096. Prefill 422.63 tok/s at 121,249 tokens (+8.21% vs base in the same window); no decode gain demonstrated. Benchmarks are unchanged and this recipe does not promote the lane."
     },
     "inkling-2-mini-ud-q4-k-xl-dspark": {
       "title": "Inkling-2 Mini UD-Q4_K_XL · chat + DSpark (131K, reasoning 2048)",

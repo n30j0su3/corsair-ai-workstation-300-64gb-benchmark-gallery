@@ -24,6 +24,7 @@
     { href: prefix + 'flash-next-expert-cache-20260912/index.html', icon: '◈', labelEn: 'Flash-Next',    labelEs: 'Flash-Next',   id: 'flash-next' },
     { href: prefix + 'qwen4-inkling-wave-20261205/index.html',      icon: '◐', labelEn: 'Qwen4+Inkling', labelEs: 'Qwen4+Inkling', id: 'qwen4-inkling' },
     { href: prefix + 'qwen4-35b-a3b-real-work-20261209/index.html', icon: '◑', labelEn: 'Qwen4 Real Work', labelEs: 'Qwen4 Trabajo Real', id: 'qwen4-real-work' },
+    { href: prefix + 'qwen4-native-context-20261210/index.html', icon: '◒', labelEn: 'Native Context', labelEs: 'Contexto nativo', shortLabel: 'Ctx', id: 'qwen4-native-context' },
     { href: prefix + 'best-real-bench/index.html',                  icon: '🚀', labelEn: 'Best-Real',     labelEs: 'Best-Real',    id: 'best-real' },
     { href: prefix + 'context-ladder-20260710/index.html',          icon: '🧭', labelEn: '120K Ladder',   labelEs: 'Ladder 120K',  id: 'context-ladder' },
     { href: prefix + 'dflash-bench/index.html',                     icon: '⚡', labelEn: 'DFlash',        labelEs: 'DFlash',       id: 'dflash' },
@@ -58,7 +59,7 @@
 
   navItems.forEach(function(item){
     var isActive = item.id === activeId;
-    navHTML += '<a href="' + item.href + '" class="fjson-tnav-link' + (isActive ? ' fjson-tnav-active' : '') + '"' + (isActive ? ' aria-current="page"' : '') + ' data-label-en="' + item.labelEn + '" data-label-es="' + item.labelEs + '">' +
+    navHTML += '<a href="' + item.href + '" class="fjson-tnav-link' + (isActive ? ' fjson-tnav-active' : '') + '"' + (isActive ? ' aria-current="page"' : '') + ' data-label-en="' + item.labelEn + '" data-label-es="' + item.labelEs + '"' + (item.shortLabel ? ' data-short-label="' + item.shortLabel + '"' : '') + '>' +
       '<span class="fjson-tnav-icon">' + item.icon + '</span>' +
       '<span class="fjson-tnav-label" data-label-en="' + item.labelEn + '" data-label-es="' + item.labelEs + '">' + item.labelEs + '</span>' +
       '</a>';
@@ -269,7 +270,9 @@
       var label = lang === 'en' ? link.getAttribute('data-label-en') : link.getAttribute('data-label-es');
       if (label) link.setAttribute('aria-label', label);
       var span = link.querySelector('.fjson-tnav-label');
-      if (span && label && span.textContent !== label) span.textContent = label;
+      var shown = window.innerWidth >= 1024 && link.getAttribute('data-short-label') ? link.getAttribute('data-short-label') : label;
+      if (label) link.setAttribute('title', label);
+      if (span && shown && span.textContent !== shown) span.textContent = shown;
     });
     var menuLabel = document.querySelector('.fjson-tnav-menu-label');
     if(menuLabel){
@@ -554,6 +557,7 @@
 
   var resizeTimer = null;
   window.addEventListener('resize', function(){
+    setNavLabels(currentLang);
     syncNavHeight();
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function(){ decorateTables(currentLang); }, 120);

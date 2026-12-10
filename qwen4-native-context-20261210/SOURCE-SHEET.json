@@ -1,0 +1,205 @@
+{
+  "schema": "fjson-gallery-source-sheet/v1",
+  "campaign": "qwen4-native-context-20261210",
+  "published_at": "2026-12-10",
+  "rule": "Numeric leaves trace to the public projection; fingerprints bind retained primary evidence, which stays private. Dataset and projection are not independent benchmarks.",
+  "primary_fingerprints": {
+    "raw_measured_metrics_sha256": "15f8b85ce0664ba7f8a108caeb683734fabe00511dfc41b2bd107f1106abab2f",
+    "prior_repair_verdict_sha256": "53370dc10793b1b185dad57f965743a2664d430b58f3da8d28b1c444d1929bbc",
+    "native_adjudication_sha256": "4da553e4b0677a96c9c66ba80d2079951c1646f739d95a97510ca79b6c8231a3"
+  },
+  "rows": [
+    {
+      "id": "allocation.server_context",
+      "value": 262144,
+      "source_file": "sources/observed-results.json",
+      "source_line": 3,
+      "source_quote": "\"allocation.server_context\": 262144,",
+      "scope": "publisher projection from retained private primary evidence; no model score inferred"
+    },
+    {
+      "id": "allocation.pi_context",
+      "value": 196608,
+      "source_file": "sources/observed-results.json",
+      "source_line": 4,
+      "source_quote": "\"allocation.pi_context\": 196608,",
+      "scope": "publisher projection from retained private primary evidence; no model score inferred"
+    },
+    {
+      "id": "raw.prompt_tokens",
+      "value": 198911,
+      "source_file": "sources/observed-results.json",
+      "source_line": 5,
+      "source_quote": "\"raw.prompt_tokens\": 198911,",
+      "scope": "publisher projection from retained private primary evidence; no model score inferred"
+    },
+    {
+      "id": "raw.output_tokens",
+      "value": 9190,
+      "source_file": "sources/observed-results.json",
+      "source_line": 6,
+      "source_quote": "\"raw.output_tokens\": 9190,",
+      "scope": "publisher projection from retained private primary evidence; no model score inferred"
+    },
+    {
+      "id": "raw.prefill_tps",
+      "value": 334.2,
+      "source_file": "sources/observed-results.json",
+      "source_line": 7,
+      "source_quote": "\"raw.prefill_tps\": 334.2,",
+      "scope": "publisher projection from retained private primary evidence; no model score inferred"
+    },
+    {
+      "id": "raw.decode_tps",
+      "value": 46.62,
+      "source_file": "sources/observed-results.json",
+      "source_line": 8,
+      "source_quote": "\"raw.decode_tps\": 46.62,",
+      "scope": "publisher projection from retained private primary evidence; no model score inferred"
+    },
+    {
+      "id": "raw.vram_peak_gib",
+      "value": 34.77,
+      "source_file": "sources/observed-results.json",
+      "source_line": 9,
+      "source_quote": "\"raw.vram_peak_gib\": 34.77,",
+      "scope": "publisher projection from retained private primary evidence; no model score inferred"
+    },
+    {
+      "id": "raw.cgroup_peak_gib",
+      "value": 11.0,
+      "source_file": "sources/observed-results.json",
+      "source_line": 10,
+      "source_quote": "\"raw.cgroup_peak_gib\": 11.0,",
+      "scope": "publisher projection from retained private primary evidence; no model score inferred"
+    },
+    {
+      "id": "raw.min_available_mib",
+      "value": 10588.21,
+      "source_file": "sources/observed-results.json",
+      "source_line": 11,
+      "source_quote": "\"raw.min_available_mib\": 10588.21,",
+      "scope": "publisher projection from retained private primary evidence; no model score inferred"
+    },
+    {
+      "id": "raw.cgroup_swap_bytes",
+      "value": 0,
+      "source_file": "sources/observed-results.json",
+      "source_line": 12,
+      "source_quote": "\"raw.cgroup_swap_bytes\": 0,",
+      "scope": "publisher projection from retained private primary evidence; no model score inferred"
+    },
+    {
+      "id": "raw.oom_events",
+      "value": 0,
+      "source_file": "sources/observed-results.json",
+      "source_line": 13,
+      "source_quote": "\"raw.oom_events\": 0,",
+      "scope": "publisher projection from retained private primary evidence; no model score inferred"
+    },
+    {
+      "id": "prior_repair.native_prompt_max_tokens",
+      "value": 72990,
+      "source_file": "sources/observed-results.json",
+      "source_line": 14,
+      "source_quote": "\"prior_repair.native_prompt_max_tokens\": 72990,",
+      "scope": "publisher projection from retained private primary evidence; no model score inferred"
+    },
+    {
+      "id": "native.attempts",
+      "value": 2,
+      "source_file": "sources/observed-results.json",
+      "source_line": 15,
+      "source_quote": "\"native.attempts\": 2,",
+      "scope": "publisher projection from retained private primary evidence; no model score inferred"
+    },
+    {
+      "id": "native.completed_tasks",
+      "value": 0,
+      "source_file": "sources/observed-results.json",
+      "source_line": 16,
+      "source_quote": "\"native.completed_tasks\": 0,",
+      "scope": "publisher projection from retained private primary evidence; no model score inferred"
+    },
+    {
+      "id": "native.oom_events",
+      "value": 0,
+      "source_file": "sources/observed-results.json",
+      "source_line": 17,
+      "source_quote": "\"native.oom_events\": 0,",
+      "scope": "publisher projection from retained private primary evidence; no model score inferred"
+    },
+    {
+      "id": "native.cgroup_swap_bytes",
+      "value": 0,
+      "source_file": "sources/observed-results.json",
+      "source_line": 18,
+      "source_quote": "\"native.cgroup_swap_bytes\": 0,",
+      "scope": "publisher projection from retained private primary evidence; no model score inferred"
+    },
+    {
+      "id": "native.vram_peak_gib",
+      "value": 34.63,
+      "source_file": "sources/observed-results.json",
+      "source_line": 19,
+      "source_quote": "\"native.vram_peak_gib\": 34.63,",
+      "scope": "publisher projection from retained private primary evidence; no model score inferred"
+    },
+    {
+      "id": "native.min_available_mib",
+      "value": 10618.52,
+      "source_file": "sources/observed-results.json",
+      "source_line": 20,
+      "source_quote": "\"native.min_available_mib\": 10618.52,",
+      "scope": "publisher projection from retained private primary evidence; no model score inferred"
+    },
+    {
+      "id": "native.input_max_tokens",
+      "value": 152647,
+      "source_file": "sources/observed-results.json",
+      "source_line": 21,
+      "source_quote": "\"native.input_max_tokens\": 152647,",
+      "scope": "publisher projection from retained private primary evidence; no model score inferred"
+    },
+    {
+      "id": "native.tool_calls",
+      "value": 4,
+      "source_file": "sources/observed-results.json",
+      "source_line": 22,
+      "source_quote": "\"native.tool_calls\": 4,",
+      "scope": "publisher projection from retained private primary evidence; no model score inferred"
+    },
+    {
+      "id": "native.tool_errors",
+      "value": 2,
+      "source_file": "sources/observed-results.json",
+      "source_line": 23,
+      "source_quote": "\"native.tool_errors\": 2,",
+      "scope": "publisher projection from retained private primary evidence; no model score inferred"
+    },
+    {
+      "id": "native.recovered_tool_errors",
+      "value": 0,
+      "source_file": "sources/observed-results.json",
+      "source_line": 24,
+      "source_quote": "\"native.recovered_tool_errors\": 0,",
+      "scope": "publisher projection from retained private primary evidence; no model score inferred"
+    },
+    {
+      "id": "flash.watchdog_stop_mib",
+      "value": 1536,
+      "source_file": "sources/observed-results.json",
+      "source_line": 25,
+      "source_quote": "\"flash.watchdog_stop_mib\": 1536,",
+      "scope": "publisher projection from retained private primary evidence; no model score inferred"
+    },
+    {
+      "id": "flash.watchdog_diagnostic_mib",
+      "value": 2560,
+      "source_file": "sources/observed-results.json",
+      "source_line": 26,
+      "source_quote": "\"flash.watchdog_diagnostic_mib\": 2560",
+      "scope": "publisher projection from retained private primary evidence; no model score inferred"
+    }
+  ]
+}

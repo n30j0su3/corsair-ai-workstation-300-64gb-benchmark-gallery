@@ -75,6 +75,7 @@
     ['05','CPU-only auxiliary','gemma4-e4b-q4-mtp','CPU-only canary 4/4; alias publication pending the apply gate.']
   ];
   const dataEs = {
+    'qwen4-native-context-20261210': { title: 'Qwen4 Fast y contexto nativo: alcance y cierre', summary: 'Fast aceptada por trabajo real; memoria y calidad se separan. Fallos originales conservados, recuperación local acotada y límites de integración de Pithagoras.' },
     'qwen4-inkling-wave-20261205': { title: 'Qwen4-35B-A3B + Inkling-2-Mini DSpark', summary: 'Dos lanes bajo demanda medidas con la misma batería de 13 casos: Qwen4 13/13 con una aguja de 121.249 tokens; Inkling-2-Mini con DSpark 13/13 y decode de 29,5 a 37,3 tok/s. Architect sigue como default residente.' },
     'flash-next-execution-20261124': { title: 'Cómo ejecutamos Flash-Next y 27B aquí (redactado por el modelo)', summary: 'Resumen ejecutivo escrito por Flash-Next a través de un agente de código: receta, residencia sostenida, lecturas de guardas, sus propias métricas de autoría y los comandos reales de lanzamiento.' },
     'flash-next-ec64-sustained-20261124': { title: 'Residencia sostenida Flash-Next EC64', summary: 'Una residencia continua de 10.185 s a 64K con el modelo por defecto residente; 39/39 peticiones correctas entre 56k y 60k tokens; revisión de margen del host.' },
@@ -175,7 +176,7 @@
     const c = copy[state.lang];
     $('#result-count').textContent = c.result(models.length);
     $('#rank-explainer').textContent = c.explainers[state.rank];
-    $('#ranking-table-body').innerHTML = models.map((m,index) => `<tr><td data-label="${c.cols.rank}">${index + 1}</td><td data-label="${c.cols.modelRole}"><span class="model-name" data-recipe-id="${m.id}" tabindex="0" role="button" aria-haspopup="dialog" aria-label="${c.openModel}: ${m.id}">${m.id}</span><span class="model-role">${m.family} · ${m.quant} · ${m.role}</span></td><td data-label="${c.cols.quality}">${formatQuality(m)}</td><td data-label="${c.cols.decode}">${formatRate(m.metrics.decode_tps)}</td><td data-label="${c.cols.prefill}">${formatRate(m.metrics.prefill_tps)}</td><td data-label="${c.cols.context}">${formatContext(m.metrics.context_tokens)}</td><td data-label="${c.cols.status}">${statusLabel(m.status)}</td></tr>`).join('') || `<tr><td colspan="7">${c.empty}</td></tr>`;
+    $('#ranking-table-body').innerHTML = models.map((m,index) => `<tr><td data-label="${c.cols.rank}">${index + 1}</td><td data-label="${c.cols.modelRole}"><span class="model-name" data-recipe-id="${m.id}" tabindex="0" role="button" aria-haspopup="dialog" aria-label="${c.openModel}: ${m.id}">${m.id}</span><span class="model-role">${m.family} · ${m.quant} · ${m.role_i18n?.[state.lang] || m.role}</span></td><td data-label="${c.cols.quality}">${formatQuality(m)}</td><td data-label="${c.cols.decode}">${formatRate(m.metrics.decode_tps)}</td><td data-label="${c.cols.prefill}">${formatRate(m.metrics.prefill_tps)}</td><td data-label="${c.cols.context}">${formatContext(m.metrics.context_tokens)}</td><td data-label="${c.cols.status}">${statusLabel(m.status)}</td></tr>`).join('') || `<tr><td colspan="7">${c.empty}</td></tr>`;
   }
 
   function renderEvidence() {
@@ -274,7 +275,7 @@
     const resolvedId = aliases[id] || id;
     const detailModel = modelMap().get(id) || modelMap().get(resolvedId);
     $('#recipe-role-block').hidden = !detailModel;
-    $('#recipe-dialog-role').textContent = detailModel ? `${detailModel.family} · ${detailModel.quant} · ${detailModel.role}` : '';
+    $('#recipe-dialog-role').textContent = detailModel ? `${detailModel.family} · ${detailModel.quant} · ${detailModel.role_i18n?.[state.lang] || detailModel.role}` : '';
     const rawRecipe = state.recipes && state.recipes.recipes ? state.recipes.recipes[resolvedId] : null;
     const recipe = rawRecipe ? { ...rawRecipe } : null;
     const localized = rawRecipe && (rawRecipe.i18n || {})[state.lang];

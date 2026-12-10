@@ -184,7 +184,7 @@ def test_wave_is_not_a_ranked_model_or_a_recipe_entry():
     for rid in ("qwen4-35b-a3b-ud-q4-k-xl", "inkling-2-mini-ud-q4-k-xl-dspark", "qwen4-35b-a3b-fast"):
         recipe = recipes["recipes"].get(rid)
         assert recipe and recipe["source_url"] and recipe["runtime"], rid
-    assert recipes["recipes"]["qwen4-35b-a3b-fast"]["status"] == "STAGED_NOT_CERTIFIED"
+    assert recipes["recipes"]["qwen4-35b-a3b-fast"]["status"] == "CERTIFIED_ON_DEMAND_AGENT_FAST"  # current owner acceptance; dated wave unchanged
 
 
 def test_public_hygiene_on_the_new_surfaces():

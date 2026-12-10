@@ -214,7 +214,7 @@ def test_overview_hero_discloses_resources_and_reaches_first_task(playwright_bro
           links: document.querySelectorAll('.hero-link').length,
         })"""
     )
-    assert opened == {"ledeVisible": True, "linksVisible": True, "verdictVisible": True, "links": 7}, opened
+    assert opened == {"ledeVisible": True, "linksVisible": True, "verdictVisible": True, "links": 8}  # added current context report; disclosure behavior unchanged, opened
     page.close()
     assert not errors, errors
 

@@ -1,0 +1,18 @@
+from pathlib import Path
+import json,subprocess
+R=Path(__file__).resolve().parents[1]
+W='qwen4-native-context-20261210'
+
+def test_current_operational_recipes_keep_historical_commands_separate():
+    import shlex
+    now=json.loads((R/'data/model-recipes-v1.json').read_text())
+    old=json.loads(subprocess.check_output(['git','show','origin/main:data/model-recipes-v1.json'],cwd=R))
+    proof=json.loads((R/W/'sources/current-recipe-argv.json').read_text())
+    for rid,entry in proof['recipes'].items():
+        recipe=now['recipes'][rid]
+        assert recipe['historical_command']==old['recipes'][rid]['command']
+        assert shlex.split(recipe['command'])==entry['argv']
+        assert '--cache-ram 0' in recipe['command'] and 'b13018' in recipe['runtime']
+        assert recipe['assets'][0]['sha256']==proof['shard1_sha256']
+        assert recipe['download_revision']==proof['download_revision']
+    assert now['recipes']['qwen4-35b-a3b-fast']['status']=='CERTIFIED_ON_DEMAND_AGENT_FAST'

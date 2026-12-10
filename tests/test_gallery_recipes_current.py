@@ -42,11 +42,12 @@ def test_every_gallery_model_resolves_to_a_nonempty_recipe():
         assert recipe['i18n']['es']['notes'] and recipe['i18n']['en']['notes']
 
 
-def test_fast_recipe_does_not_promote_the_staged_lane():
+def test_fast_recipe_reflects_owner_acceptance_without_reusing_old_metrics():
     recipe=resolve(load(),'qwen4-35b-a3b-fast')
-    assert recipe and recipe['status']=='STAGED_NOT_CERTIFIED'
-    assert 'STAGED_NOT_CERTIFIED' in recipe['i18n']['es']['notes']
-    assert 'STAGED_NOT_CERTIFIED' in recipe['i18n']['en']['notes']
+    assert recipe and recipe['status']=='CERTIFIED_ON_DEMAND_AGENT_FAST'
+    assert recipe['historical_command'] and recipe['historical_runtime']
+    assert 'CERTIFIED_ON_DEMAND_AGENT_FAST' in recipe['i18n']['es']['notes']
+    assert 'CERTIFIED_ON_DEMAND_AGENT_FAST' in recipe['i18n']['en']['notes']
 
 
 def test_new_model_download_assets_are_publicly_pinned_and_checksummed():
@@ -55,7 +56,7 @@ def test_new_model_download_assets_are_publicly_pinned_and_checksummed():
         recipe=resolve(data,mid)
         assert recipe and recipe.get('assets'), mid
         pin=('8078d149286eec7193795413b9e0643da6d11fa1' if mid.startswith('inkling')
-             else '85a51187d937d87d799be9a10fa30732ee31432c')
+             else '3260a77d6f04ad2a5b227b1915b6a1d148140fad')
         assert pin in recipe['source_url'],mid
         for asset in recipe['assets']:
             assert re.fullmatch(r'[0-9a-f]{64}',asset['sha256']), (mid,asset)
