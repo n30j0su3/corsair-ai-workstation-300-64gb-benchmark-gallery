@@ -1,0 +1,13 @@
+{
+  "source_commit": "62e972504d2d1a963acfbd19b67792b6d8993aee",
+  "historical_recipes": {
+    "qwen4-35b-a3b-ud-q4-k-xl": {
+      "command_sha256": "f74ddb8c305741d7541574b13ea3792a59b2999c8c161792e337cd3bede46218",
+      "runtime": "llama.cpp b12973 (commit 59b716523) \u00b7 Vulkan \u00b7 Mesa RADV 26.2.1"
+    },
+    "qwen4-35b-a3b-fast": {
+      "command_sha256": "16ae93e0fee9614de221c34664e7db370c2d721847f40bba92fc4252cf30ec33",
+      "runtime": "llama.cpp b12973 (commit 59b716523) \u00b7 Vulkan \u00b7 Mesa RADV 26.2.1"
+    }
+  }
+}
