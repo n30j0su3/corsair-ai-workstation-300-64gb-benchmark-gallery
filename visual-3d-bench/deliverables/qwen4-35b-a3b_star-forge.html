@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STAR FORGE - vivero estelar GPU</title>
+<style>
+  :root{
+    --bg:#04060e; --panel:rgba(10,16,32,.82); --line:rgba(120,170,255,.22);
+    --txt:#cfe0ff; --dim:#7d90b8; --hot:#ffd9a0; --cool:#6fb7ff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);
+    font-family:"Segoe UI",system-ui,sans-serif;color:var(--txt)}
+  #gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .panel{position:absolute;background:var(--panel);border:1px solid var(--line);
+    border-radius:10px;padding:10px 12px;backdrop-filter:blur(6px);font-size:12px;
+    line-height:1.5;user-select:none}
+  #hud{top:12px;left:12px;min-width:210px}
+  #hud h1{font-size:13px;letter-spacing:.14em;color:var(--hot);margin-bottom:6px;font-weight:600}
+  #hud .row{display:flex;justify-content:space-between;gap:14px}
+  #hud .k{color:var(--dim)}
+  #hud .v{font-variant-numeric:tabular-nums;color:var(--txt)}
+  #hud .ev{margin-top:6px;color:var(--cool);font-style:italic}
+  #ctl{top:12px;right:12px;width:220px}
+  #ctl label{display:block;color:var(--dim);margin:8px 0 2px;font-size:11px;
+    letter-spacing:.06em;text-transform:uppercase}
+  #ctl input[type=range]{width:100%;accent-color:#7fb4ff}
+  #ctl button{width:100%;margin-top:10px;padding:8px 0;border:1px solid var(--line);
+    border-radius:8px;background:linear-gradient(180deg,#2a1a3e,#160f26);color:var(--hot);
+    font-size:12px;letter-spacing:.12em;cursor:pointer;text-transform:uppercase}
+  #ctl button:hover{border-color:var(--hot)}
+  #ctl .hint{margin-top:8px;color:var(--dim);font-size:10.5px}
+  #fatal{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    text-align:center;padding:24px;font-size:15px;color:var(--txt)}
+  /* fix ronda 2: en movil (<=480px, p.ej. 390x844) los paneles se apilan
+     (HUD arriba, controles abajo) en vez de solaparse; desktop sin cambios */
+  @media (max-width:480px){
+    #hud{top:8px;left:8px;right:8px;min-width:0;font-size:11px;padding:8px 10px}
+    #ctl{top:auto;bottom:8px;left:8px;right:8px;width:auto;font-size:11px;padding:8px 10px}
+  }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="fatal">Tu navegador no soporta WebGL2. STAR FORGE requiere WebGL2 para ejecutar la simulacion en GPU.</div>
+<div class="panel" id="hud">
+  <h1>STAR FORGE</h1>
+  <div class="row"><span class="k">fps</span><span class="v" id="s-fps">-</span></div>
+  <div class="row"><span class="k">ms / frame</span><span class="v" id="s-ms">-</span></div>
+  <div class="row"><span class="k">particulas vivas</span><span class="v" id="s-par">-</span></div>
+  <div class="row"><span class="k">draw calls</span><span class="v" id="s-drw">-</span></div>
+  <div class="row"><span class="k">camara</span><span class="v" id="s-cam">-</span></div>
+  <div class="row"><span class="k">estrellas</span><span class="v" id="s-sta">-</span></div>
+  <div class="row"><span class="k">calidad</span><span class="v" id="s-qua">-</span></div>
+  <div class="ev" id="s-ev">nube molecular enfriandose...</div>
+</div>
+<div class="panel" id="ctl">
+  <label for="c-den">Densidad (fusion)</label>
+  <input id="c-den" type="range" min="0" max="2" step="0.01" value="1">
+  <label for="c-tur">Turbulencia</label>
+  <input id="c-tur" type="range" min="0" max="2" step="0.01" value="0.6">
+  <label for="c-rad">Presion de radiacion</label>
+  <input id="c-rad" type="range" min="0" max="2" step="0.01" value="0.4">
+  <button id="b-nova" type="button">Supernova</button>
+  <div class="hint">arrastrar: orbita - rueda/pinch: zoom<br>doble clic: recentrar - Space: supernova - 1-4: vistas</div>
+</div>
+<script>
+"use strict";
+// ============ seed determinista ============
+function readSeed(){
+  var m = (location.hash||"").match(/seed=(-?\d+)/);
+  return m ? parseInt(m[1],10) : 123;
+}
+var SEED = readSeed();
+function mulberry32(a){
+  return function(){
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+var rnd = mulberry32(SEED);
+
+// ============ GL init ============
+var canvas = document.getElementById("gl");
+var fatalEl = document.getElementById("fatal");
+var gl = canvas.getContext("webgl2", {antialias:false, alpha:false, depth:false, powerPreference:"high-performance"});
+if (!gl){
+  fatalEl.style.display = "flex";
+  fatalEl.textContent = "Tu navegador no soporta WebGL2. STAR FORGE requiere WebGL2 para ejecutar la simulacion en GPU.";
+}
+if (gl){
+
+function makeProgram(vsSrc, fsSrc, tfVaryings){
+  function sh(type, src){
+    var s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)){
+      var log = gl.getShaderInfoLog(s) || "unknown";
+      console.error(log);
+      throw new Error("shader: " + log);
+    }
+    return s;
+  }
+  var p = gl.createProgram();
+  gl.attachShader(p, sh(gl.VERTEX_SHADER, vsSrc));
+  gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fsSrc));
+  if (tfVaryings) gl.transformFeedbackVaryings(p, tfVaryings, gl.SEPARATE_ATTRIBS);
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)){
+    var log2 = gl.getProgramInfoLog(p) || "unknown";
+    console.error(log2);
+    throw new Error("link: " + log2);
+  }
+  return p;
+}
+
+// ============ shaders: fisica por transform feedback ============
+// layout intercalado por particula (2 atributos vec4):
+//   bufA = [px, py, pz, life]
+//   bufB = [vx, vy, vz, seed]
+var MAXATT = 24;
+var VS_UPDATE = "#version 300 es\n" +
+"precision highp float;\n" +
+"layout(location=0) in vec4 aPosLife;\n" +
+"layout(location=1) in vec4 aVelSeed;\n" +
+"out vec4 vPosLife;\n" +
+"out vec4 vVelSeed;\n" +
+"uniform float uDt;\n" +
+"uniform float uTime;\n" +
+"uniform float uTurb;\n" +
+"uniform float uRad;\n" +
+"uniform int uCount;\n" +
+"uniform vec4 uAtt[" + MAXATT + "];\n" +
+"uniform vec4 uNova;\n" +
+"uniform vec4 uShock[8];\n" +
+"uniform float uShockR[8];\n" +
+"void main(){\n" +
+"  vec3 p = aPosLife.xyz;\n" +
+"  vec3 v = aVelSeed.xyz;\n" +
+"  vec3 acc = vec3(0.0);\n" +
+"  vec3 nearest = vec3(0.0);\n" +
+"  float nd = 1e9;\n" +
+"  for (int i = 0; i < " + MAXATT + "; i++){\n" +
+"    if (i >= uCount) break;\n" +
+"    vec4 A = uAtt[i];\n" +
+"    vec3 d = A.xyz - p;\n" +
+"    float r2 = dot(d, d) + 1.2;\n" +
+"    float m = A.w;\n" +
+"    acc += (d / sqrt(r2)) * (m * 2.2 / r2);\n" +
+"    float dd = dot(d, d);\n" +
+"    if (dd < nd && m > 0.5){ nd = dd; nearest = A.xyz; }\n" +
+"  }\n" +
+"  if (uRad > 0.0 && nd < 1e8){\n" +
+"    vec3 outw = p - nearest;\n" +
+"    float r = length(outw) + 0.4;\n" +
+"    acc += (outw / r) * uRad * 3.0 / (1.0 + r * r * 0.05);\n" +
+"  }\n" +
+"  for (int i = 0; i < 8; i++){\n" +
+"    if (uShock[i].w <= 0.0) continue;\n" +
+"    vec3 sd = p - uShock[i].xyz;\n" +
+"    float sr = length(sd) + 0.001;\n" +
+"    float band = exp(-abs(sr - uShockR[i]) * 0.22);\n" +
+"    acc += (sd / sr) * uShock[i].w * band;\n" +
+"  }\n" +
+"  float t = uTime * 0.35;\n" +
+"  acc += uTurb * 0.55 * vec3(\n" +
+"    sin(p.y * 0.21 + t) + sin(p.z * 0.13 - t * 1.3),\n" +
+"    sin(p.z * 0.19 - t * 0.8) + sin(p.x * 0.17 + t),\n" +
+"    sin(p.x * 0.23 + t * 1.1) + sin(p.y * 0.15 - t * 0.9));\n" +
+"  if (uNova.w > 0.0){\n" +
+"    vec3 d = p - uNova.xyz;\n" +
+"    float r = length(d) + 0.3;\n" +
+"    acc += (d / r) * uNova.w * 60.0 / (1.0 + r * r * 0.08);\n" +
+"  }\n" +
+"  v += acc * uDt;\n" +
+"  v *= 0.9995;\n" +
+"  p += v * uDt;\n" +
+"  float R = 90.0;\n" +
+"  float pr = length(p);\n" +
+"  if (pr > R){\n" +
+"    p *= R / pr;\n" +
+"    v *= -0.35;\n" +
+"  }\n" +
+"  vPosLife = vec4(p, aPosLife.w);\n" +
+"  vVelSeed = vec4(v, aVelSeed.w);\n" +
+"}\n";
+
+var FS_UPDATE = "#version 300 es\nprecision highp float;\nout vec4 o;\nvoid main(){ o = vec4(0.0); }\n";
+
+// ============ shaders: dibujo de particulas ============
+var VS_DRAW = "#version 300 es\n" +
+"precision highp float;\n" +
+"layout(location=0) in vec4 aPosLife;\n" +
+"layout(location=1) in vec4 aVelSeed;\n" +
+"uniform mat4 uVP;\n" +
+"uniform float uTime;\n" +
+"uniform int uCount;\n" +
+"uniform vec4 uAtt[" + MAXATT + "];\n" +
+"uniform float uHeat[" + MAXATT + "];\n" +
+"uniform float uPxScale;\n" +
+"out vec3 vCol;\n" +
+"void main(){\n" +
+"  vec4 cp = uVP * vec4(aPosLife.xyz, 1.0);\n" +
+"  gl_Position = cp;\n" +
+"  float dist = max(cp.w, 0.1);\n" +
+"  gl_PointSize = clamp(uPxScale * (0.6 + aVelSeed.w * 0.9) * 34.0 / dist, 1.0, 9.0);\n" +
+"  vec3 cold = vec3(0.30, 0.48, 0.95);\n" +
+"  vec3 warm = vec3(0.95, 0.55, 0.30);\n" +
+"  vec3 hot  = vec3(1.00, 0.92, 0.78);\n" +
+"  float sp = clamp(length(aVelSeed.xyz) * 0.06, 0.0, 1.0);\n" +
+"  vec3 c = mix(cold, warm, aVelSeed.w);\n" +
+"  float glow = 0.0;\n" +
+"  for (int i = 0; i < " + MAXATT + "; i++){\n" +
+"    if (i >= uCount) break;\n" +
+"    vec4 A = uAtt[i];\n" +
+"    float d2 = dot(A.xyz - aPosLife.xyz, A.xyz - aPosLife.xyz);\n" +
+"    glow += uHeat[i] / (1.0 + d2 * 0.02);\n" +
+"  }\n" +
+"  c = mix(c, hot, clamp(glow, 0.0, 1.0) * 0.85);\n" +
+"  c += hot * sp * 0.25;\n" +
+"  vCol = c * (0.55 + 0.45 * aVelSeed.w);\n" +
+"}\n";
+
+var FS_DRAW = "#version 300 es\n" +
+"precision highp float;\n" +
+"in vec3 vCol;\n" +
+"out vec4 fragColor;\n" +
+"void main(){\n" +
+"  vec2 q = gl_PointCoord * 2.0 - 1.0;\n" +
+"  float r2 = dot(q, q);\n" +
+"  if (r2 > 1.0) discard;\n" +
+"  float a = exp(-r2 * 3.0) * (1.0 - r2);\n" +
+"  fragColor = vec4(vCol * a, a);\n" +
+"}\n";
+
+var progUpd = makeProgram(VS_UPDATE, FS_UPDATE, ["vPosLife", "vVelSeed"]);
+var progDraw = makeProgram(VS_DRAW, FS_DRAW);
+
+// ============ shaders: fondo de nebulosa (quad a pantalla completa) ============
+var VS_BG = "#version 300 es\n" +
+"void main(){\n" +
+"  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));\n" +
+"  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);\n" +
+"}\n";
+var FS_BG = "#version 300 es\n" +
+"precision highp float;\n" +
+"uniform vec2 uRes;\n" +
+"uniform float uYaw;\n" +
+"uniform float uPitch;\n" +
+"out vec4 fragColor;\n" +
+"float hash21(vec2 p){\n" +
+"  p = fract(p * vec2(123.34, 456.21));\n" +
+"  p += dot(p, p + 45.32);\n" +
+"  return fract(p.x * p.y);\n" +
+"}\n" +
+"void main(){\n" +
+"  vec2 uv = gl_FragCoord.xy / uRes;\n" +
+"  vec2 c = uv - 0.5;\n" +
+"  c.x *= uRes.x / uRes.y;\n" +
+"  float r = length(c);\n" +
+"  vec3 deep = vec3(0.008, 0.012, 0.035);\n" +
+"  vec3 mid  = vec3(0.045, 0.028, 0.095);\n" +
+"  vec3 col = mix(mid, deep, smoothstep(0.08, 0.85, r));\n" +
+"  float n = sin((uv.x + uYaw * 0.06) * 9.0 + sin(uv.y * 7.0) * 1.5) * 0.5 + 0.5;\n" +
+"  n *= sin((uv.y - uPitch * 0.05) * 12.0 + 2.0) * 0.5 + 0.5;\n" +
+"  col += vec3(0.10, 0.05, 0.16) * n * 0.22;\n" +
+"  vec2 g = floor(uv * uRes / 3.0);\n" +
+"  float s = hash21(g);\n" +
+"  if (s > 0.9985) col += vec3(0.55, 0.6, 0.75) * (s - 0.9985) * 60.0;\n" +
+"  col *= 1.0 - 0.45 * smoothstep(0.55, 1.05, r);\n" +
+"  fragColor = vec4(col, 1.0);\n" +
+"}\n";
+var progBg = makeProgram(VS_BG, FS_BG);
+var bgVao = gl.createVertexArray();
+var uBg = {res: U(progBg,"uRes"), yaw: U(progBg,"uYaw"), pitch: U(progBg,"uPitch")};
+
+function U(p, n){ return gl.getUniformLocation(p, n); }
+var uUpd = {
+  dt: U(progUpd,"uDt"), time: U(progUpd,"uTime"), turb: U(progUpd,"uTurb"),
+  rad: U(progUpd,"uRad"), count: U(progUpd,"uCount"), att: U(progUpd,"uAtt[0]"),
+  nova: U(progUpd,"uNova"), shock: U(progUpd,"uShock[0]"), shockR: U(progUpd,"uShockR[0]")
+};
+var uDrw = {
+  vp: U(progDraw,"uVP"), time: U(progDraw,"uTime"), count: U(progDraw,"uCount"),
+  att: U(progDraw,"uAtt[0]"), heat: U(progDraw,"uHeat[0]"), px: U(progDraw,"uPxScale")
+};
+
+// ============ particulas ============
+var MAX_PART = 150000;
+var budget = MAX_PART;           // presupuesto adaptativo actual
+var K_CLUMPS = 16;               // cumulos iniciales = atraidores
+var attData = new Float32Array(MAXATT * 4);
+var attMass = new Float32Array(MAXATT);
+var attHeat = new Float32Array(MAXATT);    // 0 fria .. 1 estrella encendida
+var attRemnant = new Float32Array(MAXATT); // segundos de enfriamiento post-supernova
+var attLit = new Uint8Array(MAXATT);
+var starsLit = 0;
+var eventText = "nube molecular enfriandose...";
+
+// --- ondas de choque (ignicion y supernova) ---
+var shocks = [];
+var shockData = new Float32Array(32);
+var shockRData = new Float32Array(8);
+function pushShock(x, y, z, s){
+  shocks.push({x:x, y:y, z:z, s:s, age:0, r:0});
+  if (shocks.length > 8) shocks.shift();
+}
+function updateShocks(dt){
+  var n = 0;
+  for (var i = 0; i < shocks.length; i++){
+    var sh = shocks[i];
+    sh.age += dt;
+    sh.r = sh.age * 42.0;
+    sh.eff = sh.s * Math.exp(-sh.age * 0.9);
+    if (sh.eff < 0.08 || sh.age > 7) continue;
+    shockData[n*4] = sh.x; shockData[n*4+1] = sh.y; shockData[n*4+2] = sh.z;
+    shockData[n*4+3] = sh.eff; shockRData[n] = sh.r; n++;
+  }
+  shocks = shocks.filter(function(s2){ return s2.eff >= 0.08 && s2.age <= 7; });
+  for (var k = n; k < 8; k++){ shockData[k*4+3] = 0; }
+}
+
+// --- supernova: la estrella encendida mas masiva explota ---
+var novaPos = [0, 0, 0];
+var novaStrength = 0;
+function supernova(){
+  var best = -1;
+  for (var a = 0; a < K_CLUMPS; a++){
+    if (attLit[a] && attRemnant[a] <= 0 && (best < 0 || attMass[a] > attMass[best])) best = a;
+  }
+  if (best < 0){ eventText = "supernova: aun no hay estrellas encendidas"; return; }
+  novaPos[0] = attData[best*4]; novaPos[1] = attData[best*4+1]; novaPos[2] = attData[best*4+2];
+  novaStrength = 1.6;
+  attRemnant[best] = 6.0;          // remanente: se enfria en 6 s
+  attMass[best] *= 0.25;
+  pushShock(novaPos[0], novaPos[1], novaPos[2], 16.0);
+  eventText = "SUPERNOVA: estrella #" + (best+1) + " colapsa, remanente enfriandose";
+}
+document.getElementById("b-nova").addEventListener("click", supernova);
+addEventListener("keydown", function(e){
+  if (e.code === "Space"){ e.preventDefault(); supernova(); return; }
+  if (e.key >= "1" && e.key <= "4"){
+    if (e.key === "1") setHome(0.7, 0.5, 195, 0, 0, 0);
+    else if (e.key === "2"){
+      var hc = heaviestCluster();
+      setHome(cam.yaw, 0.18, 46, attData[hc*4], attData[hc*4+1], attData[hc*4+2]);
+    }
+    else if (e.key === "3") setHome(cam.yaw, 1.35, 150, 0, 0, 0);
+    else setHome(1.9, 0.04, 140, 0, 0, 0);
+  }
+});
+
+// --- censo de cumulos: lectura GPU->CPU de una ventana (solo analisis) ---
+var censusBuf = new Float32Array(4096 * 4);
+var censusOff = 0, censusTick = 0;
+var capArr = new Float32Array(MAXATT);
+function doCensus(){
+  gl.bindBuffer(gl.COPY_READ_BUFFER, bufs[2*src]);
+  gl.getBufferSubData(gl.COPY_READ_BUFFER, censusOff * 16, censusBuf);
+  gl.bindBuffer(gl.COPY_READ_BUFFER, null);
+  var dens = parseFloat(ctlDen.value);
+  capArr.fill(0);
+  for (var w = 0; w < 4096; w++){
+    var px = censusBuf[w*4], py = censusBuf[w*4+1], pz = censusBuf[w*4+2];
+    for (var a2 = 0; a2 < K_CLUMPS; a2++){
+      var dx = attData[a2*4]-px, dy = attData[a2*4+1]-py, dz = attData[a2*4+2]-pz;
+      if (dx*dx + dy*dy + dz*dz < 36) capArr[a2]++;
+    }
+  }
+  for (var g = 0; g < K_CLUMPS; g++){
+    if (attLit[g] || attRemnant[g] > 0) continue;
+    attMass[g] += 0.010 * dens * Math.min(capArr[g], 96) / 8;
+    if (attMass[g] >= 12 && capArr[g] > 20){
+      attLit[g] = 1;
+      pushShock(attData[g*4], attData[g*4+1], attData[g*4+2], 5.5);
+      eventText = "IGNICION: nucleo protostelar #" + (g+1) + " encendido";
+    }
+  }
+  // fusion de cumulos cercanos (slider densidad = tasa)
+  for (var mi = 0; mi < K_CLUMPS; mi++){
+    for (var mj = mi+1; mj < K_CLUMPS; mj++){
+      var mdx = attData[mi*4]-attData[mj*4], mdy = attData[mi*4+1]-attData[mj*4+1], mdz = attData[mi*4+2]-attData[mj*4+2];
+      if (mdx*mdx + mdy*mdy + mdz*mdz < 49 && rnd() < 0.06 * dens){
+        var big = attMass[mi] >= attMass[mj] ? mi : mj;
+        var sml = big === mi ? mj : mi;
+        var mt = attMass[big] + attMass[sml];
+        attData[big*4]   = (attData[big*4]*attMass[big] + attData[sml*4]*attMass[sml]) / mt;
+        attData[big*4+1] = (attData[big*4+1]*attMass[big] + attData[sml*4+1]*attMass[sml]) / mt;
+        attData[big*4+2] = (attData[big*4+2]*attMass[big] + attData[sml*4+2]*attMass[sml]) / mt;
+        attMass[big] += attMass[sml] * 0.8;
+        attMass[sml] = 0.5; attLit[sml] = 0; attRemnant[sml] = 0;
+        eventText = "fusion: protostelar #" + (big+1) + " absorbe a #" + (sml+1);
+        break;
+      }
+    }
+  }
+}
+
+// 4 buffers: slot s = bufs[2s] (posLife) + bufs[2s+1] (velSeed), ping-pong
+var bufs = [gl.createBuffer(), gl.createBuffer(), gl.createBuffer(), gl.createBuffer()];
+var vaos = [gl.createVertexArray(), gl.createVertexArray()];
+for (var i = 0; i < 2; i++){
+  gl.bindVertexArray(vaos[i]);
+  gl.bindBuffer(gl.ARRAY_BUFFER, bufs[2*i]);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, bufs[2*i+1]);
+  gl.enableVertexAttribArray(1);
+  gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+}
+gl.bindBuffer(gl.ARRAY_BUFFER, null);
+
+function genParticles(n){
+  var A = new Float32Array(n * 4);
+  var B = new Float32Array(n * 4);
+  // cumulos gaussianos alrededor de cada atraidor semilla
+  var cx = new Float32Array(K_CLUMPS), cy = new Float32Array(K_CLUMPS), cz = new Float32Array(K_CLUMPS);
+  for (var c = 0; c < K_CLUMPS; c++){
+    var th = rnd() * Math.PI * 2, ph = Math.acos(2 * rnd() - 1), rr = 18 + rnd() * 42;
+    cx[c] = rr * Math.sin(ph) * Math.cos(th);
+    cy[c] = (rnd() - 0.5) * 26;
+    cz[c] = rr * Math.sin(ph) * Math.sin(th);
+    attData[c*4] = cx[c]; attData[c*4+1] = cy[c]; attData[c*4+2] = cz[c];
+    attMass[c] = 2.0 + rnd() * 5.0;
+  }
+  for (var i2 = 0; i2 < n; i2++){
+    var c2 = i2 % K_CLUMPS;
+    var g1 = (rnd() + rnd() + rnd() - 1.5) * 7.0;
+    var g2 = (rnd() + rnd() + rnd() - 1.5) * 7.0;
+    var g3 = (rnd() + rnd() + rnd() - 1.5) * 7.0;
+    A[i2*4]   = cx[c2] + g1;
+    A[i2*4+1] = cy[c2] + g2;
+    A[i2*4+2] = cz[c2] + g3;
+    A[i2*4+3] = 1.0;
+    B[i2*4]   = (rnd() - 0.5) * 1.2;
+    B[i2*4+1] = (rnd() - 0.5) * 1.2;
+    B[i2*4+2] = (rnd() - 0.5) * 1.2;
+    B[i2*4+3] = rnd();
+  }
+  for (var b = 0; b < 2; b++){
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufs[2*b]);
+    gl.bufferData(gl.ARRAY_BUFFER, MAX_PART * 16, gl.STREAM_COPY);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, A);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufs[2*b+1]);
+    gl.bufferData(gl.ARRAY_BUFFER, MAX_PART * 16, gl.STREAM_COPY);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, B);
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, null);
+}
+genParticles(MAX_PART);
+
+function uploadAttractors(){
+  for (var c = 0; c < K_CLUMPS; c++){
+    attData[c*4+3] = attMass[c];
+  }
+}
+
+// ============ camara orbita ============
+var cam = {yaw: 0.7, pitch: 0.35, dist: 130, tx:0, ty:0, tz:0, vyaw:0, vpitch:0, vdist:0};
+var camHome = {yaw:0.7, pitch:0.35, dist:130, tx:0, ty:0, tz:0};
+var homing = false;
+function setHome(yaw, pitch, dist, tx, ty, tz){
+  camHome.yaw = yaw; camHome.pitch = pitch; camHome.dist = dist;
+  camHome.tx = tx; camHome.ty = ty; camHome.tz = tz;
+  homing = true;
+}
+function heaviestCluster(){
+  var b = 0;
+  for (var a = 0; a < K_CLUMPS; a++) if (attMass[a] > attMass[b]) b = a;
+  return b;
+}
+function perspective(fov, asp, n, f){
+  var t = 1 / Math.tan(fov / 2), o = new Float32Array(16);
+  o[0] = t / asp; o[5] = t; o[10] = (f + n) / (n - f); o[11] = -1;
+  o[14] = 2 * f * n / (n - f);
+  return o;
+}
+function viewMat(){
+  var cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  var cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+  var ex = cam.tx + cam.dist * cp * sy;
+  var ey = cam.ty + cam.dist * sp;
+  var ez = cam.tz + cam.dist * cp * cy;
+  // base ortonormal mirando al target
+  var fx = cam.tx - ex, fy = cam.ty - ey, fz = cam.tz - ez;
+  var fl = Math.hypot(fx, fy, fz) || 1; fx/=fl; fy/=fl; fz/=fl;
+  // up ~ (0,1,0)
+  var rx = fz, ry = 0, rz = -fx;
+  var rl = Math.hypot(rx, ry, rz) || 1; rx/=rl; ry/=rl; rz/=rl;
+  var ux = ry*fz - rz*fy, uy = rz*fx - rx*fz, uz = rx*fy - ry*fx;
+  var o = new Float32Array(16);
+  o[0]=rx; o[1]=ux; o[2]=-fx; o[3]=0;
+  o[4]=ry; o[5]=uy; o[6]=-fy; o[7]=0;
+  o[8]=rz; o[9]=uz; o[10]=-fz; o[11]=0;
+  o[12]=-(rx*ex+ry*ey+rz*ez);
+  o[13]=-(ux*ex+uy*ey+uz*ez);
+  o[14]= fx*ex+fy*ey+fz*ez;
+  o[15]=1;
+  return o;
+}
+function mulMat(a, b){
+  var o = new Float32Array(16);
+  for (var i3 = 0; i3 < 4; i3++)
+    for (var j = 0; j < 4; j++){
+      var s = 0;
+      for (var k = 0; k < 4; k++) s += a[k*4+j] * b[i3*4+k];
+      o[i3*4+j] = s;
+    }
+  return o;
+}
+
+// ============ interaccion: orbita, pinch, presets ============
+var pointers = {};
+var nPointers = 0, dragging = false, lx = 0, ly = 0, pinchDist = 0;
+canvas.addEventListener("pointerdown", function(e){
+  pointers[e.pointerId] = {x: e.clientX, y: e.clientY};
+  nPointers++;
+  if (nPointers === 1){ dragging = true; lx = e.clientX; ly = e.clientY; }
+  else if (nPointers === 2){
+    var ids = Object.keys(pointers);
+    var a = pointers[ids[0]], b = pointers[ids[1]];
+    pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+  }
+  homing = false;
+  canvas.setPointerCapture(e.pointerId);
+});
+function dropPointer(e){
+  if (pointers[e.pointerId] !== undefined){ delete pointers[e.pointerId]; nPointers--; }
+  if (nPointers <= 0){ nPointers = 0; dragging = false; }
+  if (nPointers < 2) pinchDist = 0;
+}
+canvas.addEventListener("pointerup", dropPointer);
+canvas.addEventListener("pointercancel", dropPointer);
+canvas.addEventListener("pointermove", function(e){
+  if (pointers[e.pointerId] === undefined) return;
+  pointers[e.pointerId].x = e.clientX;
+  pointers[e.pointerId].y = e.clientY;
+  if (nPointers === 2){
+    var ids = Object.keys(pointers);
+    var a = pointers[ids[0]], b = pointers[ids[1]];
+    var d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (pinchDist > 0) cam.vdist += (pinchDist - d) * 0.12;
+    pinchDist = d;
+  } else if (dragging){
+    cam.vyaw += (e.clientX - lx) * 0.005;
+    cam.vpitch += (e.clientY - ly) * 0.005;
+    lx = e.clientX; ly = e.clientY;
+  }
+});
+canvas.addEventListener("wheel", function(e){ e.preventDefault(); homing = false; cam.vdist += e.deltaY * 0.05; }, {passive:false});
+canvas.addEventListener("dblclick", function(){ setHome(0.7, 0.35, 130, 0, 0, 0); });
+
+// ============ HUD / stats ============
+window.__stats = {fps:0, ms:0, particles:0, draws:0, stars:0};
+var elFps = document.getElementById("s-fps"), elMs = document.getElementById("s-ms"),
+    elPar = document.getElementById("s-par"), elDrw = document.getElementById("s-drw"),
+    elCam = document.getElementById("s-cam"), elSta = document.getElementById("s-sta"),
+    elQua = document.getElementById("s-qua"), elEv = document.getElementById("s-ev");
+var ctlDen = document.getElementById("c-den"), ctlTur = document.getElementById("c-tur"),
+    ctlRad = document.getElementById("c-rad");
+
+// ============ resize ============
+var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+function resize(){
+  var w = Math.floor(innerWidth * dpr), h = Math.floor(innerHeight * dpr);
+  if (canvas.width !== w || canvas.height !== h){
+    canvas.width = w; canvas.height = h;
+  }
+}
+addEventListener("resize", resize);
+resize();
+
+// ============ calidad adaptativa (sin reiniciar la simulacion) ============
+var Q_TIERS = [
+  {dpr: 1.5,  budget: 150000},
+  {dpr: 1.15, budget: 120000},
+  {dpr: 0.9,  budget: 95000},
+  {dpr: 0.75, budget: 75000},
+  {dpr: 0.6,  budget: 60000}
+];
+var qTier = 0, qualTimer = 0, goodStreak = 0;
+function applyQuality(){
+  dpr = Math.min(window.devicePixelRatio || 1, Q_TIERS[qTier].dpr);
+  budget = Q_TIERS[qTier].budget;
+  resize();
+}
+
+// ============ loop ============
+var src = 0, time = 0, last = performance.now(), fpsS = 60, msS = 16;
+var drawsPerFrame = 0; // contador REAL de llamadas de dibujo GL ejecutadas por frame
+
+function frame(now){
+  requestAnimationFrame(frame);
+  var dtMs = Math.min(now - last, 100); last = now;
+  var dt = Math.min(dtMs / 1000, 0.05);
+  time += dt;
+  fpsS += (1000 / Math.max(dtMs, 0.01) - fpsS) * 0.08;
+  msS += (dtMs - msS) * 0.08;
+
+  // calidad adaptativa: ventana movil de ~1.5 s con histéresis
+  qualTimer += dt;
+  if (qualTimer >= 1.5){
+    qualTimer = 0;
+    if (fpsS < 42 && qTier < Q_TIERS.length - 1){ qTier++; goodStreak = 0; applyQuality(); }
+    else if (fpsS > 56 && qTier > 0){
+      goodStreak++;
+      if (goodStreak >= 2){ qTier--; goodStreak = 0; applyQuality(); }
+    } else goodStreak = 0;
+  }
+
+  // inercia camara
+  cam.yaw += cam.vyaw; cam.pitch += cam.vpitch; cam.dist += cam.vdist;
+  cam.vyaw *= 0.9; cam.vpitch *= 0.9; cam.vdist *= 0.82;
+  cam.pitch = Math.max(-1.5, Math.min(1.5, cam.pitch));
+  cam.dist = Math.max(25, Math.min(400, cam.dist));
+  if (homing){
+    var hk = Math.min(1, dt * 3.2);
+    cam.yaw += (camHome.yaw - cam.yaw) * hk;
+    cam.pitch += (camHome.pitch - cam.pitch) * hk;
+    cam.dist += (camHome.dist - cam.dist) * hk;
+    cam.tx += (camHome.tx - cam.tx) * hk;
+    cam.ty += (camHome.ty - cam.ty) * hk;
+    cam.tz += (camHome.tz - cam.tz) * hk;
+    if (Math.abs(camHome.dist - cam.dist) < 0.4 &&
+        Math.abs(camHome.yaw - cam.yaw) < 0.005 &&
+        Math.abs(camHome.tx - cam.tx) < 0.05) homing = false;
+  }
+  if (novaStrength > 0) novaStrength *= Math.pow(0.5, dt * 2.5);
+
+  // bookkeeping de fisica en CPU (estados, choques, censo)
+  updateShocks(dt);
+  var stc = 0;
+  for (var a3 = 0; a3 < K_CLUMPS; a3++){
+    if (attRemnant[a3] > 0){
+      attRemnant[a3] -= dt;
+      if (attRemnant[a3] <= 0){ attRemnant[a3] = 0; attLit[a3] = 0; }
+    }
+    var ht = attLit[a3] ? (attRemnant[a3] > 0 ? 0.15 + 0.85 * attRemnant[a3] / 6.0 : 1.0) : 0.0;
+    attHeat[a3] += (ht - attHeat[a3]) * Math.min(1, dt * 2.2);
+    if (attLit[a3] && attRemnant[a3] <= 0) stc++;
+  }
+  starsLit = stc;
+  censusTick++;
+  if (censusTick >= 12){
+    censusTick = 0;
+    censusOff = (censusOff + 4096) % Math.max(budget - 4096, 1);
+    doCensus();
+  }
+
+  resize();
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.clearColor(0.012, 0.02, 0.05, 1);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  drawsPerFrame = 0;
+
+  // --- pase de fondo (profundidad: nebulosa procedural) ---
+  gl.useProgram(progBg);
+  gl.uniform2f(uBg.res, canvas.width, canvas.height);
+  gl.uniform1f(uBg.yaw, cam.yaw);
+  gl.uniform1f(uBg.pitch, cam.pitch);
+  gl.bindVertexArray(bgVao);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  drawsPerFrame++;
+  gl.bindVertexArray(null);
+
+  // --- pase de fisica (transform feedback ping-pong) ---
+  var dst = 1 - src;
+  gl.useProgram(progUpd);
+  gl.uniform1f(uUpd.dt, dt);
+  gl.uniform1f(uUpd.time, time);
+  gl.uniform1f(uUpd.turb, parseFloat(ctlTur.value));
+  gl.uniform1f(uUpd.rad, parseFloat(ctlRad.value));
+  gl.uniform1i(uUpd.count, K_CLUMPS);
+  gl.uniform4f(uUpd.nova, novaPos[0], novaPos[1], novaPos[2], novaStrength);
+  gl.uniform4fv(uUpd.shock, shockData);
+  gl.uniform1fv(uUpd.shockR, shockRData);
+  uploadAttractors();
+  gl.uniform4fv(uUpd.att, attData);
+  gl.bindVertexArray(vaos[src]);
+  gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, bufs[2*dst]);
+  gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 1, bufs[2*dst+1]);
+  gl.beginTransformFeedback(gl.POINTS);
+  gl.drawArrays(gl.POINTS, 0, budget);
+  drawsPerFrame++;
+  gl.endTransformFeedback();
+  gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, null);
+  gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 1, null);
+  gl.bindVertexArray(null);
+  src = dst;
+
+  // --- pase de dibujo ---
+  gl.useProgram(progDraw);
+  var vp = mulMat(perspective(0.9, canvas.width / canvas.height, 0.5, 900), viewMat());
+  gl.uniformMatrix4fv(uDrw.vp, false, vp);
+  gl.uniform1f(uDrw.time, time);
+  gl.uniform1i(uDrw.count, K_CLUMPS);
+  gl.uniform4fv(uDrw.att, attData);
+  gl.uniform1fv(uDrw.heat, attHeat);
+  gl.uniform1f(uDrw.px, dpr);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE);
+  gl.bindVertexArray(vaos[src]);
+  gl.drawArrays(gl.POINTS, 0, budget);
+  drawsPerFrame++;
+  gl.bindVertexArray(null);
+  gl.disable(gl.BLEND);
+
+  // --- HUD ---
+  window.__stats.fps = Math.round(fpsS * 10) / 10;
+  window.__stats.ms = Math.round(msS * 100) / 100;
+  window.__stats.particles = budget;
+  window.__stats.draws = drawsPerFrame;
+  window.__stats.stars = starsLit; // coincidencia exacta con el HUD (el 0 fijo de V1 era bug)
+  elFps.textContent = window.__stats.fps;
+  elMs.textContent = window.__stats.ms;
+  elPar.textContent = budget.toLocaleString("es");
+  elDrw.textContent = drawsPerFrame;
+  elCam.textContent = Math.round(cam.dist) + " / " +
+    Math.round(cam.yaw * 57.3 % 360) + "deg, " + Math.round(cam.pitch * 57.3) + "deg";
+  elSta.textContent = starsLit + " / " + K_CLUMPS;
+  elQua.textContent = "tier " + (qTier + 1) + "/" + Q_TIERS.length + " · dpr " + dpr.toFixed(2);
+  elEv.textContent = eventText;
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

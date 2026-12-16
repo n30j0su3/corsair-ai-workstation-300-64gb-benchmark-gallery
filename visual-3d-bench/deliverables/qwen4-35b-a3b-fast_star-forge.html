@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>STAR FORGE — vivero estelar GPU</title>
+<style>
+  :root{
+    --bg:#04060e; --panel:rgba(8,12,24,.82); --line:rgba(120,160,255,.25);
+    --txt:#cfe0ff; --dim:#7d90b8; --hot:#ffb46b; --cool:#6fa8ff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);
+    font:12px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;color:var(--txt)}
+  #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  #hud{position:fixed;top:10px;left:10px;z-index:5;pointer-events:none;
+    background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--cool);
+    border-radius:6px;padding:8px 12px;min-width:190px;backdrop-filter:blur(3px)}
+  #hud h1{margin:0 0 6px;font-size:13px;letter-spacing:.14em;color:#fff;font-weight:600}
+  #hud h1 small{display:block;font-size:9px;letter-spacing:.05em;color:var(--dim);font-weight:400}
+  .row{display:flex;justify-content:space-between;gap:14px;font-variant-numeric:tabular-nums}
+  .row b{color:var(--dim);font-weight:400}
+  .row span{color:#fff}
+  #sEvt{color:var(--hot)}
+  #panel{position:fixed;top:10px;right:10px;z-index:6;width:224px;
+    background:var(--panel);border:1px solid var(--line);border-radius:6px;
+    padding:10px 12px;backdrop-filter:blur(3px)}
+  #panel h2{margin:0 0 8px;font-size:11px;letter-spacing:.12em;color:var(--dim);font-weight:600}
+  .ctl{margin-bottom:9px}
+  .ctl label{display:flex;justify-content:space-between;color:var(--txt);margin-bottom:3px}
+  .ctl label output{color:var(--cool);font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;height:18px;margin:0;accent-color:var(--cool);background:transparent}
+  #btnNova{width:100%;margin-top:2px;padding:8px 0;border:1px solid var(--hot);border-radius:5px;
+    background:linear-gradient(180deg,rgba(255,150,60,.28),rgba(255,120,40,.12));
+    color:#ffd9ae;font-weight:700;letter-spacing:.1em;cursor:pointer;font-size:12px}
+  #btnNova:hover{background:linear-gradient(180deg,rgba(255,150,60,.45),rgba(255,120,40,.2))}
+  #hint{margin-top:8px;color:var(--dim);font-size:10px}
+  #fallback{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;
+    background:var(--bg);text-align:center;padding:24px}
+  #fallback div{max-width:420px;border:1px solid var(--line);border-radius:8px;padding:20px;background:var(--panel)}
+  #fbmsg{color:var(--hot);margin-top:8px}
+  @media (max-width:700px){
+    #hud{font-size:10px;min-width:0;max-width:56vw;padding:6px 9px}
+    #hud h1{font-size:11px}
+    #panel{top:auto;bottom:10px;left:10px;right:10px;width:auto;padding:8px 10px}
+    #panel .ctl{margin-bottom:6px}
+    #hint{display:none}
+  }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="hud" aria-hidden="true">
+  <h1>STAR FORGE<small>vivero estelar GPU · WebGL2</small></h1>
+  <div class="row"><b>fps</b><span id="sFps">--</span></div>
+  <div class="row"><b>ms/frame</b><span id="sMs">--</span></div>
+  <div class="row"><b>particulas</b><span id="sPart">--</span></div>
+  <div class="row"><b>draw calls</b><span id="sDraws">--</span></div>
+  <div class="row"><b>estrellas</b><span id="sStars">0</span></div>
+  <div class="row"><b>cam</b><span id="sCam">--</span></div>
+  <div class="row"><b>evento</b><span id="sEvt">nube primordial</span></div>
+  <div class="row"><b>t / calidad</b><span id="sQ">--</span></div>
+</div>
+
+<div id="panel">
+  <h2>CONTROLES</h2>
+  <div class="ctl"><label for="rDens">densidad <output id="oDens">1.0</output></label>
+    <input type="range" id="rDens" min="0.1" max="3" step="0.05" value="1"></div>
+  <div class="ctl"><label for="rTurb">turbulencia <output id="oTurb">0.6</output></label>
+    <input type="range" id="rTurb" min="0" max="2" step="0.05" value="0.6"></div>
+  <div class="ctl"><label for="rRad">presion radiacion <output id="oRad">0.5</output></label>
+    <input type="range" id="rRad" min="0" max="2" step="0.05" value="0.5"></div>
+  <button id="btnNova" type="button">SUPERNOVA</button>
+  <div id="hint">arrastrar: orbita · rueda/pinch: zoom · doble clic: recentrar · 1-4: vistas · Espacio: supernova</div>
+</div>
+
+<div id="fallback"><div><strong>STAR FORGE</strong><div id="fbmsg"></div></div></div>
+
+<script>
+(function () {
+"use strict";
+
+// ---- seed determinista (#seed=123) ----
+var seed = 123;
+var m = /seed=(\d+)/.exec(location.hash || "");
+if (m) seed = parseInt(m[1], 10) >>> 0;
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+var rng = mulberry32(seed);
+
+// ---- presupuesto de particulas (produccion) ----
+var P_MAX = 153600;          // presupuesto maximo declarado
+var P_MIN = 150000;          // suelo adaptativo (>= 150k)
+var budget = P_MAX;
+var ATTR = 16;               // huecos de atractor (K <= 24)
+
+// ---- stats publicos ----
+window.__stats = { fps: 0, ms: 0, particles: 0, draws: 0, stars: 0 };
+var drawCount = 0;
+
+var canvas = document.getElementById("gl");
+var hud = {
+  fps: document.getElementById("sFps"), ms: document.getElementById("sMs"),
+  part: document.getElementById("sPart"), draws: document.getElementById("sDraws"),
+  stars: document.getElementById("sStars"), cam: document.getElementById("sCam"),
+  evt: document.getElementById("sEvt"), q: document.getElementById("sQ")
+};
+function fail(msg) {
+  document.getElementById("fallback").style.display = "flex";
+  document.getElementById("fbmsg").textContent = msg;
+}
+
+var gl = null;
+try {
+  gl = canvas.getContext("webgl2", { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: "high-performance" });
+} catch (e) { gl = null; }
+if (!gl) { fail("WebGL2 no esta disponible en este navegador."); return; }
+
+// contador REAL de draw calls: envuelve las invocaciones GL
+var _da = gl.drawArrays.bind(gl), _de = gl.drawElements.bind(gl);
+gl.drawArrays = function (mo, fi, co) { drawCount++; return _da(mo, fi, co); };
+gl.drawElements = function (mo, fi, co, ty) { drawCount++; return _de(mo, fi, co, ty); };
+
+// ---- helpers de compilacion (falla rapido con el log real) ----
+function compile(type, src) {
+  var s = gl.createShader(type);
+  gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+    var log = gl.getShaderInfoLog(s) || "log vacio";
+    console.error(log);
+    throw new Error("shader: " + log);
+  }
+  return s;
+}
+function link(vsSrc, fsSrc, tfNames) {
+  var p = gl.createProgram();
+  gl.attachShader(p, compile(gl.VERTEX_SHADER, vsSrc));
+  gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fsSrc));
+  if (tfNames) gl.transformFeedbackVaryings(p, tfNames, gl.SEPARATE_ATTRIBS);
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+    var log = gl.getProgramInfoLog(p) || "log vacio";
+    console.error(log);
+    throw new Error("link: " + log);
+  }
+  return p;
+}
+
+// ---- shaders: fondo ----
+var bgVS = `#version 300 es
+in vec2 aXY;
+out vec2 vUV;
+void main(){ vUV = aXY; gl_Position = vec4(aXY, 0.9999, 1.0); }`;
+var bgFS = `#version 300 es
+precision highp float;
+in vec2 vUV;
+out vec4 fragColor;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+void main(){
+  vec2 uv = vUV * 0.5 + 0.5;
+  vec3 col = mix(vec3(0.012, 0.020, 0.052), vec3(0.050, 0.028, 0.090), uv.y);
+  float neb = pow(max(0.0, 1.0 - length(uv - vec2(0.5, 0.45)) * 1.5), 2.2);
+  col += vec3(0.030, 0.050, 0.095) * neb;
+  col += vec3(0.055, 0.020, 0.045) * pow(max(0.0, 1.0 - length(uv - vec2(0.2, 0.7)) * 2.2), 2.0);
+  vec2 g = floor((vUV * 0.5 + 0.5) * vec2(220.0, 124.0));
+  float h = hash(g);
+  if (h > 0.9965) col += vec3(0.65, 0.75, 1.0) * (h - 0.9965) * 260.0;
+  fragColor = vec4(col, 1.0);
+}`;
+
+// ---- shaders: simulacion por transform feedback (ping-pong) ----
+var simVS = `#version 300 es
+in vec4 aPos;
+in vec4 aVel;
+uniform float uDt;
+uniform float uT;
+uniform float uDens;
+uniform float uTurb;
+uniform float uRad;
+uniform vec4 uAtt[16];
+uniform vec4 uAttI[16];
+uniform vec4 uNova;
+uniform vec4 uShock[4];
+out vec4 vOutPos;
+out vec4 vOutVel;
+vec3 turb(vec3 p, float t){
+  return vec3(
+    sin(p.y * 0.33 + t * 0.9) + sin(p.z * 0.21 - t * 0.6),
+    sin(p.z * 0.29 + t * 0.7) + sin(p.x * 0.23 + t * 0.5),
+    sin(p.x * 0.31 - t * 0.8) + sin(p.y * 0.19 + t * 0.6));
+}
+void main(){
+  vec3 p = aPos.xyz;
+  vec3 v = aVel.xyz;
+  float heat = aVel.w;
+  vec3 acc = vec3(0.0);
+  for (int i = 0; i < 16; i++){
+    if (uAttI[i].y < 0.5) continue;
+    vec3 d = uAtt[i].xyz - p;
+    float r2 = dot(d, d) + 0.35;
+    float m = uAtt[i].w;
+    float lit = uAttI[i].y;
+    float g = 2.6 * m / (r2 * sqrt(r2));
+    acc += d * g * mix(1.0, 0.45, lit * uRad);
+    heat += lit * 0.9 * exp(-r2 * 0.10) * uDt * 6.0;
+  }
+  acc += turb(p, uT) * (0.55 * uTurb);
+  if (uNova.w >= 0.0){
+    vec3 d = p - uNova.xyz;
+    float r = length(d) + 0.001;
+    float front = uNova.w * 26.0;
+    float band = exp(-pow((r - front) * 0.30, 2.0)) * exp(-uNova.w * 0.55);
+    acc += (d / r) * band * 60.0;
+    heat += band * 3.0;
+  }
+  for (int s = 0; s < 4; s++){
+    if (uShock[s].w < 0.0) continue;
+    float age = uT - uShock[s].w;
+    if (age < 0.0 || age > 3.0) continue;
+    vec3 d = p - uShock[s].xyz;
+    float r = length(d) + 0.001;
+    float front = age * 16.0;
+    float band = exp(-pow((r - front) * 0.5, 2.0)) * exp(-age * 1.6);
+    acc += (d / r) * band * 26.0;
+    heat += band * 1.2;
+  }
+  float rr = length(p);
+  if (rr > 55.0) acc -= (p / rr) * (rr - 55.0) * 0.9;
+  v += acc * uDt;
+  v *= 1.0 - min(0.5, 0.10 * uDt);
+  p += v * uDt;
+  heat = clamp(heat * (1.0 - 0.35 * uDt), 0.0, 1.5);
+  vOutPos = vec4(p, aPos.w);
+  vOutVel = vec4(v, heat);
+  gl_Position = vec4(0.0, 0.0, 0.0, 1.0);
+}`;
+var simFS = `#version 300 es
+precision highp float;
+out vec4 fragColor;
+void main(){ fragColor = vec4(0.0); }`;
+
+// ---- shaders: pase de sonda (submuestreo estridido para la CPU) ----
+var probeVS = `#version 300 es
+in vec4 aPos;
+out vec4 vOut;
+void main(){ vOut = aPos; gl_Position = vec4(0.0); }`;
+
+// ---- shaders: particulas (render aditivo) ----
+var ptVS = `#version 300 es
+in vec4 aPos;
+in vec4 aVel;
+uniform mat4 uVP;
+uniform float uPix;
+out vec3 vCol;
+out float vA;
+void main(){
+  vec4 cp = uVP * vec4(aPos.xyz, 1.0);
+  gl_Position = cp;
+  float heat = clamp(aVel.w, 0.0, 1.5);
+  float spd = length(aVel.xyz);
+  gl_PointSize = clamp(uPix * (34.0 + heat * 60.0) / max(cp.w, 0.1), 1.0, 6.0);
+  vec3 cool = vec3(0.16, 0.34, 0.95);
+  vec3 mid = vec3(0.85, 0.45, 0.75);
+  vec3 hot = vec3(1.0, 0.78, 0.45);
+  vCol = mix(cool, mid, clamp(spd * 0.22, 0.0, 1.0));
+  vCol = mix(vCol, hot, clamp(heat, 0.0, 1.0));
+  vA = 0.16 + 0.30 * clamp(heat, 0.0, 1.0);
+}`;
+var ptFS = `#version 300 es
+precision highp float;
+in vec3 vCol;
+in float vA;
+out vec4 fragColor;
+void main(){
+  vec2 q = gl_PointCoord - 0.5;
+  float d = dot(q, q);
+  if (d > 0.25) discard;
+  float a = exp(-d * 8.0) * vA;
+  fragColor = vec4(vCol * a, a);
+}`;
+
+// ---- shaders: estrellas (billboards instanciados por vertex id) ----
+var stVS = `#version 300 es
+in vec2 aCorner;
+uniform mat4 uVP;
+uniform vec3 uCamR;
+uniform vec3 uCamU;
+uniform vec4 uStar[16];
+uniform vec4 uStarI[16];
+out float vLum;
+out vec2 vQ;
+out float vType;
+void main(){
+  int si = gl_VertexID / 6;
+  vec4 st = uStar[si];
+  float lum = uStarI[si].x;
+  vType = uStarI[si].y;
+  vLum = lum;
+  float sz = 1.4 + lum * 2.6;
+  vec3 wp = st.xyz + (uCamR * aCorner.x + uCamU * aCorner.y) * sz;
+  vQ = aCorner;
+  gl_Position = uVP * vec4(wp, 1.0);
+}`;
+var stFS = `#version 300 es
+precision highp float;
+in float vLum;
+in vec2 vQ;
+in float vType;
+out vec4 fragColor;
+void main(){
+  float d = length(vQ);
+  if (d > 1.0) discard;
+  float core = exp(-d * d * 14.0);
+  float halo = exp(-d * 3.2) * 0.35;
+  vec3 starC = mix(vec3(0.75, 0.85, 1.0), vec3(1.0, 0.72, 0.42), clamp(vLum * 0.55, 0.0, 1.0));
+  vec3 remC = mix(vec3(0.5, 0.15, 0.35), vec3(0.2, 0.25, 0.5), clamp(vLum, 0.0, 1.0));
+  vec3 col = mix(starC, remC, step(0.5, vType));
+  float a = (core * 1.4 + halo) * clamp(vLum, 0.0, 2.0);
+  fragColor = vec4(col * a, a);
+}`;
+
+var pBg, pPt, pSim, pProbe, pStar;
+var vaoBg, vaoSim = [null, null], vaoPt = [null, null], vaoProbe = [null, null], vaoStar;
+var posBuf = [null, null], velBuf = [null, null];
+var probeOut = [null, null], probeFlip = 0, probeTick = 0;
+var starBuf;
+var uPt = {}, uSim = {}, uStar = {};
+var probeCount = Math.floor(P_MAX / 48);
+var probeData = new Float32Array(probeCount * 4);
+
+// ---- generacion de la nube (semilla fija) ----
+var cores = [];
+for (var ci = 0; ci < 12; ci++) {
+  cores.push({
+    x: (rng() * 2 - 1) * 15, y: (rng() * 2 - 1) * 5, z: (rng() * 2 - 1) * 15,
+    m: 0.6 + rng() * 0.9, r2: 4 + rng() * 7
+  });
+}
+function gauss() { return (rng() + rng() + rng() - 1.5) * 1.2; }
+
+var posArr = new Float32Array(P_MAX * 4);
+var velArr = new Float32Array(P_MAX * 4);
+for (var i = 0; i < P_MAX; i++) {
+  var c = cores[i % 12];
+  var x, y, z, vx, vy, vz;
+  if (rng() < 0.72) {
+    var sc = 1.6 + c.r2 * 0.28;
+    x = c.x + gauss() * sc; y = c.y + gauss() * sc * 0.6; z = c.z + gauss() * sc;
+    vx = gauss() * 0.15; vy = gauss() * 0.1; vz = gauss() * 0.15;
+  } else {
+    var ang = rng() * 6.2831853, rad = 6 + rng() * 20;
+    x = Math.cos(ang) * rad; y = gauss() * 3.5; z = Math.sin(ang) * rad;
+    vx = -Math.sin(ang) * 0.5; vy = gauss() * 0.05; vz = Math.cos(ang) * 0.5;
+  }
+  var o = i * 4;
+  posArr[o] = x; posArr[o + 1] = y; posArr[o + 2] = z; posArr[o + 3] = rng();
+  velArr[o] = vx; velArr[o + 1] = vy; velArr[o + 2] = vz; velArr[o + 3] = 0;
+}
+
+// ---- mat4 minimal ----
+function persp(fov, asp, n, f) {
+  var t = 1 / Math.tan(fov / 2), o = new Float32Array(16);
+  o[0] = t / asp; o[5] = t; o[10] = (f + n) / (n - f); o[11] = -1; o[14] = 2 * f * n / (n - f);
+  return o;
+}
+function lookAt(ex, ey, ez, cx, cy, cz) {
+  var zx = ex - cx, zy = ey - cy, zz = ez - cz;
+  var l = Math.hypot(zx, zy, zz) || 1; zx /= l; zy /= l; zz /= l;
+  var xx = zz, xy = 0, xz = -zx; // up = (0,1,0): x = cross(up, z)
+  l = Math.hypot(xx, xy, xz) || 1; xx /= l; xz /= l;
+  var yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+  var o = new Float32Array(16);
+  o[0] = xx; o[1] = yx; o[2] = zx; o[3] = 0;
+  o[4] = xy; o[5] = yy; o[6] = zy; o[7] = 0;
+  o[8] = xz; o[9] = yz; o[10] = zz; o[11] = 0;
+  o[12] = -(xx * ex + xy * ey + xz * ez);
+  o[13] = -(yx * ex + yy * ey + yz * ez);
+  o[14] = -(zx * ex + zy * ey + zz * ez);
+  o[15] = 1;
+  return o;
+}
+function mulVP(view, proj) {
+  var o = new Float32Array(16);
+  for (var r = 0; r < 4; r++) for (var c = 0; c < 4; c++) {
+    var s = 0;
+    for (var k = 0; k < 4; k++) s += proj[k * 4 + r] * view[c * 4 + k];
+    o[c * 4 + r] = s;
+  }
+  return o;
+}
+
+// ---- camera orbita con inercia, zoom y presets ----
+var cam = { dist: 46, yaw: 0.6, pitch: 0.32, tx: 0, ty: 0, tz: 0 };
+var camT = { dist: 46, yaw: 0.6, pitch: 0.32, tx: 0, ty: 0, tz: 0 };
+var glide = { yaw: 0, pitch: 0 };
+var ptrs = {};
+var pinchD0 = 0;
+function ptrList() { var a = []; for (var k in ptrs) a.push(ptrs[k]); return a; }
+canvas.addEventListener("pointerdown", function (e) {
+  ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+  if (ptrList().length === 1) glide.yaw = glide.pitch = 0;
+  if (ptrList().length === 2) {
+    var p = ptrList();
+    pinchD0 = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+  }
+});
+canvas.addEventListener("pointermove", function (e) {
+  var q = ptrs[e.pointerId];
+  if (!q) return;
+  var list = ptrList();
+  if (list.length === 1) {
+    var dx = e.clientX - q.x, dy = e.clientY - q.y;
+    camT.yaw -= dx * 0.005;
+    camT.pitch = Math.max(-1.45, Math.min(1.45, camT.pitch + dy * 0.004));
+    glide.yaw = -dx * 0.005; glide.pitch = dy * 0.004;
+  }
+  q.x = e.clientX; q.y = e.clientY;
+  if (list.length === 2) {
+    var p2 = ptrList();
+    var d = Math.hypot(p2[0].x - p2[1].x, p2[0].y - p2[1].y);
+    if (pinchD0 > 0) camT.dist = Math.max(12, Math.min(160, camT.dist * pinchD0 / Math.max(1, d)));
+    pinchD0 = d;
+  }
+});
+function ptrEnd(e) { delete ptrs[e.pointerId]; pinchD0 = 0; }
+canvas.addEventListener("pointerup", ptrEnd);
+canvas.addEventListener("pointercancel", ptrEnd);
+canvas.addEventListener("wheel", function (e) {
+  e.preventDefault();
+  camT.dist = Math.max(12, Math.min(160, camT.dist * Math.exp(e.deltaY * 0.0011)));
+}, { passive: false });
+canvas.addEventListener("dblclick", function () {
+  camT.dist = 46; camT.yaw = 0.6; camT.pitch = 0.32; camT.tx = camT.ty = camT.tz = 0;
+});
+var PRESETS = [
+  { d: 74, y: 0.6, p: 0.50 }, { d: 24, y: 2.1, p: 0.16 },
+  { d: 62, y: 1.2, p: 1.25 }, { d: 42, y: 3.6, p: 0.06 }];
+window.addEventListener("keydown", function (e) {
+  if (e.code === "Space") { e.preventDefault(); doNova(); return; }
+  var n = parseInt(e.key, 10);
+  if (n >= 1 && n <= 4) {
+    var pr = PRESETS[n - 1];
+    camT.dist = pr.d; camT.yaw = pr.y; camT.pitch = pr.p;
+    evtName = "vista " + n;
+  }
+});
+
+// ---- estado de UI (parametros vivos) ----
+var par = { dens: 1, turb: 0.6, rad: 0.5 };
+function bindRange(id, outId, key) {
+  var el = document.getElementById(id), out = document.getElementById(outId);
+  el.addEventListener("input", function () {
+    par[key] = parseFloat(el.value);
+    out.textContent = par[key].toFixed(2).replace(/0$/, "");
+  });
+}
+bindRange("rDens", "oDens", "dens");
+bindRange("rTurb", "oTurb", "turb");
+bindRange("rRad", "oRad", "rad");
+
+// ---- estado de la simulacion (CPU: solo bookkeeping de cumulos) ----
+var att = [];
+for (var ai = 0; ai < 12; ai++) {
+  att.push({ x: cores[ai].x, y: cores[ai].y, z: cores[ai].z, m: cores[ai].m, lit: 0, litT: -1 });
+}
+var attU = new Float32Array(64), attIU = new Float32Array(64);
+var starU = new Float32Array(64), starIU = new Float32Array(64);
+var shocks = [];
+var nova = { on: false, x: 0, y: 0, z: 0, t0: -99 };
+var simT = 0, simSrc = 0;
+var probeDrawCount = Math.floor(budget / 48);
+var probeLastT = 0;
+var probeTick = 0;
+var shockU = new Float32Array(16);
+var novaU = new Float32Array(4);
+var evtName = "nube primordial";
+var evtHold = -1;
+var IGNITE_M = 4.5;
+
+function countLit() { var n = 0; for (var i = 0; i < att.length; i++) if (att[i].lit === 1) n++; return n; }
+function pushShock(x, y, z) { shocks.push({ x: x, y: y, z: z, t0: simT }); if (shocks.length > 4) shocks.shift(); }
+function doNova() {
+  var best = -1, bm = -1;
+  for (var i = 0; i < att.length; i++) if (att[i].lit === 1 && att[i].m > bm) { bm = att[i].m; best = i; }
+  if (best < 0) { evtName = "supernova: sin estrella"; return; }
+  var a = att[best];
+  nova.on = true; nova.x = a.x; nova.y = a.y; nova.z = a.z; nova.t0 = simT;
+  pushShock(a.x, a.y, a.z);
+  a.lit = 2; a.litT = simT; a.m = Math.max(0.4, a.m * 0.35);
+  evtName = "SUPERNOVA";
+  evtHold = simT + 5;
+}
+document.getElementById("btnNova").addEventListener("click", doNova);
+
+// densidad de cumulos desde la sonda: crecimiento, ignicion, fusion y nacimientos
+function processProbe(dtp) {
+  var cell = 6, grid = {};
+  var n = probeDrawCount;
+  for (var i = 0; i < n; i++) {
+    var o = i * 4;
+    var kx = Math.floor(probeData[o] / cell), ky = Math.floor(probeData[o + 1] / cell), kz = Math.floor(probeData[o + 2] / cell);
+    var key = kx * 73856093 ^ ky * 19349663 ^ kz * 83492791;
+    var c = grid[key];
+    if (c) { c.n++; c.x += probeData[o]; c.y += probeData[o + 1]; c.z += probeData[o + 2]; }
+    else grid[key] = { n: 1, x: probeData[o], y: probeData[o + 1], z: probeData[o + 2] };
+  }
+  var grown = 0;
+  for (var j = 0; j < att.length; j++) {
+    var A = att[j];
+    if (A.lit !== 0) continue;
+    var near = 0;
+    for (var key2 in grid) {
+      var g = grid[key2];
+      var dx = g.x / g.n - A.x, dy = g.y / g.n - A.y, dz = g.z / g.n - A.z;
+      if (dx * dx + dy * dy + dz * dz < 100) near += g.n;
+    }
+    A.m += 0.00008 * par.dens * near * dtp * 10;
+    grown++;
+  }
+  for (var j2 = 0; j2 < att.length; j2++) {
+    var B = att[j2];
+    if (B.lit !== 0 || B.m < IGNITE_M) continue;
+    B.lit = 1; B.litT = simT;
+    pushShock(B.x, B.y, B.z);
+    if (simT >= evtHold) evtName = "ignicion #" + countLit();
+  }
+  for (var m1 = 0; m1 < att.length; m1++) {
+    for (var m2 = m1 + 1; m2 < att.length; m2++) {
+      var U = att[m1], V = att[m2];
+      if (U.lit !== 0 || V.lit !== 0) continue;
+      var ddx = U.x - V.x, ddy = U.y - V.y, ddz = U.z - V.z;
+      if (ddx * ddx + ddy * ddy + ddz * ddz < 16 && par.dens > 0.15) {
+        var keep = U.m >= V.m ? U : V, gone = U.m >= V.m ? V : U;
+        keep.m = Math.min(14, keep.m + gone.m * 0.8);
+        keep.x = (U.x + V.x) / 2; keep.y = (U.y + V.y) / 2; keep.z = (U.z + V.z) / 2;
+        att.splice(att.indexOf(gone), 1);
+        m2 = m1;
+      }
+    }
+  }
+  for (var key3 in grid) {
+    if (att.length >= 16) break;
+    var G = grid[key3];
+    if (G.n < 24) continue;
+    var cx = G.x / G.n, cy = G.y / G.n, cz = G.z / G.n, ok = true;
+    for (var q = 0; q < att.length; q++) {
+      var qx = att[q].x - cx, qy = att[q].y - cy, qz = att[q].z - cz;
+      if (qx * qx + qy * qy + qz * qz < 144) { ok = false; break; }
+    }
+    if (ok) att.push({ x: cx, y: cy, z: cz, m: 0.5, lit: 0, litT: -1 });
+  }
+}
+
+// ---- calidad adaptativa (fps movido; no reinicia la simulacion) ----
+var qAcc = 0, qN = 0, qTimer = 0;
+
+// ---- inicializacion GL ----
+function initGL() {
+  pBg = link(bgVS, bgFS);
+  pSim = link(simVS, simFS, ["vOutPos", "vOutVel"]);
+  pProbe = link(probeVS, simFS, ["vOut"]);
+  pPt = link(ptVS, ptFS);
+  pStar = link(stVS, stFS);
+
+  vaoBg = gl.createVertexArray();
+  gl.bindVertexArray(vaoBg);
+  var tri = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, tri);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  var aXY = gl.getAttribLocation(pBg, "aXY");
+  gl.enableVertexAttribArray(aXY);
+  gl.vertexAttribPointer(aXY, 2, gl.FLOAT, false, 0, 0);
+
+  for (var b = 0; b < 2; b++) {
+    posBuf[b] = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, posBuf[b]);
+    gl.bufferData(gl.ARRAY_BUFFER, posArr, gl.DYNAMIC_DRAW);
+    velBuf[b] = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, velBuf[b]);
+    gl.bufferData(gl.ARRAY_BUFFER, velArr, gl.DYNAMIC_DRAW);
+
+    vaoSim[b] = gl.createVertexArray();
+    gl.bindVertexArray(vaoSim[b]);
+    var asP = gl.getAttribLocation(pSim, "aPos");
+    gl.bindBuffer(gl.ARRAY_BUFFER, posBuf[b]);
+    gl.enableVertexAttribArray(asP);
+    gl.vertexAttribPointer(asP, 4, gl.FLOAT, false, 16, 0);
+    var asV = gl.getAttribLocation(pSim, "aVel");
+    gl.bindBuffer(gl.ARRAY_BUFFER, velBuf[b]);
+    gl.enableVertexAttribArray(asV);
+    gl.vertexAttribPointer(asV, 4, gl.FLOAT, false, 16, 0);
+
+    vaoPt[b] = gl.createVertexArray();
+    gl.bindVertexArray(vaoPt[b]);
+    var apP = gl.getAttribLocation(pPt, "aPos");
+    gl.bindBuffer(gl.ARRAY_BUFFER, posBuf[b]);
+    gl.enableVertexAttribArray(apP);
+    gl.vertexAttribPointer(apP, 4, gl.FLOAT, false, 16, 0);
+    var apV = gl.getAttribLocation(pPt, "aVel");
+    gl.bindBuffer(gl.ARRAY_BUFFER, velBuf[b]);
+    gl.enableVertexAttribArray(apV);
+    gl.vertexAttribPointer(apV, 4, gl.FLOAT, false, 16, 0);
+
+    vaoProbe[b] = gl.createVertexArray();
+    gl.bindVertexArray(vaoProbe[b]);
+    var prP = gl.getAttribLocation(pProbe, "aPos");
+    gl.bindBuffer(gl.ARRAY_BUFFER, posBuf[b]);
+    gl.enableVertexAttribArray(prP);
+    gl.vertexAttribPointer(prP, 4, gl.FLOAT, false, 16, 0);
+
+    probeOut[b] = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, probeOut[b]);
+    gl.bufferData(gl.ARRAY_BUFFER, probeCount * 16, gl.DYNAMIC_DRAW);
+  }
+  gl.bindVertexArray(null);
+
+  starBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, starBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), gl.STATIC_DRAW);
+  vaoStar = gl.createVertexArray();
+  gl.bindVertexArray(vaoStar);
+  var ac = gl.getAttribLocation(pStar, "aCorner");
+  gl.enableVertexAttribArray(ac);
+  gl.vertexAttribPointer(ac, 2, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+
+  uPt.uVP = gl.getUniformLocation(pPt, "uVP");
+  uPt.uPix = gl.getUniformLocation(pPt, "uPix");
+  uSim.uDt = gl.getUniformLocation(pSim, "uDt");
+  uSim.uT = gl.getUniformLocation(pSim, "uT");
+  uSim.uDens = gl.getUniformLocation(pSim, "uDens");
+  uSim.uTurb = gl.getUniformLocation(pSim, "uTurb");
+  uSim.uRad = gl.getUniformLocation(pSim, "uRad");
+  uSim.uAtt = gl.getUniformLocation(pSim, "uAtt[0]");
+  uSim.uAttI = gl.getUniformLocation(pSim, "uAttI[0]");
+  uSim.uNova = gl.getUniformLocation(pSim, "uNova");
+  uSim.uShock = gl.getUniformLocation(pSim, "uShock[0]");
+  uStar.uVP = gl.getUniformLocation(pStar, "uVP");
+  uStar.uCamR = gl.getUniformLocation(pStar, "uCamR");
+  uStar.uCamU = gl.getUniformLocation(pStar, "uCamU");
+  uStar.uStar = gl.getUniformLocation(pStar, "uStar[0]");
+  uStar.uStarI = gl.getUniformLocation(pStar, "uStarI[0]");
+
+  gl.disable(gl.DEPTH_TEST);
+  gl.clearColor(0.016, 0.023, 0.055, 1);
+}
+
+var dpr = 1;
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 1.5) * qScale;
+  var w = Math.max(1, Math.round(canvas.clientWidth * dpr));
+  var h = Math.max(1, Math.round(canvas.clientHeight * dpr));
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+}
+var qScale = 1; // escala adaptativa de resolucion (ronda 3)
+window.addEventListener("resize", resize);
+
+// ---- bucle ----
+var tPrev = performance.now(), t0 = tPrev, fpsN = 0, fpsT = tPrev, msEma = 16;
+var stats = window.__stats;
+
+var lastFrame = 0;
+function step(now) {
+  var dt = Math.min(0.1, (now - tPrev) / 1000); tPrev = now;
+  var t = (now - t0) / 1000;
+  msEma += ((lastFrame ? now - lastFrame : 16.7) - msEma) * 0.1; lastFrame = now;
+
+  // camara: inercia y suavizado hacia el objetivo
+  if (!ptrList().length) {
+    camT.yaw += glide.yaw;
+    camT.pitch = Math.max(-1.45, Math.min(1.45, camT.pitch + glide.pitch));
+    glide.yaw *= 0.9; glide.pitch *= 0.9;
+  }
+  var ck = Math.min(1, dt * 7);
+  cam.yaw += (camT.yaw - cam.yaw) * ck;
+  cam.pitch += (camT.pitch - cam.pitch) * ck;
+  cam.dist += (camT.dist - cam.dist) * ck;
+
+  resize();
+  drawCount = 0;
+  simT = t;
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+
+  // pase 1: fondo
+  gl.useProgram(pBg);
+  gl.bindVertexArray(vaoBg);
+  gl.disable(gl.BLEND);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  // pase 2: simulacion por transform feedback (ping-pong origen/destino)
+  var src = simSrc, dst = 1 - simSrc;
+  attU.fill(0); attIU.fill(0);
+  for (var a = 0; a < att.length; a++) {
+    attU[a * 4] = att[a].x; attU[a * 4 + 1] = att[a].y; attU[a * 4 + 2] = att[a].z; attU[a * 4 + 3] = att[a].m;
+    attIU[a * 4 + 1] = att[a].lit === 1 ? 1 : 0;
+  }
+  var novaAge = nova.on ? t - nova.t0 : -1;
+  if (nova.on && novaAge > 6) nova.on = false;
+  shockU.fill(-1);
+  for (var s = 0; s < 4 && s < shocks.length; s++) {
+    shockU[s * 4] = shocks[s].x; shockU[s * 4 + 1] = shocks[s].y; shockU[s * 4 + 2] = shocks[s].z; shockU[s * 4 + 3] = shocks[s].t0;
+  }
+  novaU[0] = nova.x; novaU[1] = nova.y; novaU[2] = nova.z; novaU[3] = nova.on ? novaAge : -1;
+  gl.useProgram(pSim);
+  gl.uniform1f(uSim.uDt, dt);
+  gl.uniform1f(uSim.uT, t);
+  gl.uniform1f(uSim.uDens, par.dens);
+  gl.uniform1f(uSim.uTurb, par.turb);
+  gl.uniform1f(uSim.uRad, par.rad);
+  gl.uniform4fv(uSim.uAtt, attU);
+  gl.uniform4fv(uSim.uAttI, attIU);
+  gl.uniform4fv(uSim.uNova, novaU);
+  gl.uniform4fv(uSim.uShock, shockU);
+  gl.bindVertexArray(vaoSim[src]);
+  gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, posBuf[dst]);
+  gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 1, velBuf[dst]);
+  gl.enable(gl.RASTERIZER_DISCARD);
+  gl.beginTransformFeedback(gl.POINTS);
+  gl.drawArrays(gl.POINTS, 0, budget);
+  gl.endTransformFeedback();
+  gl.disable(gl.RASTERIZER_DISCARD);
+  gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, null);
+  gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 1, null);
+  simSrc = dst;
+
+  // pase 3: sonda de densidad (cada 6 frames, muestreo con stride 48)
+  probeTick++;
+  if (probeTick >= 6) {
+    probeTick = 0;
+    probeDrawCount = Math.max(64, Math.floor(budget / 48));
+    var pdst = 1 - probeFlip;
+    gl.useProgram(pProbe);
+    gl.bindVertexArray(vaoProbe[src]);
+    gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, probeOut[pdst]);
+    gl.enable(gl.RASTERIZER_DISCARD);
+    gl.beginTransformFeedback(gl.POINTS);
+    gl.drawArrays(gl.POINTS, 0, probeDrawCount);
+    gl.endTransformFeedback();
+    gl.disable(gl.RASTERIZER_DISCARD);
+    gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, null);
+    gl.bindVertexArray(null);
+    gl.bindBuffer(gl.ARRAY_BUFFER, probeOut[pdst]);
+    gl.getBufferSubData(gl.ARRAY_BUFFER, 0, probeData, 0, probeDrawCount * 4);
+    gl.bindBuffer(gl.ARRAY_BUFFER, null);
+    probeFlip = pdst;
+    processProbe(Math.min(0.5, t - probeLastT));
+    probeLastT = t;
+  }
+
+  // pase 4: estrellas y remanentes (billboards additive)
+  starU.fill(0); starIU.fill(0);
+  var nSt = Math.min(16, att.length);
+  for (var w = 0; w < nSt; w++) {
+    var S = att[w];
+    var lum = S.lit === 1 ? Math.min(2.2, 0.5 + S.m * 0.28)
+      : (S.lit === 2 ? Math.max(0.06, 1.3 * Math.exp(-(t - S.litT) * 0.25)) : 0);
+    starU[w * 4] = S.x; starU[w * 4 + 1] = S.y; starU[w * 4 + 2] = S.z;
+    starIU[w * 4] = lum; starIU[w * 4 + 1] = S.lit === 2 ? 1 : 0;
+  }
+  var asp = canvas.width / Math.max(1, canvas.height);
+  var ex = cam.tx + cam.dist * Math.cos(cam.pitch) * Math.sin(cam.yaw);
+  var ey = cam.ty + cam.dist * Math.sin(cam.pitch);
+  var ez = cam.tz + cam.dist * Math.cos(cam.pitch) * Math.cos(cam.yaw);
+  var vp = mulVP(lookAt(ex, ey, ez, cam.tx, cam.ty, cam.tz), persp(0.9, asp, 0.5, 400));
+  var zx2 = ex - cam.tx, zy2 = ey - cam.ty, zz2 = ez - cam.tz;
+  var zl = Math.hypot(zx2, zy2, zz2) || 1; zx2 /= zl; zy2 /= zl; zz2 /= zl;
+  var rx = zz2, rz = -zx2;
+  var rl = Math.hypot(rx, rz) || 1; rx /= rl; rz /= rl;
+  var ux = zy2 * rz, uy = zz2 * rx - zx2 * rz, uz = -zy2 * rx;
+  gl.useProgram(pStar);
+  gl.bindVertexArray(vaoStar);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE);
+  gl.uniformMatrix4fv(uStar.uVP, false, vp);
+  gl.uniform3f(uStar.uCamR, rx, 0, rz);
+  gl.uniform3f(uStar.uCamU, ux, uy, uz);
+  gl.uniform4fv(uStar.uStar, starU);
+  gl.uniform4fv(uStar.uStarI, starIU);
+  gl.drawArrays(gl.TRIANGLES, 0, 96);
+  gl.bindVertexArray(null);
+
+  // pase 5: particulas (lectura del buffer fuente actual)
+  gl.useProgram(pPt);
+  gl.bindVertexArray(vaoPt[simSrc]);
+  gl.uniformMatrix4fv(uPt.uVP, false, vp);
+  gl.uniform1f(uPt.uPix, dpr);
+  gl.drawArrays(gl.POINTS, 0, budget);
+  gl.bindVertexArray(null);
+
+  // calidad adaptativa: ventana movida de 1.5 s, sin reiniciar la simulacion
+  qAcc += dt; qN++; qTimer += dt;
+  if (qTimer >= 1.5) {
+    var fq = qN / Math.max(0.001, qAcc);
+    if (fq < 40 && qScale > 0.6) qScale = Math.max(0.6, qScale - 0.15);
+    else if (fq > 55 && qScale < 1) qScale = Math.min(1, qScale + 0.1);
+    if (fq < 28 && budget > P_MIN) budget = Math.max(P_MIN, budget - 12288);
+    else if (fq > 55 && budget < P_MAX) budget = Math.min(P_MAX, budget + 12288);
+    qAcc = 0; qN = 0; qTimer = 0;
+  }
+
+  // stats reales del frame (antes de pintar HUD para que coincidan)
+  stats.particles = budget;
+  stats.draws = drawCount;
+  stats.stars = countLit();
+  hud.draws.textContent = String(stats.draws);
+  hud.stars.textContent = String(stats.stars);
+
+  // telemetria
+  fpsN++;
+  if (now - fpsT >= 500) {
+    stats.fps = Math.round(fpsN * 1000 / (now - fpsT));
+    stats.ms = Math.round(msEma * 100) / 100;
+    fpsN = 0; fpsT = now;
+    hud.fps.textContent = String(stats.fps);
+    hud.ms.textContent = stats.ms.toFixed(1);
+    hud.part.textContent = String(budget);
+    hud.cam.textContent = cam.dist.toFixed(0) + "u " + (cam.yaw % 6.283).toFixed(2) + "/" + cam.pitch.toFixed(2);
+    hud.evt.textContent = evtName;
+    hud.q.textContent = t.toFixed(0) + "s q" + qScale.toFixed(2) + " n" + budget;
+  }
+}
+
+var lastRaf = tPrev;
+function rafLoop(now) { lastRaf = now; requestAnimationFrame(rafLoop); step(now); }
+// Watchdog: si el compositor deja de producir frames (pagina oculta o
+// headless), el temporizador mantiene viva la simulacion y su telemetria.
+setInterval(function () {
+  var n = performance.now();
+  if (n - lastRaf > 250) step(n);
+}, 60);
+
+try {
+  initGL();
+  resize();
+  requestAnimationFrame(rafLoop);
+} catch (e) {
+  fail("No se pudo inicializar el renderer: " + (e && e.message ? e.message : e));
+}
+})();
+</script>
+</body>
+</html>
