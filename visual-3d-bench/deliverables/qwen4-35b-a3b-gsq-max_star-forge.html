@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STAR FORGE — vivero estelar GPU</title>
+<style>
+:root{--fg:#cfe3ff;--dim:#7d93b8;--acc:#ffb454;}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#04060c;color:var(--fg);font:13px/1.45 "Segoe UI",system-ui,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:fixed;top:12px;left:12px;background:rgba(6,10,20,.72);border:1px solid #1c2a44;border-radius:10px;padding:10px 14px;min-width:240px}
+#hud h1{font-size:14px;letter-spacing:.16em;color:var(--acc);margin-bottom:6px}
+#hud .row{display:flex;justify-content:space-between;gap:16px}
+#hud .k{color:var(--dim)}
+#hud .v{font-variant-numeric:tabular-nums}
+#panel{position:fixed;bottom:12px;left:12px;background:rgba(6,10,20,.72);border:1px solid #1c2a44;border-radius:10px;padding:10px 14px;width:260px}
+#panel label{display:flex;justify-content:space-between;color:var(--dim);margin:6px 0 2px}
+#panel input[type=range]{width:100%;accent-color:var(--acc)}
+#panel button{margin-top:8px;width:100%;padding:8px;background:#3a1e12;color:#ffd9a0;border:1px solid #7a4a22;border-radius:8px;font-weight:600;cursor:pointer}
+#panel button:hover{background:#54301c}
+#nogl{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#04060c;color:#ffb0a0;font-size:16px;text-align:center;padding:24px}
+#nogl[hidden]{display:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+<h1>STAR FORGE</h1>
+<div class="row"><span class="k">fps</span><span class="v" id="sFps">-</span></div>
+<div class="row"><span class="k">ms/frame</span><span class="v" id="sMs">-</span></div>
+<div class="row"><span class="k">particulas</span><span class="v" id="sPar">-</span></div>
+<div class="row"><span class="k">draws</span><span class="v" id="sDraw">-</span></div>
+<div class="row"><span class="k">cam</span><span class="v" id="sCam">-</span></div>
+<div class="row"><span class="k">estrellas</span><span class="v" id="sStar">0</span></div>
+<div class="row"><span class="k">evento</span><span class="v" id="sEv">nube</span></div>
+<div class="row"><span class="k">calidad</span><span class="v" id="sQ">-</span></div>
+</div>
+<div id="panel">
+<label>densidad <span id="vDen">0.50</span></label>
+<input id="den" type="range" min="0" max="1" step="0.01" value="0.5">
+<label>turbulencia <span id="vTur">0.50</span></label>
+<input id="tur" type="range" min="0" max="1" step="0.01" value="0.5">
+<label>presion radiacion <span id="vRad">0.50</span></label>
+<input id="rad" type="range" min="0" max="1" step="0.01" value="0.5">
+<button id="snova">Supernova (Space)</button>
+</div>
+<div id="nogl" hidden>SIMULACION REQUIERE WEBGL2. TU NAVEGADOR NO LO SOPORTA.</div>
+<script>
+"use strict";
+(function(){
+const canvas = document.getElementById("c");
+const gl = canvas.getContext("webgl2", {antialias:false, alpha:false, preserveDrawingBuffer:true});
+if (!gl) { document.getElementById("nogl").hidden = false; return; }
+
+// deterministic seed
+let seed = 1234567;
+const mh = location.hash.match(/seed=(\d+)/);
+if (mh) seed = parseInt(mh[1], 10);
+let s1 = seed >>> 0;
+function rnd(){ s1 = (s1 * 1664525 + 1013904223) >>> 0; return s1 / 4294967296; }
+
+const MAXP = 163840;
+let budget = MAXP;
+let stars = 0;
+let eventTxt = "nube";
+
+// initial cloud: rotating disk, deterministic from seed
+const posArr = new Float32Array(MAXP * 3);
+const velArr = new Float32Array(MAXP * 3);
+for (let i = 0; i < MAXP; i++) {
+  const r = 6 + Math.sqrt(rnd()) * 34;
+  const a = rnd() * 6.2831853;
+  const y = (rnd() - 0.5) * (3 + r * 0.3);
+  posArr[i*3] = Math.cos(a) * r; posArr[i*3+1] = y; posArr[i*3+2] = Math.sin(a) * r;
+  const vt = Math.sqrt(60 / r) * (0.8 + rnd() * 0.35);
+  velArr[i*3] = -Math.sin(a) * vt + (rnd() - 0.5) * 0.4;
+  velArr[i*3+1] = (rnd() - 0.5) * 0.3;
+  velArr[i*3+2] = Math.cos(a) * vt + (rnd() - 0.5) * 0.4;
+}
+
+function shader(type, src){
+  const sh = gl.createShader(type);
+  gl.shaderSource(sh, src); gl.compileShader(sh);
+  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+    console.error(gl.getShaderInfoLog(sh));
+    document.getElementById("sEv").textContent = "error GLSL";
+    throw new Error("shader compile failed");
+  }
+  return sh;
+}
+function program(vs, fs, varyings){
+  const p = gl.createProgram();
+  gl.attachShader(p, shader(gl.VERTEX_SHADER, vs));
+  gl.attachShader(p, shader(gl.FRAGMENT_SHADER, fs));
+  if (varyings) gl.transformFeedbackVaryings(p, varyings, gl.SEPARATE_ATTRIBS);
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+    console.error(gl.getProgramInfoLog(p));
+    document.getElementById("sEv").textContent = "link error";
+    throw new Error("program link failed");
+  }
+  return p;
+}
+
+const VS_UPD = `#version 300 es
+precision highp float;
+layout(location = 0) in vec3 aPos;
+layout(location = 1) in vec3 aVel;
+out vec3 vPos;
+out vec3 vVel;
+uniform float uDt;
+uniform float uTime;
+uniform float uTurb;
+uniform float uRad;
+uniform int uAttCount;
+uniform vec3 uAttPos[24];
+uniform float uAttMass[24];
+uniform float uAttType[24];
+uniform vec4 uShock[8];
+uniform float uShockStr[8];
+uniform int uShockCount;
+void main(){
+  vec3 p = aPos, v = aVel;
+  vec3 a = vec3(0.0);
+  for (int i = 0; i < 24; i++) {
+    if (i >= uAttCount) break;
+    vec3 d = uAttPos[i] - p;
+    float r2 = dot(d, d) + 4.0;
+    float r = sqrt(r2);
+    float g = 20.0 * uAttMass[i] / (r2 * r);
+    a += g * d;
+    if (uAttType[i] > 0.5 && uAttType[i] < 1.5) a -= uRad * 25.0 * uAttMass[i] / (r2 * r) * d;
+  }
+  float tb = uTurb * 1.5;
+  a += tb * vec3(
+    sin(p.y * 0.15 + uTime * 0.7) - cos(p.z * 0.13 - uTime * 0.5),
+    sin(p.z * 0.17 + uTime * 0.6) - cos(p.x * 0.11 + uTime * 0.4),
+    sin(p.x * 0.13 - uTime * 0.5) - cos(p.y * 0.19 + uTime * 0.8));
+  for (int i = 0; i < 8; i++) {
+    if (i >= uShockCount) break;
+    vec3 d = p - uShock[i].xyz;
+    float r = length(d) + 0.001;
+    float shell = exp(-(r - uShock[i].w) * (r - uShock[i].w) * 0.04) * uShockStr[i];
+    a += shell * d / r * 40.0;
+  }
+  v += a * uDt;
+  v *= 1.0 - 0.015 * uDt;
+  p += v * uDt;
+  vPos = p;
+  vVel = v;
+}`;
+const FS_UPD = `#version 300 es
+precision highp float;
+out vec4 fragColor;
+void main(){ fragColor = vec4(0.0, 0.0, 0.0, 0.0); }`;
+const VS_DRAW = `#version 300 es
+precision highp float;
+layout(location = 0) in vec3 aPos;
+layout(location = 1) in vec3 aVel;
+uniform mat4 uVP;
+uniform float uTime;
+uniform int uAttCount;
+uniform vec3 uAttPos[24];
+uniform float uAttMass[24];
+uniform float uAttType[24];
+out float vHeat;
+out float vSpeed;
+void main(){
+  vec4 cp = uVP * vec4(aPos, 1.0);
+  gl_Position = cp;
+  float heat = 0.0;
+  for (int i = 0; i < 24; i++) {
+    if (i >= uAttCount) break;
+    if (uAttType[i] > 0.5) {
+      vec3 d = uAttPos[i] - aPos;
+      heat += uAttMass[i] * exp(-dot(d, d) * 0.02);
+    }
+  }
+  vHeat = clamp(heat, 0.0, 1.5);
+  vSpeed = length(aVel);
+  gl_PointSize = clamp((140.0 + 160.0 * vHeat) / max(cp.w, 0.5), 1.0, 10.0);
+}`;
+const FS_DRAW = `#version 300 es
+precision highp float;
+in float vHeat;
+in float vSpeed;
+out vec4 fragColor;
+void main(){
+  vec2 d = gl_PointCoord * 2.0 - 1.0;
+  float q = dot(d, d);
+  float a = exp(-q * 2.5);
+  vec3 cold = vec3(0.30, 0.45, 0.95);
+  vec3 warm = vec3(1.0, 0.55, 0.25);
+  vec3 hot = vec3(1.0, 0.85, 0.55);
+  vec3 col = mix(cold, warm, clamp(vHeat, 0.0, 1.0));
+  col = mix(col, hot, clamp(vHeat - 1.0, 0.0, 1.0) * 0.6);
+  col += vec3(0.15, 0.08, 0.04) * clamp(vSpeed * 0.05, 0.0, 0.4);
+  fragColor = vec4(col * a * (0.30 + 0.5 * clamp(vHeat, 0.0, 1.0)), a);
+}`;
+
+const pUpd = program(VS_UPD, FS_UPD, ["vPos", "vVel"]);
+const pDraw = program(VS_DRAW, FS_DRAW);
+const uU = {};
+for (const n of ["uDt","uTime","uTurb","uRad","uAttCount","uAttPos","uAttMass","uAttType","uShock","uShockStr","uShockCount"]) uU[n] = gl.getUniformLocation(pUpd, n);
+const uD = {};
+for (const n of ["uVP","uTime","uAttCount","uAttPos","uAttMass","uAttType"]) uD[n] = gl.getUniformLocation(pDraw, n);
+
+const posBuf = [gl.createBuffer(), gl.createBuffer()];
+const velBuf = [gl.createBuffer(), gl.createBuffer()];
+for (let k = 0; k < 2; k++) {
+  gl.bindBuffer(gl.ARRAY_BUFFER, posBuf[k]);
+  gl.bufferData(gl.ARRAY_BUFFER, posArr, gl.DYNAMIC_COPY);
+  gl.bindBuffer(gl.ARRAY_BUFFER, velBuf[k]);
+  gl.bufferData(gl.ARRAY_BUFFER, velArr, gl.DYNAMIC_COPY);
+}
+function makeVao(posB, velB){
+  const v = gl.createVertexArray();
+  gl.bindVertexArray(v);
+  gl.bindBuffer(gl.ARRAY_BUFFER, posB);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, velB);
+  gl.enableVertexAttribArray(1);
+  gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+  return v;
+}
+const vaoUpd = [makeVao(posBuf[0], velBuf[0]), makeVao(posBuf[1], velBuf[1])];
+const vaoDraw = [makeVao(posBuf[0], velBuf[0]), makeVao(posBuf[1], velBuf[1])];
+
+const fbo = gl.createFramebuffer();
+const fboTex = gl.createTexture();
+gl.bindTexture(gl.TEXTURE_2D, fboTex);
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fboTex, 0);
+gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+// --- attractor system (CPU, system level: spawn / merge / ignite / supernova) ---
+const atts = [];            // {x,y,z,m,type} type 0=cluster 1=star 2=remnant
+const shocks = [];          // {x,y,z,rad,str,age}
+let src = 0;
+const attPosA = new Float32Array(72);
+const attMassA = new Float32Array(24);
+const attTypeA = new Float32Array(24);
+const shockA = new Float32Array(32);
+const shockStrA = new Float32Array(8);
+const sampleBuf = new Float32Array(MAXP * 3);
+const GRID = 24, CELL = 8, GOFF = 96;
+const cells = new Int32Array(GRID * GRID * GRID);
+
+function packAtts(){
+  const n = Math.min(atts.length, 24);
+  for (let i = 0; i < n; i++) {
+    attPosA[i*3] = atts[i].x; attPosA[i*3+1] = atts[i].y; attPosA[i*3+2] = atts[i].z;
+    attMassA[i] = atts[i].m; attTypeA[i] = atts[i].type;
+  }
+  return n;
+}
+function packShocks(){
+  const n = Math.min(shocks.length, 8);
+  for (let i = 0; i < n; i++) {
+    shockA[i*4] = shocks[i].x; shockA[i*4+1] = shocks[i].y; shockA[i*4+2] = shocks[i].z; shockA[i*4+3] = shocks[i].rad;
+    shockStrA[i] = shocks[i].str;
+  }
+  return n;
+}
+function pushShock(x, y, z, str){
+  shocks.push({x:x, y:y, z:z, rad:1, str:str, age:0});
+  if (shocks.length > 8) shocks.shift();
+}
+function analyze(dens){
+  cells.fill(0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, posBuf[src]);
+  gl.getBufferSubData(gl.ARRAY_BUFFER, 0, sampleBuf);
+  for (let i = 0; i < MAXP; i++) {
+    const gx = Math.min(GRID-1, Math.max(0, ((sampleBuf[i*3] + GOFF) / CELL) | 0));
+    const gy = Math.min(GRID-1, Math.max(0, ((sampleBuf[i*3+1] + GOFF) / CELL) | 0));
+    const gz = Math.min(GRID-1, Math.max(0, ((sampleBuf[i*3+2] + GOFF) / CELL) | 0));
+    cells[(gz * GRID + gy) * GRID + gx]++;
+  }
+  const thr = 40 + (1 - dens) * 120;
+  const cand = [];
+  for (let c = 0; c < cells.length; c++) if (cells[c] >= thr) cand.push([cells[c], c]);
+  cand.sort((a, b) => b[0] - a[0]);
+  for (let k = 0; k < Math.min(cand.length, 4); k++) {
+    const c = cand[k][1];
+    const cx = ((c % GRID) + 0.5) * CELL - GOFF;
+    const cy = (((c / GRID) | 0) + 0.5) * CELL - GOFF;
+    const cz = ((c / (GRID * GRID)) | 0);
+    const cz2 = (cz + 0.5) * CELL - GOFF;
+    let host = -1;
+    for (let i = 0; i < atts.length; i++) {
+      const dx = atts[i].x - cx, dy = atts[i].y - cy, dz = atts[i].z - cz2;
+      if (dx*dx + dy*dy + dz*dz < 64) { host = i; break; }
+    }
+    if (host >= 0) atts[host].m += 0.002 * Math.min(cells[c], 120) * (0.5 + dens);
+    else if (atts.length < 24) atts.push({x:cx, y:cy, z:cz2, m:0.25 + 0.002 * cells[c], type:0});
+  }
+  // growth from own cell + merge pass
+  const mergeDist2 = (3 + dens * 6) * (3 + dens * 6);
+  for (let i = 0; i < atts.length; i++) {
+    const a = atts[i];
+    const gx = Math.min(GRID-1, Math.max(0, ((a.x + GOFF) / CELL) | 0));
+    const gy = Math.min(GRID-1, Math.max(0, ((a.y + GOFF) / CELL) | 0));
+    const gz = Math.min(GRID-1, Math.max(0, ((a.z + GOFF) / CELL) | 0));
+    a.m += 0.0006 * Math.min(cells[(gz * GRID + gy) * GRID + gx], 120) * (0.3 + dens);
+    if (a.type === 2) { a.m = Math.max(0.2, a.m - 0.06); }
+  }
+  for (let i = atts.length - 1; i >= 0; i--) {
+    for (let j = i - 1; j >= 0; j--) {
+      const dx = atts[i].x - atts[j].x, dy = atts[i].y - atts[j].y, dz = atts[i].z - atts[j].z;
+      if (dx*dx + dy*dy + dz*dz < mergeDist2) {
+        const tot = atts[i].m + atts[j].m;
+        atts[j].x = (atts[j].x * atts[j].m + atts[i].x * atts[i].m) / tot;
+        atts[j].y = (atts[j].y * atts[j].m + atts[i].y * atts[i].m) / tot;
+        atts[j].z = (atts[j].z * atts[j].m + atts[i].z * atts[i].m) / tot;
+        atts[j].m = tot;
+        if (atts[i].type > atts[j].type) atts[j].type = atts[i].type;
+        atts.splice(i, 1);
+        break;
+      }
+    }
+  }
+  // ignition
+  stars = 0;
+  for (let i = 0; i < atts.length; i++) {
+    const a = atts[i];
+    if (a.type === 0 && a.m >= 5.0) {
+      a.type = 1;
+      pushShock(a.x, a.y, a.z, 1.2);
+      eventTxt = "ignicion";
+    }
+    if (a.type === 1) stars++;
+  }
+}
+function supernova(){
+  let best = -1;
+  for (let i = 0; i < atts.length; i++) if (atts[i].type === 1 && (best < 0 || atts[i].m > atts[best].m)) best = i;
+  if (best < 0) { eventTxt = "supernova: sin estrella"; return; }
+  const a = atts[best];
+  a.type = 2; a.m = Math.max(0.3, a.m * 0.4);
+  pushShock(a.x, a.y, a.z, 3.0);
+  stars = 0;
+  for (let i = 0; i < atts.length; i++) if (atts[i].type === 1) stars++;
+  eventTxt = "supernova";
+}
+
+gl.disable(gl.DEPTH_TEST);
+gl.enable(gl.BLEND);
+gl.blendFunc(gl.ONE, gl.ONE);
+
+// camera (skeleton: fixed orbit)
+let camDist = 70, camTheta = 0.6, camPhi = 0.35, autoOrbit = true, dprCap = 2;
+let drawCalls = 0;
+
+function mat4Persp(fov, asp, near, far){
+  const f = 1 / Math.tan(fov * 0.5), nf = 1 / (near - far);
+  return new Float32Array([f/asp,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,2*far*near*nf,0]);
+}
+function mat4LookAt(ex,ey,ez){
+  // look at origin, up = +Y
+  let zx=ex, zy=ey, zz=ez;
+  const zl = Math.hypot(zx,zy,zz); zx/=zl; zy/=zl; zz/=zl;
+  let xx=zz, xy=0, xz=-zx; // cross(up=(0,1,0), z)
+  const xl = Math.hypot(xx,xy,xz) || 1; xx/=xl; xy/=xl; xz/=xl;
+  const ux = zy*xz - zz*xy, uy = zz*xx - zx*xz, uz = zx*xy - zy*xx;
+  return new Float32Array([xx,ux,zx,0, xy,uy,zy,0, xz,uz,zz,0,
+    -(xx*ex+xy*ey+xz*ez), -(ux*ex+uy*ey+uz*ez), -(zx*ex+zy*ey+zz*ez), 1]);
+}
+
+function resize(){
+  const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
+  const w = Math.max(1, Math.floor(canvas.clientWidth * dpr));
+  const h = Math.max(1, Math.floor(canvas.clientHeight * dpr));
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+}
+
+const sFps = document.getElementById("sFps"), sMs = document.getElementById("sMs"),
+      sPar = document.getElementById("sPar"), sDraw = document.getElementById("sDraw"),
+      sCam = document.getElementById("sCam"), sStar = document.getElementById("sStar"),
+      sEv = document.getElementById("sEv"), sQ = document.getElementById("sQ");
+
+let fps = 0, lastT = performance.now(), frames = 0, acc = 0;
+window.__stats = { fps: 0, ms: 0, particles: 0, draws: 0, stars: 0 };
+
+let dens = 0.5, turb = 0.5, radP = 0.5;
+let frameCount = 0;
+function frame(now){
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  resize();
+  const t = now / 1000;
+  if (autoOrbit) camTheta += dt * 0.05;
+  camTheta += vTheta; camPhi = Math.min(1.45, Math.max(-1.45, camPhi + vPhi));
+  vTheta *= 0.92; vPhi *= 0.92;
+  const ex = camDist * Math.cos(camTheta) * Math.cos(camPhi);
+  const ey = camDist * Math.sin(camPhi);
+  const ez = camDist * Math.sin(camTheta) * Math.cos(camPhi);
+  const P = mat4Persp(1.0, canvas.width / canvas.height, 0.1, 500);
+  const V = mat4LookAt(ex, ey, ez);
+  const M = new Float32Array(16);
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+    let sum = 0;
+    for (let k = 0; k < 4; k++) sum += P[k*4+r] * V[c*4+k];
+    M[c*4+r] = sum;
+  }
+  const nAtt = packAtts();
+  const nShk = packShocks();
+  // physics pass (ping-pong TF)
+  const dst = 1 - src;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.viewport(0, 0, 1, 1);
+  gl.useProgram(pUpd);
+  gl.uniform1f(uU.uDt, dt);
+  gl.uniform1f(uU.uTime, t);
+  gl.uniform1f(uU.uTurb, turb);
+  gl.uniform1f(uU.uRad, radP);
+  gl.uniform1i(uU.uAttCount, nAtt);
+  gl.uniform3fv(uU.uAttPos, attPosA);
+  gl.uniform1fv(uU.uAttMass, attMassA);
+  gl.uniform1fv(uU.uAttType, attTypeA);
+  gl.uniform4fv(uU.uShock, shockA);
+  gl.uniform1fv(uU.uShockStr, shockStrA);
+  gl.uniform1i(uU.uShockCount, nShk);
+  gl.bindBuffer(gl.ARRAY_BUFFER, null);
+  gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, posBuf[dst]);
+  gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 1, velBuf[dst]);
+  gl.bindVertexArray(vaoUpd[src]);
+  gl.beginTransformFeedback(gl.POINTS);
+  gl.drawArrays(gl.POINTS, 0, budget);
+  gl.endTransformFeedback();
+  gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, null);
+  gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 1, null);
+  src = dst;
+  // shock aging
+  for (let i = shocks.length - 1; i >= 0; i--) {
+    const s = shocks[i];
+    s.age += dt; s.rad = 1 + s.age * 26; s.str *= Math.exp(-dt * 1.4);
+    if (s.age > 2.6 || s.str < 0.05) shocks.splice(i, 1);
+  }
+  frameCount++;
+  if (frameCount % 12 === 0) analyze(dens);
+  // draw pass
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.clearColor(0.015, 0.023, 0.05, 1);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.useProgram(pDraw);
+  gl.uniformMatrix4fv(uD.uVP, false, M);
+  gl.uniform1f(uD.uTime, t);
+  gl.uniform1i(uD.uAttCount, nAtt);
+  gl.uniform3fv(uD.uAttPos, attPosA);
+  gl.uniform1fv(uD.uAttMass, attMassA);
+  gl.uniform1fv(uD.uAttType, attTypeA);
+  gl.bindVertexArray(vaoDraw[src]);
+  gl.drawArrays(gl.POINTS, 0, budget);
+  drawCalls = 2;
+
+  frames++; acc += dt;
+  if (acc >= 0.5) {
+    fps = frames / acc; frames = 0; acc = 0;
+    if (fps < 45 && budget > 40960) budget = Math.max(40960, (budget * 0.75) | 0);
+    else if (fps > 55 && budget < MAXP) budget = Math.min(MAXP, (budget * 1.25) | 0);
+    dprCap = fps < 30 ? 1 : (fps < 50 ? 1.5 : 2);
+  }
+  sFps.textContent = fps.toFixed(0);
+  sMs.textContent = (1000 / Math.max(fps, 1)).toFixed(1);
+  sPar.textContent = String(budget);
+  sDraw.textContent = String(drawCalls);
+  sCam.textContent = "d=" + camDist.toFixed(0) + " a=" + (camTheta * 57.3).toFixed(0) + "deg";
+  sStar.textContent = String(stars);
+  sEv.textContent = eventTxt;
+  sQ.textContent = (budget / 1024).toFixed(0) + "K p / dpr" + dprCap;
+  window.__stats = { fps: fps, ms: 1000 / Math.max(fps, 1), particles: budget, draws: drawCalls, stars: stars };
+  requestAnimationFrame(frame);
+}
+// --- interaction ---
+const elDen = document.getElementById("den"), elTur = document.getElementById("tur"), elRad = document.getElementById("rad");
+const vDen = document.getElementById("vDen"), vTur = document.getElementById("vTur"), vRad = document.getElementById("vRad");
+elDen.addEventListener("input", () => { dens = +elDen.value; vDen.textContent = dens.toFixed(2); });
+elTur.addEventListener("input", () => { turb = +elTur.value; vTur.textContent = turb.toFixed(2); });
+elRad.addEventListener("input", () => { radP = +elRad.value; vRad.textContent = radP.toFixed(2); });
+document.getElementById("snova").addEventListener("click", supernova);
+window.addEventListener("keydown", (e) => {
+  if (e.code === "Space") { e.preventDefault(); supernova(); return; }
+  if (e.key >= "1" && e.key <= "4") {
+    const presets = [[70, 0.6, 0.35], [140, 2.2, 0.9], [45, 0.2, 0.05], [95, 4.0, 0.6]];
+    const p = presets[+e.key - 1];
+    camDist = p[0]; camTheta = p[1]; camPhi = p[2];
+    autoOrbit = false;
+  }
+});
+let dragging = false, lastX = 0, lastY = 0, vTheta = 0, vPhi = 0, pinchDist = 0;
+const pointers = new Map();
+canvas.addEventListener("pointerdown", (e) => {
+  pointers.set(e.pointerId, [e.clientX, e.clientY]);
+  dragging = true; lastX = e.clientX; lastY = e.clientY; autoOrbit = false;
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener("pointermove", (e) => {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pointers.size === 2) {
+    const pts = Array.from(pointers.values());
+    const d = Math.hypot(pts[0][0] - pts[1][0], pts[0][1] - pts[1][1]);
+    if (pinchDist > 0 && d > 0) camDist = Math.min(300, Math.max(20, camDist * pinchDist / d));
+    pinchDist = d;
+  } else if (dragging) {
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    vTheta = -dx * 0.005; vPhi = dy * 0.005;
+    camTheta += vTheta; camPhi = Math.min(1.45, Math.max(-1.45, camPhi + vPhi));
+  }
+});
+function endPointer(e){
+  pointers.delete(e.pointerId);
+  if (pointers.size < 2) pinchDist = 0;
+  if (pointers.size === 0) dragging = false;
+}
+canvas.addEventListener("pointerup", endPointer);
+canvas.addEventListener("pointercancel", endPointer);
+canvas.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  camDist = Math.min(300, Math.max(20, camDist * (1 + Math.sign(e.deltaY) * 0.12)));
+}, {passive: false});
+canvas.addEventListener("dblclick", () => {
+  camDist = 70; camTheta = 0.6; camPhi = 0.35; vTheta = 0; vPhi = 0; autoOrbit = true;
+});
+
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

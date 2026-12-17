@@ -42,7 +42,9 @@ def _sheet():
 
 
 def _origin_main_page():
-    return subprocess.run(["git", "show", "origin/main:visual-3d-bench/index.html"], cwd=ROOT, capture_output=True,
+    # Immutable historical page, before the first certified section was published.
+    # origin/main now contains that section and is not a historical oracle.
+    return subprocess.run(["git", "show", "6e7a211c31cd72d04781157b66b8480caf02600d:visual-3d-bench/index.html"], cwd=ROOT, capture_output=True,
                           text=True, check=True).stdout
 
 
@@ -84,7 +86,9 @@ def test_source_sheet_exists_and_every_lane_is_certified_with_a_passing_technica
         assert row["certified_basis"] and row["authority"], row["id"]  # public wording; message ids stay in the private evidence
         assert row["tile_es"] and row["tile_en"], row["id"]
         qa = row["qa"]
-        assert qa["verdict"] == "PASS" and qa["human_qa"] == "PENDING_N30", row["id"]
+        assert qa["verdict"] == "PASS", row["id"]
+        expected_human = "APPROVED_N30" if row["id"] in ("qwen4-35b-a3b-gsq-max", "qwen4-35b-a3b-unc-ctx") else "PENDING_N30"
+        assert qa["human_qa"] == expected_human, row["id"]
         assert qa["console_errors"] == 0 and not qa["glsl_errors"] and not qa["exceptions"], row["id"]
         assert all(qa["self_checks"].get(k) == "pass" for k in SELF_CHECK_KEYS), row["id"]
         assert isinstance(qa["iterations"], int) and qa["iterations"] >= 1, row["id"]
@@ -133,7 +137,7 @@ def test_published_artifacts_are_self_contained_and_render_the_star_forge_scene(
         assert "<html" in text.lower() and "</html>" in text.lower(), "complete document: %s" % href
 
 
-def test_section_is_bilingual_and_keeps_human_qa_explicitly_pending():
+def test_section_is_bilingual_and_keeps_each_human_qa_state_explicit():
     section = _section()
     without_en = re.sub(r'\sdata-en="[^"]*"', "", section)
     assert "data-en=" not in without_en  # sanity: the strip used below really removed every attribute
@@ -146,15 +150,16 @@ def test_section_is_bilingual_and_keeps_human_qa_explicitly_pending():
     n_en = len(re.findall(r'data-en="', section))
     n_tags = len(re.findall(r"<(?:div|span|h2|a)\b[^>]*>\s*[A-Za-zÁÉÍÓÚáéíóúñ←★·]", section))
     assert n_en >= n_tags, "every visible string in the section needs its English twin (%d data-en for %d text nodes)" % (n_en, n_tags)
-    assert re.search(r"La QA humana de N30 está pendiente", section) and re.search(r"Human QA by N30 is pending", section)
-    assert "pendiente" in section
+    assert "QA humana aprobada por Jeisson Rojas: 2/4" in section and "Human QA approved by Jeisson Rojas: 2/4" in section
+    assert "QA humana pendiente" in section and "Human QA pending" in section
 
 
 def test_section_states_what_is_and_is_not_claimed():
     section = _section()
     assert "STAR FORGE" in section
     assert re.search(r"t[eé]cnic", section) and "technical" in section
-    assert not re.search(r"\bapproved by human\b|aprobad[oa] (?:por|para) (?:N30|human)", section, re.I)
+    assert "QA humana aprobada por Jeisson Rojas: 2/4" in section
+    assert "QA humana aprobada por Jeisson Rojas: 4/4" not in section
 
 
 def test_related_certified_wave_links_resolve():
@@ -168,7 +173,7 @@ def test_summary_has_six_stats_like_the_historical_one_and_its_zeroes_are_backed
     labels = re.findall(r'<div class="label" data-en="([^"]+)">', section.split('<div class="links">', 1)[0])
     assert labels == ["Lanes", "Artifacts", "Technical QA", "Console errors", "External refs", "Human QA"], labels
     vals = re.findall(r'<div class="val"(?: data-en="[^"]*")?>([^<]*)</div>', section.split('<div class="links"', 1)[0])
-    assert vals[3:] == ["0", "0", "pendiente"], vals
+    assert vals[3:] == ["0", "0", "2/4"], vals
     assert all(r["qa"]["console_errors"] == 0 for r in _sheet()["lanes"])  # "Console errors 0" is a measured claim
 
 
@@ -179,6 +184,83 @@ def test_one_card_with_exactly_one_tile_per_certified_lane():
     assert names == [r["tile_es"] for r in _sheet()["lanes"]], names
     assert 'data-en="CERTIFIED"' not in section.split('<div class="prompt-grid">', 1)[0], \
         "no status badge inside the card header: badges belong to tiles in this page"
+
+
+def test_family_closure_adds_only_the_two_receipt_certified_artifacts():
+    rows = {r["id"]: r for r in _sheet()["lanes"]}
+    assert set(rows) == {
+        "qwen4-35b-a3b", "qwen4-35b-a3b-fast",
+        "qwen4-35b-a3b-gsq-max", "qwen4-35b-a3b-unc-ctx",
+    }
+    for lane in ("qwen4-35b-a3b-gsq-max", "qwen4-35b-a3b-unc-ctx"):
+        row = rows[lane]
+        assert row["context"] == 262144
+        assert "210381" in row["certified_basis"]
+        assert "owner waiver" in row["certified_basis"]
+        assert row["qa"]["human_qa"] == "APPROVED_N30"
+        assert row["qa"]["interaction_new_errors"] == 0
+    for short in ("gsq-fast", "gsq-ctx", "unc-fast", "unc-max"):
+        assert "qwen4-35b-a3b-" + short not in rows
+
+
+def test_owner_approval_is_bound_to_exact_reviewed_artifacts_only():
+    import hashlib
+    import json
+    record = json.loads((SHEET.parent / "HUMAN-APPROVAL-20261217.json").read_text())
+    assert record["authority"] == "Jeisson Rojas"
+    assert record["approved_on"] == "2026-12-17"
+    reviewed = {r["lane"]: r for r in record["artifacts"]}
+    assert set(reviewed) == {"qwen4-35b-a3b-gsq-max", "qwen4-35b-a3b-unc-ctx"}
+    for row in _sheet()["lanes"]:
+        lane = row["id"]
+        if lane not in reviewed:
+            assert row["qa"]["human_qa"] == "PENDING_N30"
+            continue
+        assert row["qa"]["human_qa"] == "APPROVED_N30"
+        approval = row["qa"]["human_approval"]
+        digest = hashlib.sha256((ROOT / "visual-3d-bench" / row["artifact"]["file"]).read_bytes()).hexdigest()
+        assert digest == approval["artifact_sha256"] == reviewed[lane]["artifact_sha256"]
+        original = subprocess.run(["git", "show", record["reviewed_commit"] + ":visual-3d-bench/" + row["artifact"]["file"]],
+                                  cwd=ROOT, capture_output=True, check=True).stdout
+        assert hashlib.sha256(original).hexdigest() == digest
+
+
+def test_human_qa_labels_and_summary_match_scoped_owner_approval():
+    section = _section()
+    vals = re.findall(r'<div class="val"(?: data-en="[^"]*")?>([^<]*)</div>', section.split('<div class="links"', 1)[0])
+    assert vals[-1] == "2/4"
+    assert section.count('data-en="Human QA approved by Jeisson Rojas"') == 2
+    assert section.count('data-en="Human QA pending"') == 2
+    assert "para todos los artefactos" not in section
+    assert "for every artifact" not in section
+
+
+def _load_builder():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("star_forge_section_builder", SHEET.parent / "build_section.py")
+    if spec is None or spec.loader is None:
+        raise RuntimeError("section builder import specification missing")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_builder_refuses_wrong_human_approval_artifact_hash():
+    import pytest
+    sheet = _sheet()
+    row = next(r for r in sheet["lanes"] if r["id"] == "qwen4-35b-a3b-gsq-max")
+    row["qa"]["human_qa"] = "APPROVED_N30"
+    row["qa"]["human_approval"] = {"record": "HUMAN-APPROVAL-20261217.json", "artifact_sha256": "0" * 64}
+    with pytest.raises(SystemExit):
+        _load_builder().validate(sheet)
+
+
+def test_builder_refuses_unknown_human_qa_status():
+    import pytest
+    sheet = _sheet()
+    sheet["lanes"][0]["qa"]["human_qa"] = "UNRECOGNIZED"
+    with pytest.raises(SystemExit):
+        _load_builder().validate(sheet)
 
 
 def test_section_markup_reuses_only_existing_component_classes():

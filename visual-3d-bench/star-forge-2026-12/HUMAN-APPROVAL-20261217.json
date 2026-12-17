@@ -1,0 +1,21 @@
+{
+  "schema": "fjson/artifact-human-approval/v1",
+  "authority": "Jeisson Rojas",
+  "approved_on": "2026-12-17",
+  "reviewed_commit": "2a500d9a659dba7dbb60d41cbf63e6d7ca1d9815",
+  "scope": "Human review of GSQ Max and Uncensored Context STAR FORGE originals; publication and merge authorized. Earlier artifacts retain their own recorded QA status.",
+  "artifacts": [
+    {
+      "lane": "qwen4-35b-a3b-gsq-max",
+      "artifact_sha256": "ed1a81c08d1202f6e16b882db393f1bf016dc2f83a7a1be954d559bf05da279e",
+      "bytes": 21503,
+      "human_qa": "APPROVED_N30"
+    },
+    {
+      "lane": "qwen4-35b-a3b-unc-ctx",
+      "artifact_sha256": "208cba9938593dbcb4923e9e01c4191cf834a1ac87f9bc7e49193a945bb1b700",
+      "bytes": 27063,
+      "human_qa": "APPROVED_N30"
+    }
+  ]
+}
