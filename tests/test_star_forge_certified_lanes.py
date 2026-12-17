@@ -42,7 +42,9 @@ def _sheet():
 
 
 def _origin_main_page():
-    return subprocess.run(["git", "show", "origin/main:visual-3d-bench/index.html"], cwd=ROOT, capture_output=True,
+    # Immutable historical page, before the first certified section was published.
+    # origin/main now contains that section and is not a historical oracle.
+    return subprocess.run(["git", "show", "6e7a211c31cd72d04781157b66b8480caf02600d:visual-3d-bench/index.html"], cwd=ROOT, capture_output=True,
                           text=True, check=True).stdout
 
 
@@ -179,6 +181,23 @@ def test_one_card_with_exactly_one_tile_per_certified_lane():
     assert names == [r["tile_es"] for r in _sheet()["lanes"]], names
     assert 'data-en="CERTIFIED"' not in section.split('<div class="prompt-grid">', 1)[0], \
         "no status badge inside the card header: badges belong to tiles in this page"
+
+
+def test_family_closure_adds_only_the_two_receipt_certified_artifacts():
+    rows = {r["id"]: r for r in _sheet()["lanes"]}
+    assert set(rows) == {
+        "qwen4-35b-a3b", "qwen4-35b-a3b-fast",
+        "qwen4-35b-a3b-gsq-max", "qwen4-35b-a3b-unc-ctx",
+    }
+    for lane in ("qwen4-35b-a3b-gsq-max", "qwen4-35b-a3b-unc-ctx"):
+        row = rows[lane]
+        assert row["context"] == 262144
+        assert "210381" in row["certified_basis"]
+        assert "owner waiver" in row["certified_basis"]
+        assert row["qa"]["human_qa"] == "PENDING_N30"
+        assert row["qa"]["interaction_new_errors"] == 0
+    for short in ("gsq-fast", "gsq-ctx", "unc-fast", "unc-max"):
+        assert "qwen4-35b-a3b-" + short not in rows
 
 
 def test_section_markup_reuses_only_existing_component_classes():

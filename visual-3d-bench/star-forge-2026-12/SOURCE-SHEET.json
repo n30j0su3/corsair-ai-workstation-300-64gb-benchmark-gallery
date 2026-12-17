@@ -1,7 +1,7 @@
 {
  "schema": "fjson/star-forge-certified-sheet/v1",
  "wave": "star-forge-certified-20261216",
- "updated": "2026-12-16",
+ "updated": "2026-12-17",
  "scope": "STAR FORGE (interactive 3D star-formation scene) authored by a local MiniV model through the Pi coding agent in a supervised session, with the authoritative technical QA of the lane's certification in green. Human QA by N30 is pending for every artifact. Statuses are the literal statuses of the MiniV lane registry.",
  "lanes": [
   {
@@ -94,6 +94,80 @@
    },
    "tile_es": "qwen4-35b-a3b-fast",
    "tile_en": "qwen4-35b-a3b-fast"
+  },
+  {
+   "id": "qwen4-35b-a3b-gsq-max",
+   "weights": "GSQ-RCO IQ3_XXS",
+   "context": 262144,
+   "runtime": "llama.cpp b13018",
+   "status": "CERTIFIED_ON_DEMAND_STANDALONE_AGENT_QWEN4_VARIANT",
+   "certified_utc": "2026-12-17T09:26:19Z",
+   "certified_basis": "sealed lifecycle receipt (battery 13/13, needles 3 at 210381 tokens, spec-wins 7 and 8, artifact QA, off recipe measured with owner waiver)",
+   "authority": "N30 approval (lane owner)",
+   "artifact": {
+    "file": "deliverables/qwen4-35b-a3b-gsq-max_star-forge.html",
+    "source": "qwen4-35b-a3b-gsq-max-fam20261216/star-forge-3d.html",
+    "bytes": 21503,
+    "original_sha256": "ed1a81c08d1202f6e16b882db393f1bf016dc2f83a7a1be954d559bf05da279e",
+    "published_sha256": "ed1a81c08d1202f6e16b882db393f1bf016dc2f83a7a1be954d559bf05da279e",
+    "sanitization": []
+   },
+   "qa": {
+    "verdict": "PASS",
+    "iterations": 11,
+    "console_errors": 0,
+    "glsl_errors": [],
+    "exceptions": [],
+    "interaction_new_errors": 0,
+    "self_checks": {
+     "node_check": "pass",
+     "no_external_refs": "pass",
+     "size": "pass",
+     "headless_qa": "pass",
+     "stats_alive": "pass",
+     "controls_respond": "pass"
+    },
+    "human_qa": "PENDING_N30"
+   },
+   "tile_es": "qwen4-35b-a3b-gsq-max",
+   "tile_en": "qwen4-35b-a3b-gsq-max"
+  },
+  {
+   "id": "qwen4-35b-a3b-unc-ctx",
+   "weights": "Uncensored v2 Q5_K_M",
+   "context": 262144,
+   "runtime": "llama.cpp b13018",
+   "status": "CERTIFIED_ON_DEMAND_STANDALONE_AGENT_QWEN4_VARIANT",
+   "certified_utc": "2026-12-17T09:33:22Z",
+   "certified_basis": "sealed lifecycle receipt (battery 13/13, needles 3 at 210381 tokens, spec-wins 7 and 8, artifact QA, off recipe measured with owner waiver)",
+   "authority": "N30 approval (lane owner)",
+   "artifact": {
+    "file": "deliverables/qwen4-35b-a3b-unc-ctx_star-forge.html",
+    "source": "qwen4-35b-a3b-unc-ctx-fam20261216/star-forge-3d.html",
+    "bytes": 27063,
+    "original_sha256": "208cba9938593dbcb4923e9e01c4191cf834a1ac87f9bc7e49193a945bb1b700",
+    "published_sha256": "208cba9938593dbcb4923e9e01c4191cf834a1ac87f9bc7e49193a945bb1b700",
+    "sanitization": []
+   },
+   "qa": {
+    "verdict": "PASS",
+    "iterations": 7,
+    "console_errors": 0,
+    "glsl_errors": [],
+    "exceptions": [],
+    "interaction_new_errors": 0,
+    "self_checks": {
+     "node_check": "pass",
+     "no_external_refs": "pass",
+     "size": "pass",
+     "headless_qa": "pass",
+     "stats_alive": "pass",
+     "controls_respond": "pass"
+    },
+    "human_qa": "PENDING_N30"
+   },
+   "tile_es": "qwen4-35b-a3b-unc-ctx",
+   "tile_en": "qwen4-35b-a3b-unc-ctx"
   }
  ]
 }
