@@ -35,6 +35,11 @@ def test_pinned_page_sha256_is_still_the_published_artifact():
     pinned = _pinned()
     page = PAGE.read_bytes()
     assert hashlib.sha256(page).hexdigest() == pinned["published_sha256"], "pinned page was modified"
+    import subprocess
+    manifest=json.loads((PAGE.parent/'PUBLISHER-ATTRIBUTION.json').read_text())
+    original=subprocess.run(['git','show',manifest['source_revision']+':'+manifest['file']],cwd=ROOT,capture_output=True,check=True).stdout
+    assert hashlib.sha256(original).hexdigest()==manifest['source_published_sha256']
+    page=original  # source/native identity; the exact public redaction is covered by the projection test
     start = page.index(b"<!-- fjson-gallery-integration:start -->")
     end = page.index(b"<!-- fjson-gallery-integration:end -->\n")
     document = page[:start] + page[end + len(b"<!-- fjson-gallery-integration:end -->\n"):]

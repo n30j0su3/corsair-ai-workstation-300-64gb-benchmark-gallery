@@ -1,0 +1,34 @@
+{
+  "schema": "fjson/public-attribution-redaction/v1",
+  "scope": "Public publisher attribution only; benchmark figures, model source and behavior are otherwise unchanged.",
+  "source_revision": "f57a7a5aaca673f63d56f236f5bb569e1bfe3e6a",
+  "file": "flash-next-execution-20261124/index.html",
+  "source_published_sha256": "56a3a06749d4f681faabc708d6736022b1f27f3c83534e21eca4bc652abc3326",
+  "published_sha256": "a244bb8f3ecaaa54ef9839d14398ef41c3688de794e66a1dcb8dd4b78948de9c",
+  "edits": [
+    {
+      "offset_bytes": 100914,
+      "removed_bytes": 0,
+      "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "replacement": "j0su3"
+    },
+    {
+      "offset_bytes": 102825,
+      "removed_bytes": 1,
+      "removed_sha256": "6da43b944e494e885e69af021f93c6d9331c78aa228084711429160a5bbd15b5",
+      "replacement": "N30j0su3/Fr"
+    },
+    {
+      "offset_bytes": 102827,
+      "removed_bytes": 0,
+      "removed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "replacement": "ak"
+    },
+    {
+      "offset_bytes": 102828,
+      "removed_bytes": 1,
+      "removed_sha256": "8254c329a92850f6d539dd376f4816ee2764517da5e0235514af433164480d7a",
+      "replacement": "ngjson"
+    }
+  ]
+}

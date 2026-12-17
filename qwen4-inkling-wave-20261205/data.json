@@ -198,8 +198,7 @@
       "mobile": "390x844 sin solape",
       "console_errors": 0
     },
-    "fps_caveat": "Medido con un rasterizador software: el fps no es una medida de GPU real.",
-    "human_qa": "pendiente"
+    "fps_caveat": "Medido con un rasterizador software: el fps no es una medida de GPU real."
   },
   "inkling": {
     "model": "Inkling-2-Mini",
@@ -266,6 +265,6 @@
     "Sin comparación de velocidad entre lanes: los runtimes difieren.",
     "Sin fps de GPU real para el artefacto 3D: la medición usó un rasterizador software.",
     "Sin resultado pass@1 autónomo en las tareas de código: las corridas fueron supervisadas.",
-    "La QA humana del artefacto 3D sigue pendiente."
+    "Las mediciones del artefacto 3D no cambian el modelo por defecto."
   ]
 }

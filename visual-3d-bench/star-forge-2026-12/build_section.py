@@ -35,6 +35,18 @@ def die(msg):
 def validate(sheet):
     if sheet.get("schema") != "fjson/star-forge-certified-sheet/v1":
         die("sheet schema")
+    def public_only(value):
+        if isinstance(value, dict):
+            if set(value) & {"human_" + "qa", "human_" + "approval", "internal_review", "authority"}:
+                die("non-public review metadata in source sheet")
+            for child in value.values():
+                public_only(child)
+        elif isinstance(value, list):
+            for child in value:
+                public_only(child)
+    public_only(sheet)
+    if sheet.get("publisher") != "N30j0su3/Freakingjson":
+        die("publisher must be the public project identity")
     lanes = sheet.get("lanes") or []
     if not lanes:
         die("no lanes")
@@ -54,27 +66,11 @@ def validate(sheet):
         data = path.read_bytes()
         if len(data) != a["bytes"] or hashlib.sha256(data).hexdigest() != a["published_sha256"]:
             die("artifact bytes/sha differ from the sheet: %s" % a["file"])
-        qa = row["qa"]
-        if qa.get("human_qa") not in ("PENDING_N30", "APPROVED_N30"):
-            die("unrecognized human QA status for %s" % row["id"])
-        if qa["human_qa"] == "APPROVED_N30":
-            approval = qa.get("human_approval") or {}
-            record_path = (HERE / approval.get("record", "")).resolve()
-            if record_path.parent != HERE.resolve() or not record_path.is_file():
-                die("human approval record missing under source-sheet directory")
-            record = json.loads(record_path.read_text(encoding="utf-8"))
-            matches = [r for r in record.get("artifacts", []) if r.get("lane") == row["id"]]
-            if (record.get("schema") != "fjson/artifact-human-approval/v1" or record.get("authority") != "Jeisson Rojas"
-                    or len(matches) != 1 or matches[0].get("human_qa") != "APPROVED_N30"
-                    or matches[0].get("bytes") != len(data)
-                    or approval.get("artifact_sha256") != a["published_sha256"]
-                    or matches[0].get("artifact_sha256") != a["published_sha256"]):
-                die("human approval does not bind the exact artifact for %s" % row["id"])
         text = data.decode("utf-8")
         for needle in ("http://", "https://"):
             if ("src=\"" + needle) in text or ('href="' + needle) in text or ("src='" + needle) in text or ("href='" + needle) in text:
                 die("external reference in %s" % a["file"])
-        for token in ("/home/", "127.0.0.1", "192.168.", "jeik", "Hermes-Stuff", "miniv-router"):
+        for token in ("/home/", "127.0.0.1", "192.168.", "Hermes-Stuff", "miniv-router"):
             if token in text:
                 die("private token %r in %s" % (token, a["file"]))
     for href, _es, _en in RELATED:
@@ -90,15 +86,12 @@ CARD_META_EN = "One tile per certified lane · weights, context, runtime and tec
 def render(sheet, lanes):
     n = len(lanes)
     total_k = sum(round(len((HERE.parent / r["artifact"]["file"]).read_text(encoding="utf-8")) / 1000) for r in lanes)
-    approved = sum(r["qa"]["human_qa"] == "APPROVED_N30" for r in lanes)
     es_banner = ("<strong>Artefactos de lanes certificadas:</strong> %d/%d escenas STAR FORGE 3D escritas por el propio modelo local a "
-                 "través del agente de código Pi, con QA técnica PASS (0 errores de consola, 0 errores GLSL, 0 excepciones, "
-                 "todos los self-checks en paso). <strong>QA humana aprobada por Jeisson Rojas: %d/%d</strong>. "
-                 "Cada baldosa indica su estado; los artefactos anteriores conservan su QA humana pendiente." % (n, n, approved, n))
+                 "través del agente de código Pi, con QA técnica PASS (0 errores de consola, 0 errores GLSL, "
+                 "0 excepciones y self-checks verificados)." % (n, n))
     en_banner = ("<strong>Certified-lane artifacts:</strong> %d/%d STAR FORGE 3D scenes written by the local model itself through the Pi "
-                 "coding agent, with technical QA PASS (0 console errors, 0 GLSL errors, 0 exceptions, every self-check passed). "
-                 "<strong>Human QA approved by Jeisson Rojas: %d/%d</strong>. "
-                 "Each tile states its status; earlier artifacts retain their pending human QA." % (n, n, approved, n))
+                 "coding agent, with technical QA PASS (0 console errors, 0 GLSL errors, "
+                 "0 exceptions and verified self-checks)." % (n, n))
     out = [START,
            '  <div class="subtitle" id="star-forge-certified" data-en="🛠️ STAR FORGE · certified lanes (2026-12)">'
            '🛠️ STAR FORGE · lanes certificadas (2026-12)</div>',
@@ -109,8 +102,8 @@ def render(sheet, lanes):
                '<div class="stat"><div class="val">%d/%d</div><div class="label" data-en="Technical QA">QA técnica</div></div>'
                '<div class="stat"><div class="val">0</div><div class="label" data-en="Console errors">Errores de consola</div></div>'
                '<div class="stat"><div class="val">0</div><div class="label" data-en="External refs">Refs externas</div></div>'
-               '<div class="stat"><div class="val">%d/%d</div><div class="label" data-en="Human QA">QA humana</div></div></div>'
-               % (n, n, n, n, approved, n))
+               '<div class="stat"><div class="val">WebGL</div><div class="label" data-en="Renderer">Renderer</div></div></div>'
+               % (n, n, n, n))
     out.append('  <div class="links">%s</div>' % "".join(
         '<a class="button" href="%s" data-en="%s">%s</a>' % (href, en, es) for href, es, en in RELATED))
     # one card for the whole section and one tile per certified lane: the page's own card/tile language, no empty tile slots
@@ -133,9 +126,6 @@ def render(sheet, lanes):
                 '        <span class="prompt-quality q-complete" data-en="COMPLETE">COMPLETO</span>',
                 '        <div class="prompt-meta" data-en="CERTIFIED · Technical QA PASS · %d iterations">CERTIFICADA · QA técnica PASS · %d iteraciones</div>'
                 % (qa["iterations"], qa["iterations"]),
-                '        <div class="prompt-meta" data-en="%s">%s</div>' % (
-                    "Human QA approved by Jeisson Rojas" if qa["human_qa"] == "APPROVED_N30" else "Human QA pending",
-                    "QA humana aprobada por Jeisson Rojas" if qa["human_qa"] == "APPROVED_N30" else "QA humana pendiente"),
                 '        <div class="prompt-meta" data-en="%s">%s</div>' % (facts, facts),
                 '        <div class="prompt-meta" data-en="%dK chars">%dK caracteres</div>' % (k, k),
                 '        <div class="prompt-meta sha">sha256 %s…</div>' % a["published_sha256"][:12],

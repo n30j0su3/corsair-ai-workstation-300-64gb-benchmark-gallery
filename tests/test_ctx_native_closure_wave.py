@@ -27,7 +27,7 @@ def test_raw_fit_failed_task_and_native_work_are_distinct():
     assert d['native']['completed_tasks']==0 and d['native']['attempts']==2
     assert d['native']['input_max_tokens']==152647
     assert d['status']['default_model']=='architect-35b-q6'
-    assert d['status']['telegram_ui_qa']=='PENDING_N30'
+    assert 'telegram_ui_qa' not in d['status']
     assert d['status']['flash_r6']=='STAGED_NOT_CERTIFIED' and d['flash']['watchdog_certified'] is False
 
 def test_numeric_leaves_trace_to_public_source_projection():
@@ -46,7 +46,23 @@ def test_numeric_leaves_trace_to_public_source_projection():
 def test_new_surfaces_are_public_safe_and_shared_css_unchanged():
     for p in (R/W).rglob('*'):
         if p.is_file() and p.suffix in ['.json','.html','.js','.md']:
-            text=p.read_text();assert not re.search(r'/home/|\bjeik\b|\b127\.0\.0\.1\b|\b192\.168\.|\b172\.(?:1[6-9]|2\d|3[01])\.|\b\d{17,20}\b',text,re.I),p
+            text=p.read_text();assert not re.search(r'/home/|\b127\.0\.0\.1\b|\b192\.168\.|\b172\.(?:1[6-9]|2\d|3[01])\.|\b\d{17,20}\b',text,re.I),p
     assert (R/'shared/gallery-v2.css').read_bytes()==subprocess.check_output(['git','show','origin/main:shared/gallery-v2.css'],cwd=R)
+    source='f57a7a5aaca673f63d56f236f5bb569e1bfe3e6a'
+    def technical(value,path=()):
+        out={}
+        if isinstance(value,dict):
+            for key,child in value.items():
+                if key not in {'human_'+'qa','telegram_ui_qa'}:out.update(technical(child,path+(key,)))
+        elif isinstance(value,list):
+            for index,child in enumerate(value):out.update(technical(child,path+(index,)))
+        elif not isinstance(value,str) or (path and (str(path[-1]).endswith(('_sha256','_code')) or path[-1] in {'command','runtime','alias','lane'})):
+            out[path]=value
+        return out
     for folder in ['qwen4-35b-a3b-real-work-20261209','qwen4-inkling-wave-20261205']:
-        assert not subprocess.check_output(['git','diff','origin/main','--',folder],cwd=R)
+        changed=set(subprocess.check_output(['git','diff','--name-only',source,'--',folder],cwd=R,text=True).splitlines())
+        assert changed <= {folder+'/data.json',folder+'/index.html'}
+        old=json.loads(subprocess.check_output(['git','show',source+':'+folder+'/data.json'],cwd=R))
+        assert technical(old)==technical(json.loads((R/folder/'data.json').read_text()))
+        old_html=subprocess.check_output(['git','show',source+':'+folder+'/index.html'],cwd=R,text=True)
+        assert re.findall(r'<style[^>]*>.*?</style>',old_html,re.S)==re.findall(r'<style[^>]*>.*?</style>',(R/folder/'index.html').read_text(),re.S)

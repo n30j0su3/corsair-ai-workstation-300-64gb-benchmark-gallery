@@ -179,11 +179,11 @@ def test_every_numeric_leaf_in_the_dataset_traces_to_a_source_row():
         assert required in sheet_ids, required
 
 
-def test_fast_lane_keeps_a_pending_human_qa_badge_in_both_languages():
+def test_fast_lane_keeps_its_dated_staged_verdict_in_both_languages():
     status = _data()["status"]
     assert status["fast_code"] == "STAGED_NOT_CERTIFIED"
-    assert "pendiente" in status["fast"]["es"] and "staging" in status["fast"]["es"]
-    assert "pending" in status["fast"]["en"] and "staged" in status["fast"]["en"]
+    assert "staging" in status["fast"]["es"] and "medición" in status["fast"]["es"]
+    assert "staged" in status["fast"]["en"] and "historical" in status["fast"]["en"]
     assert status["base_code"] == "CERTIFIED_ON_DEMAND_STANDALONE_AGENT_QWEN4"
     page = WAVE_PAGE.read_text(encoding="utf-8")
     assert "badge-pending" in page
@@ -273,7 +273,7 @@ def test_page_links_resolve_and_the_page_uses_the_shared_bilingual_shell():
 def test_fast_uplift_is_registered_and_models_rows_are_byte_equal_to_origin_main():
     fast = _gallery()["latest"]["qwen4_fast"]
     uplift = fast["uplift_2026_12_09"]
-    assert uplift["staged"] is True and uplift["human_qa"] == "pending"
+    assert uplift["staged"] is True and "human_" + "qa" not in uplift
     assert uplift["long_prefill"] == {"tokens": 119951, "before_s": 272.30,
                                       "after_s": 263.91, "delta_pct": -3.08}
     assert uplift["decode_2048"] == {"tokens": 2048, "before_tps": 58.40,

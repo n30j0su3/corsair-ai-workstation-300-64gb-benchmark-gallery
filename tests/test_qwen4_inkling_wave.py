@@ -113,7 +113,7 @@ def test_star_forge_artifact_keeps_its_qa_and_caveat():
     ]
     assert f["gl_draws_per_frame"].startswith("900/900")
     assert f["mobile"] == "390x844 sin solape" and f["console_errors"] == 0
-    assert "rasterizador software" in s["fps_caveat"] and s["human_qa"] == "pendiente"
+    assert "rasterizador software" in s["fps_caveat"] and "human_" + "qa" not in s
 
 
 def test_inkling_dspark_metrics_and_lifecycle_canary():

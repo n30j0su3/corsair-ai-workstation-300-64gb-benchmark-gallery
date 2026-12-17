@@ -3,7 +3,7 @@
   "source_run_id": "all-local-model-eval-20260528-231052",
   "created_at": "2026-05-29T13:39:04.990856+00:00",
   "published_at": "2026-05-29T13:51:07.496546+00:00",
-  "credit": "All benchmark orchestration, methodology design, and AI model evaluations directed by N30.",
+  "credit": "All benchmark orchestration, methodology design, and AI model evaluations directed by N30j0su3.",
   "methodology": {
     "pipeline": [
       "smoke",
@@ -1813,7 +1813,7 @@
   ],
   "jackrong_reference": {
     "space": "https://huggingface.co/spaces/Jackrong/qwopus36-eval",
-    "framing": "Jackrong/Kyle Hessling public qwopus36-eval style uses agentic reasoning, web-design, and canvas/WebGL prompts. This gallery maps that public comparison vocabulary to N30's strict local trust gates; it is not a hardware apples-to-apples claim.",
+    "framing": "Jackrong/Kyle Hessling public qwopus36-eval style uses agentic reasoning, web-design, and canvas/WebGL prompts. This gallery maps that public comparison vocabulary to N30j0su3's strict local trust gates; it is not a hardware apples-to-apples claim.",
     "public_reference_metrics_seen": {
       "model": "Jackrong/Qwopus3.6-27B-v1-preview-GGUF Q4_K_M",
       "hardware": "single RTX 5090 via llama.cpp",
@@ -1828,7 +1828,7 @@
   },
   "official_links": [
     {
-      "label": "N30 GitHub",
+      "label": "N30j0su3 GitHub",
       "url": "https://github.com/n30j0su3"
     },
     {

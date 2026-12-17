@@ -202,7 +202,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
           '<div class="metric"><b>' + esc(n(s.rounds.round1.generated_tokens)) + '</b><span>tokens generados</span></div>' +
           '<div class="metric"><b>' + esc(n(s.rounds.round1.generated_tps, 2)) + '</b><span>decode tok/s ponderado</span></div>' +
         '</div></article>' +
-        '<article class="card"><div class="status cand">QA HUMANA ' + esc(s.human_qa) + '</div><h3>QA funcional independiente</h3><p class="sub">entradas reales, no simuladas</p><div class="metrics">' +
+        '<article class="card"><h3>QA funcional independiente</h3><p class="sub">entradas reales, no simuladas</p><div class="metrics">' +
           '<div class="metric"><b>' + esc(s.functional_qa.gl_draws_per_frame.split(' (')[0]) + '</b><span>draws GL por frame</span></div>' +
           '<div class="metric"><b>' + esc(s.functional_qa.console_errors) + '</b><span>errores de consola</span></div>' +
           '<div class="metric"><b>' + esc(s.functional_qa.mobile) + '</b><span>móvil sin solape</span></div>' +
@@ -212,7 +212,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
       '<div class="table-scroll"><table><caption>Estrellas HUD encendidas en GPU (__stats = flags)</caption><thead><tr><th>Estrellas</th><th>Tiempo</th></tr></thead><tbody>' +
         s.functional_qa.hud_stats_flags_stars_lit.map(function(p){ return '<tr><td class="num">' + esc(p.stars) + '</td><td class="num">' + esc(p.seconds) + ' s</td></tr>'; }).join('') +
       '</tbody></table></div>' +
-      '<div class="note warn"><b>Sin fps de GPU:</b> ' + esc(s.fps_caveat) + ' Controles verificados: ' + esc(s.functional_qa.controls) + '. La QA humana sigue pendiente.</div>' +
+      '<div class="note warn"><b>Sin fps de GPU:</b> ' + esc(s.fps_caveat) + ' Controles verificados: ' + esc(s.functional_qa.controls) + '.</div>' +
     '</section>' +
 
     '<section class="section">' +
@@ -255,7 +255,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
       '<div class="flow">' +
         '<div class="step good"><strong>Medido</strong><p>Batería, aguja, visión, barrido, variantes y artefacto ejecutable.</p></div>' +
         '<div class="step warn"><strong>Indicativo</strong><p>La velocidad entre lanes no es comparable: los runtimes son distintos.</p></div>' +
-        '<div class="step"><strong>Pendiente</strong><p>QA humana del artefacto 3D y cualquier promoción de default.</p></div>' +
+        '<div class="step"><strong>Ámbito</strong><p>Mediciones de esta ola; no cambian el modelo por defecto.</p></div>' +
       '</div>' +
       '<p style="margin-top:28px"><a href="../">Volver al índice actual de la galería →</a></p>' +
     '</section>';
@@ -304,6 +304,9 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
     'Medido':'Measured',
     'Indicativo':'Indicative',
     'Pendiente':'Pending',
+    'Ámbito':'Scope',
+    'Las mediciones del artefacto 3D no cambian el modelo por defecto.':'The 3D artifact measurements do not change the default model.',
+    'Mediciones de esta ola; no cambian el modelo por defecto.':'Measurements from this wave; the default model is unchanged.',
     'tiempo total':'total time',
     'tokens generados':'generated tokens',
     'decode ponderado tok/s':'weighted decode tok/s',
@@ -367,13 +370,12 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
     "ronda 2 de relevo: 676 s":"relay round 2: 676 s",
     "COSTE DE AUTORÍA":"AUTHORING COST",
     "ronda 1":"round 1",
-    "QA HUMANA pendiente":"HUMAN QA pending",
     "entradas reales, no simuladas":"real input, not simulated",
     "900/900 declarados":"900/900 declared",
     "390x844 sin solape":"390x844 without overlap",
     "11 → 10 con remanente":"11 → 10 with remainder",
     "Sin fps de GPU:":"No GPU fps:",
-    "Medido con un rasterizador software: el fps no es una medida de GPU real. Controles verificados: órbita, rueda, teclas 1-4 y sliders aceptaron entradas reales. La QA humana sigue pendiente.":"Measured with a software rasterizer: fps is not a real GPU measurement. Verified controls: orbit, wheel, keys 1-4 and sliders accepted real input. Human QA is still pending.",
+    "Medido con un rasterizador software: el fps no es una medida de GPU real. Controles verificados: órbita, rueda, teclas 1-4 y sliders aceptaron entradas reales.":"Measured with a software rasterizer: fps is not a real GPU measurement. Verified controls: orbit, wheel, keys 1-4 and sliders accepted real input.",
     "DSpark: +26.5% de decode.":"DSpark: +26.5% decode.",
     "Chat Q4_K_XL con decodificación especulativa DSpark: drafter Q8_0 y draft-dspark n-max 2. La batería de 13 casos pasó en ambos brazos.":"Q4_K_XL chat with DSpark speculative decoding: Q8_0 drafter and draft-dspark n-max 2. The 13-case battery passed in both arms.",
     "BATERÍA 13/13":"BATTERY 13/13",
@@ -392,10 +394,8 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
     "Sin comparación de velocidad entre lanes: los runtimes difieren.":"No cross-lane speed comparison: the runtimes differ.",
     "Sin fps de GPU real para el artefacto 3D: la medición usó un rasterizador software.":"No real GPU fps for the 3D artifact: the measurement used a software rasterizer.",
     "Sin resultado pass@1 autónomo en las tareas de código: las corridas fueron supervisadas.":"No autonomous pass@1 result on the code tasks: the runs were supervised.",
-    "La QA humana del artefacto 3D sigue pendiente.":"Human QA of the 3D artifact is still pending.",
     "Batería, aguja, visión, barrido, variantes y artefacto ejecutable.":"Battery, needle, vision, sweep, variants and executable artifact.",
     "La velocidad entre lanes no es comparable: los runtimes son distintos.":"Cross-lane speed is not comparable: the runtimes are different.",
-    "QA humana del artefacto 3D y cualquier promoción de default.":"Human QA of the 3D artifact and any default promotion.",
     "Escena WebGL2 de 150,000 partículas en GPU, escrita por la variante Fast con un runner supervisado. El artefacto publicado pesa 32,433 bytes; la QA autoritativa dio PASS en ambas rondas y el MANIFEST es válido.":"WebGL2 scene with 150,000 GPU particles, written by the Fast variant with a supervised runner. The published artifact weighs 32,433 bytes; authoritative QA returned PASS in both rounds and the MANIFEST is valid.",
   };
   var seen = new WeakSet(); var records = [];

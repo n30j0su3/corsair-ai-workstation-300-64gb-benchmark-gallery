@@ -19,7 +19,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 NAV = ROOT / "shared" / "nav.js"
 IMMUTABLE = ROOT / "flash-next-execution-20261124" / "index.html"
-IMMUTABLE_SHA = "56a3a06749d4f681faabc708d6736022b1f27f3c83534e21eca4bc652abc3326"
+IMMUTABLE_SHA = "a244bb8f3ecaaa54ef9839d14398ef41c3688de794e66a1dcb8dd4b78948de9c"
 PAGES = {
     "wave": "qwen4-inkling-wave-20261205/",
     "execution": "flash-next-execution-20261124/",

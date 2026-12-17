@@ -249,7 +249,7 @@ def test_recipes_include_executable_command_and_upstream_equivalent():
 
 def test_recipes_strip_private_paths_and_secrets():
     recipes = json.loads(RECIPES.read_text(encoding="utf-8"))["recipes"]
-    forbidden = ["/home/jeik", "/home/freakingjson", "api_key=", "api-key=", "Authorization:"]
+    forbidden = ["/home/", "api_key=", "api-key=", "Authorization:"]
     for rid, r in recipes.items():
         cmd = (r.get("command") or "") + " " + (r.get("upstream_equivalent") or "")
         for needle in forbidden:

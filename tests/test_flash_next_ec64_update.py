@@ -1,7 +1,7 @@
 """2026-11-25 gallery update: Flash-Next EC64 sustained residency + model-authored execution summary (pass 4).
 
 Guards the three things this update promises: every public number keeps its recipe and scope, the launch commands
-carry no real path or service port, and the published model-authored page is the verified artifact byte for byte.
+carry no real path or service port, and the published page differs only by declared navigation and publisher attribution.
 """
 import hashlib
 import html as htmllib
@@ -55,7 +55,19 @@ def test_model_authored_page_is_the_verified_artifact_plus_navigation_block():
     a = _data()["agent_authored_summary"]
     assert hashlib.sha256(page).hexdigest() == a["published_sha256"], "published page changed"
     assert page.count(INTEG_START) == 1 and page.count(INTEG_END) == 1
-    document = page[:page.index(INTEG_START)] + page[page.index(INTEG_END) + len(INTEG_END):]
+    # The original is preserved at the pinned public source revision; identity redaction is independently verified.
+    import subprocess
+    manifest=json.loads((ROOT/PAGE_DIR/'PUBLISHER-ATTRIBUTION.json').read_text())
+    original=subprocess.run(['git','show',manifest['source_revision']+':'+manifest['file']],cwd=ROOT,capture_output=True,check=True).stdout
+    assert hashlib.sha256(original).hexdigest()==manifest['source_published_sha256']
+    projected=original
+    for edit in sorted(manifest['edits'],key=lambda e:e['offset_bytes'],reverse=True):
+        offset=edit['offset_bytes'];end=offset+edit['removed_bytes']
+        assert hashlib.sha256(original[offset:end]).hexdigest()==edit['removed_sha256']
+        projected=projected[:offset]+edit['replacement'].encode()+projected[end:]
+    assert projected==page
+    assert hashlib.sha256(page).hexdigest()==manifest['published_sha256']
+    document = original[:original.index(INTEG_START)] + original[original.index(INTEG_END) + len(INTEG_END):]
     assert hashlib.sha256(document).hexdigest() == a["final_sha256"], "document portion differs from the verified artifact"
     assert b'<script src="../shared/nav.js" defer></script>' in page
     assert a["final_pass"] == a["passes"][-1] and a["final_pass"] in ("run3", "run4")

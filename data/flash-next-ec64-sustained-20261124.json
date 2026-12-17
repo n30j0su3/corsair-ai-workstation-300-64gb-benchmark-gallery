@@ -277,7 +277,7 @@
       "autoria",
       "fuentes"
     ],
-    "published_sha256": "56a3a06749d4f681faabc708d6736022b1f27f3c83534e21eca4bc652abc3326",
+    "published_sha256": "a244bb8f3ecaaa54ef9839d14398ef41c3688de794e66a1dcb8dd4b78948de9c",
     "gallery_integration": "the published page is the verified artifact plus one publisher-added block before </body> (the shared gallery navigation script and two CSS offsets for the document's own sticky section nav); removing that block yields the artifact byte for byte",
     "operator_verification": {
       "verdict": "PASS_OPERATOR_VERIFICATION",
@@ -311,5 +311,5 @@
     "hardware.memory_map_observed is a measured fact of 2026-11-25 (48 GiB reserved as dedicated VRAM by the firmware, about 15.3 GiB of RAM visible to the system); its cause and whether to change it are under investigation, and nothing was changed in firmware, kernel parameters or swap.",
     "The agent-authored summary page is a model-written document; its numbers were verified against the data packet by the operator, its wording is the model's own."
   ],
-  "credit": "Benchmark orchestration, methodology design and AI model evaluations directed by Jeik (N30)"
+  "credit": "Benchmark orchestration, methodology design and AI model evaluations directed by N30j0su3/Freakingjson (N30j0su3)"
 }

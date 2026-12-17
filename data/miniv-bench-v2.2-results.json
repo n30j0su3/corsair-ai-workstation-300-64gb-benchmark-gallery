@@ -2,7 +2,7 @@
   "schema": "fjson-miniv-benchmark-v2.2/v1",
   "updated_at": "2026-07-07T12:00:00+00:00",
   "source": "MiniV Bench v2.2 — Waves 1-4 (84 runs total)",
-  "credit": "All benchmark orchestration, methodology design, and AI model evaluations directed by N30.",
+  "credit": "All benchmark orchestration, methodology design, and AI model evaluations directed by N30j0su3.",
   "hardware": {
     "machine": "Corsair AI Workstation 300",
     "apu": "AMD Ryzen AI MAX 385",
