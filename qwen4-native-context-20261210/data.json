@@ -7,16 +7,15 @@
     "en": "Large context. Precise evidence."
   },
   "description": {
-    "es": "Fast aceptada por trabajo real. Capacidad, tarea útil, recuperación y QA humana se verifican por separado. Architect conserva el default.",
-    "en": "Fast accepted through real work. Capacity, useful work, recovery and human QA are verified separately. Architect keeps the default."
+    "es": "Fast aceptada por trabajo real. Capacidad, tarea útil y recuperación se verifican por separado. Architect conserva el default.",
+    "en": "Fast accepted through real work. Capacity, useful work and recovery are verified separately. Architect keeps the default."
   },
   "status": {
     "fast": "CERTIFIED_ON_DEMAND_AGENT_FAST",
     "ctx": "STAGED_NOT_CERTIFIED",
     "flash_r6": "STAGED_NOT_CERTIFIED",
     "default_model": "architect-35b-q6",
-    "pithagoras": "NATIVE_CONTROLLER_GATE_PASS",
-    "telegram_ui_qa": "PENDING_N30"
+    "pithagoras": "NATIVE_CONTROLLER_GATE_PASS"
   },
   "allocation": {
     "server_context": 262144,

@@ -85,7 +85,7 @@
     "64K is the on-demand operational ceiling; 128K remains benchmark-only. Architect remains the protected default.",
     "Prefill and decode are reported separately."
   ],
-  "credit": "All benchmark orchestration, methodology design, and AI model evaluations directed by N30",
+  "credit": "All benchmark orchestration, methodology design, and AI model evaluations directed by N30j0su3",
   "integration_sample": {
     "result": "PASS",
     "scope": "one bounded application run",

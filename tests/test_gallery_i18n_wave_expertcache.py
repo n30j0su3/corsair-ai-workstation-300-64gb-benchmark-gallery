@@ -27,7 +27,7 @@ WAVE_ES_ANCHORS = [
     "Lo que esta ola no afirma.",
     "Batería, aguja, visión, barrido, variantes y artefacto ejecutable.",
     "La velocidad entre lanes no es comparable: los runtimes son distintos.",
-    "QA humana del artefacto 3D y cualquier promoción de default.",
+    "Mediciones de esta ola; no cambian el modelo por defecto.",
     "Barrido de profundidad · tok/s · ",
     "Sin fps de GPU:",
 ]
@@ -44,7 +44,7 @@ EXPERT_ES_ANCHORS = [
     "Flash‑Next está disponible bajo demanda hasta 64K.",
     "Explora los datos y el harness público.",
     "Fuente pública estructurada:",
-    "Dirección de benchmark y evaluación: N30 · FreakingJSON.",
+    "Dirección de benchmark y evaluación: N30j0su3 · FreakingJSON.",
     "FreakingJSON · Evidencia local, claims gobernados",
     "Volver a la galería",
 ]
@@ -67,7 +67,7 @@ WAVE_AUDITED_ES = [
     "Tareas pequeñas de código con checks ocultos. Corridas supervisadas, no pass@1 autónomo.",
     "grader contaminado: un servidor viejo en un puerto ocupado respondía por el nuevo. Los mismos bytes dieron 8/8 con el grader upstream byte-exacto en un namespace sin red y un rootfs de sólo lectura.",
     "Escena WebGL2 de 150,000 partículas en GPU, escrita por la variante Fast con un runner supervisado. El artefacto publicado pesa 32,433 bytes; la QA autoritativa dio PASS en ambas rondas y el MANIFEST es válido.",
-    "Medido con un rasterizador software: el fps no es una medida de GPU real. Controles verificados: órbita, rueda, teclas 1-4 y sliders aceptaron entradas reales. La QA humana sigue pendiente.",
+    "Medido con un rasterizador software: el fps no es una medida de GPU real. Controles verificados: órbita, rueda, teclas 1-4 y sliders aceptaron entradas reales.",
     "Chat Q4_K_XL con decodificación especulativa DSpark: drafter Q8_0 y draft-dspark n-max 2. La batería de 13 casos pasó en ambos brazos.",
     "sin y con DSpark",
     "Barrido de profundidad · tok/s · Una muestra por punto.",
@@ -79,7 +79,7 @@ WAVE_AUDITED_ES = [
     "Sin fps de GPU real para el artefacto 3D: la medición usó un rasterizador software.",
     "Sin resultado pass@1 autónomo en las tareas de código: las corridas fueron supervisadas.",
     "La velocidad entre lanes no es comparable: los runtimes son distintos.",
-    "QA humana del artefacto 3D y cualquier promoción de default.",
+    "Mediciones de esta ola; no cambian el modelo por defecto.",
 ]
 
 SPANISH_WORDS = set(
@@ -171,7 +171,7 @@ def test_wave_audited_spanish_prose_is_covered_by_the_page_map():
     # Short visible labels that the prose heuristic cannot catch must also be covered.
     for label in ("Tabla Engram", "VISIÓN PASS", "aguja 5/5", "batería Qwen4",
                   "CICLO DE VIDA", "COSTE DE AUTORÍA", "canario 16/16",
-                  "QA HUMANA pendiente", "ronda 1", "entradas reales, no simuladas"):
+                  "Ámbito", "ronda 1", "entradas reales, no simuladas"):
         assert label in keys, label
 
 

@@ -14,7 +14,7 @@ This repository publishes interactive benchmark evidence from a **Corsair AI Wor
 
 ### Fast acceptance and native context: separate the gates
 
-Fast is owner-accepted for real agent work without changing the protected Architect default. The context variant and Flash r6 remain staged. The new report keeps raw API capacity, the preserved strict failure, the rejected short correction and native work distinct. Both new native attempts were contained but aborted by the controller on local file errors; no complete native task was accepted and no ctx quality certification is claimed. Pithagoras controller/gate integration is not Telegram/UI human QA. Historical benchmark metrics and rankings are unchanged.
+Fast is certified for real agent work without changing the protected Architect default. The context variant and Flash r6 remain staged. The new report keeps raw API capacity, the preserved strict failure, the rejected short correction and native work distinct. Both new native attempts were contained but aborted by the controller on local file errors; no complete native task was accepted and no ctx quality certification is claimed. Pithagoras controller/gate integration and Telegram/UI behavior are separate scopes. Historical benchmark metrics and rankings are unchanged.
 
 - [Read the current native-context evidence and limits](qwen4-native-context-20261210/index.html)
 - [Inspect the source-backed dataset](qwen4-native-context-20261210/data.json)
@@ -38,14 +38,14 @@ Fast is owner-accepted for real agent work without changing the protected Archit
 | Inkling needle · 122,427 tokens | 5/5 · 73 tok/s prefill |
 | Inkling lifecycle canary | 16/16 |
 
-**Scope:** Qwen4 and Inkling are independent on-demand lanes with exclusive custody — the router stops while either lane resides. `architect-35b-q6` remains the resident default. The two runtimes differ, so cross-lane speed is indicative only. The supervised **STAR FORGE** artifact (32,433 B, ~150,000 GPU particles) passed authoritative QA in both rounds and independent functional QA; its fps was measured with a software rasterizer and is not a GPU measure, and human QA is still pending.
+**Scope:** Qwen4 and Inkling are independent on-demand lanes with exclusive custody — the router stops while either lane resides. `architect-35b-q6` remains the resident default. The two runtimes differ, so cross-lane speed is indicative only. The supervised **STAR FORGE** artifact (32,433 B, ~150,000 GPU particles) passed authoritative QA in both rounds and independent functional QA; its fps was measured with a software rasterizer and is not a GPU measure.
 
 - [Read the Qwen4 + Inkling wave](qwen4-inkling-wave-20261205/index.html)
 - [Inspect the structured wave data](qwen4-inkling-wave-20261205/data.json)
 
 ### Qwen4-35B-A3B real-work session (2026-12-09)
 
-One 205-minute session on one day with one operator: 150 assistant turns, 181 tool results, 0 abort/error messages, and four preserved artifacts written by the model. At that dated measurement, the Fast runtime uplift (decode 58.40 → 64.04 tok/s at 2,048 tokens) was staged. The separate December 10 owner acceptance is recorded in the current report; this historical wave is not rewritten.
+One 205-minute session on one day with one operator: 150 assistant turns, 181 tool results, 0 abort/error messages, and four preserved artifacts written by the model. At that dated measurement, the Fast runtime uplift (decode 58.40 → 64.04 tok/s at 2,048 tokens) was staged. The current Fast certification is recorded in the current report; this historical wave is not rewritten.
 
 - [Read the Qwen4 real-work session](qwen4-35b-a3b-real-work-20261209/index.html)
 - [Inspect the structured wave data](qwen4-35b-a3b-real-work-20261209/data.json)
@@ -79,7 +79,7 @@ One 205-minute session on one day with one operator: 150 assistant turns, 181 to
 
 | Report | Date | Scope |
 |---|---|---|
-| [Qwen4-35B-A3B real-work session](qwen4-35b-a3b-real-work-20261209/index.html) | 2026-12-09 | One 205-minute session, 150 assistant turns, four model-authored artifacts; Fast uplift staged pending human QA |
+| [Qwen4-35B-A3B real-work session](qwen4-35b-a3b-real-work-20261209/index.html) | 2026-12-09 | One 205-minute session, 150 assistant turns, four model-authored artifacts; Fast uplift staged at the time of this measurement |
 | [Qwen4-35B-A3B + Inkling-2-Mini DSpark](qwen4-inkling-wave-20261205/index.html) | 2026-12-05 | Two on-demand lanes: Qwen4 battery 13/13 and 121,249-token needle; Inkling DSpark +26.5% decode; supervised 3D artifact |
 | [Flash-Next Expert Cache](flash-next-expert-cache-20260912/index.html) | 2026-09-12 | Current decode, prefill, context ladder and public boundaries |
 | [How Flash-Next and 27B are run here](flash-next-execution-20261124/index.html) | 2026-11-24/25 | Executive summary SPA written by Flash-Next itself (EC64 recipe, sustained residency, guards, own authoring metrics, launch commands) |
@@ -116,6 +116,6 @@ The published tree intentionally excludes private session details, host paths, e
 
 ## Credits
 
-Benchmark direction, methodology and model evaluation: **N30 · FreakingJSON**.
+Benchmark direction, methodology and model evaluation: **N30j0su3 · FreakingJSON**.
 
 Licensed under [MIT](LICENSE).

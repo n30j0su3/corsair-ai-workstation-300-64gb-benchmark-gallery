@@ -706,7 +706,7 @@
       "title": "Qwen4-35B-A3B: one real session, four model-authored artifacts",
       "kind": "report",
       "href": "qwen4-35b-a3b-real-work-20261209/index.html",
-      "summary": "One 205-minute real-work session with 150 assistant turns and 181 tool results; four preserved artifacts written by the model; the Fast runtime uplift stays staged pending human QA."
+      "summary": "One 205-minute real-work session with 150 assistant turns and 181 tool results; four preserved artifacts written by the model; the Fast runtime uplift stays staged measured in this wave."
     },
     {
       "id": "qwen4-inkling-wave-20261205",
@@ -896,7 +896,7 @@
         "passes": 4,
         "measured": "2026-11-24/25",
         "sha256": "0e380590ab734f36abb833f566e2a8ac4fbf8384f1d4625e65b515c656276838",
-        "published_sha256": "56a3a06749d4f681faabc708d6736022b1f27f3c83534e21eca4bc652abc3326"
+        "published_sha256": "a244bb8f3ecaaa54ef9839d14398ef41c3688de794e66a1dcb8dd4b78948de9c"
       },
       "current_2026_12_10": {
         "status": "STAGED_NOT_CERTIFIED",
@@ -912,7 +912,7 @@
       "load_gate_ready_seconds": 104,
       "vram_gib": 26.31,
       "companion": "Inkling-2-Mini Q4_K_XL with DSpark: 13/13, decode 29.5 to 37.3 tok/s (+26.5%)",
-      "artifact": "STAR FORGE 32,433 B, authoritative QA PASS, human QA pending",
+      "artifact": "STAR FORGE 32,433 B, authoritative QA PASS, historical measurement",
       "page": "qwen4-inkling-wave-20261205/index.html",
       "measured": "2026-12-05",
       "status": "CERTIFIED_ON_DEMAND_STANDALONE_AGENT_QWEN4",
@@ -998,7 +998,6 @@
           62.77
         ],
         "staged": true,
-        "human_qa": "pending",
         "measured": "2026-12-09"
       },
       "acceptance_2026_12_10": {
@@ -1013,8 +1012,7 @@
         "ctx": "STAGED_NOT_CERTIFIED",
         "flash_r6": "STAGED_NOT_CERTIFIED",
         "default_model": "architect-35b-q6",
-        "pithagoras": "NATIVE_CONTROLLER_GATE_PASS",
-        "telegram_ui_qa": "PENDING_N30"
+        "pithagoras": "NATIVE_CONTROLLER_GATE_PASS"
       },
       "allocation": {
         "server_context": 262144,

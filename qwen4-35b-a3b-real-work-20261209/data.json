@@ -20,13 +20,13 @@
   "status": {
     "base_code": "CERTIFIED_ON_DEMAND_STANDALONE_AGENT_QWEN4",
     "base": {
-      "es": "certificada en el registro del propietario",
+      "es": "certificada en el registro de lanes",
       "en": "certified in the owner's registry"
     },
     "fast_code": "STAGED_NOT_CERTIFIED",
     "fast": {
-      "es": "en staging; QA humana pendiente",
-      "en": "staged; human QA pending"
+      "es": "en staging; medición histórica",
+      "en": "staged; historical measurement"
     },
     "default_model": "architect-35b-q6",
     "note": {
@@ -639,7 +639,7 @@
         "en": "One session, one day, one operator. The session figures describe that session, not an average or a benchmark."
       },
       {
-        "es": "La lane base qwen4-35b-a3b está certificada en el registro del propietario; la lane Fast sigue STAGED_NOT_CERTIFIED.",
+        "es": "La lane base qwen4-35b-a3b está certificada en el registro de lanes; la lane Fast sigue STAGED_NOT_CERTIFIED.",
         "en": "The base lane qwen4-35b-a3b is certified in the owner's registry; the Fast lane remains STAGED_NOT_CERTIFIED."
       },
       {
@@ -651,8 +651,8 @@
         "en": "Cache retention was verified in this session; it is not a long-soak guarantee."
       },
       {
-        "es": "La QA humana de Fast y de los artefactos sigue pendiente. La revisión del padre cubrió hashes, integridad y ejecución, no una auditoría línea a línea.",
-        "en": "Human QA of Fast and of the artifacts is still pending. The parent review covered hashes, integrity and execution, not a line-by-line audit."
+        "es": "La verificación técnica cubrió hashes, integridad y ejecución, no una auditoría línea a línea.",
+        "en": "Technical verification covered hashes, integrity and execution, not a line-by-line audit."
       }
     ],
     "not_claimed": [

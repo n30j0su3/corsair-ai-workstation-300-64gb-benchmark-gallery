@@ -1828,12 +1828,12 @@
   "from the MiniV pi-dev profile (read 21:08 −05) and operator definitions."
  ],
  [
-  "Carga de la corrida 1 (136 s) y de la versión 2 (158 s): INFORME-FINAL-N30-id.md.",
-  "Run 1 load (136 s) and version 2 load (158 s): INFORME-FINAL-N30-id.md."
+  "Carga de la corrida 1 (136 s) y de la versión 2 (158 s): INFORME-FINAL-N30j0su3-id.md.",
+  "Run 1 load (136 s) and version 2 load (158 s): INFORME-FINAL-N30j0su3-id.md."
  ],
  [
-  "FreakingJSON · Jeik · Arquitecto de Soluciones IA",
-  "FreakingJSON · Jeik · AI Solutions Architect"
+  "FreakingJSON · N30j0su3/Freakingjson · Arquitecto de Soluciones IA",
+  "FreakingJSON · N30j0su3/Freakingjson · AI Solutions Architect"
  ],
  [
   "BIN=/ruta/al/llama-server                 # build de llama.cpp con backend Vulkan (fork thecodacus)\nRADV=/ruta/a/mesa-radv-aislada            # build de Mesa RADV que acompaña al binario\nMODELOS=/ruta/a/los/gguf-de-flash-next    # modelo, proyección multimodal y borrador MTP\nPERFIL=/ruta/al/perfil-de-expertos.csv    # perfil de caché de expertos de Flash-Next\nPUERTO=8050\nexport LD_LIBRARY_PATH=\"$(dirname \"$BIN\"):$RADV/libdrm/lib\"\nexport VK_DRIVER_FILES=\"$RADV/radeon_icd.x86_64.json\"\nexport AMDGPU_ASIC_ID_TABLE_PATHS=\"$RADV/libdrm/share/libdrm\"\nexport GGML_VK_DISABLE_COOPMAT=0\nexport RADV_PERFTEST=aco,gpl",
